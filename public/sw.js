@@ -1,5 +1,5 @@
-const CACHE_NAME = 'ccna-v2-hub-v3';
-const CORE_URLS = [
+const CACHE_NAME = 'ccna-v2-hub-v4';
+const ROUTE_PATHS = [
   '/',
   '/lessons',
   '/blueprint',
@@ -12,9 +12,19 @@ const CORE_URLS = [
   '/search-index.json',
 ];
 
+function getScopeBase() {
+  try {
+    return new URL(self.registration.scope).pathname.replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
+}
+
 self.addEventListener('install', (event) => {
+  const base = getScopeBase();
+  const coreUrls = ROUTE_PATHS.map((p) => (p === '/' ? `${base}/` : `${base}${p}`));
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_URLS)).catch(() => {})
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(coreUrls)).catch(() => {})
   );
   self.skipWaiting();
 });

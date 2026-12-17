@@ -18,6 +18,7 @@ import {
   togglePracticalLabStep,
   type StudyProgressState,
 } from '@/lib/storage';
+import { withBase } from '@/lib/url';
 
 function renderInlineCode(text: string): React.ReactNode {
   const parts = text.split(/(`[^`]+`)/g);
@@ -269,7 +270,7 @@ export default function PracticalLabsView() {
                   </button>
 
                   <a
-                    href={`/lessons/${lab.relatedLessonSlug}`}
+                    href={withBase(`/lessons/${lab.relatedLessonSlug}`)}
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-blue)] hover:underline"
                   >
                     <Terminal className="h-3.5 w-3.5" /> Mở bài lý thuyết gốc liên quan →

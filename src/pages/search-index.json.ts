@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import { BLUEPRINT_OBJECTIVES } from '@/data/blueprint';
 import { GLOSSARY } from '@/data/glossary';
 import { PRACTICAL_LABS } from '@/data/practicalLabs';
+import { withBase } from '@/lib/url';
 
 export const GET: APIRoute = async () => {
   const lessons = await getCollection('lessons');
@@ -15,7 +16,7 @@ export const GET: APIRoute = async () => {
         type: 'lesson',
         code: l.data.objectiveCode,
         title: l.data.title,
-        url: `/lessons/${slug}`,
+        url: withBase(`/lessons/${slug}`),
         excerpt: l.data.summary,
         keywords: `${l.data.objectiveTitleEn} ${l.data.keyTerms.join(' ')} ${l.data.labTools.join(' ')} ${(l.body ?? '').slice(0, 1200)}`,
       };
@@ -25,7 +26,7 @@ export const GET: APIRoute = async () => {
       type: 'blueprint',
       code: b.code,
       title: b.vi,
-      url: b.lessonSlug ? `/lessons/${b.lessonSlug}` : '/blueprint',
+      url: withBase(b.lessonSlug ? `/lessons/${b.lessonSlug}` : '/blueprint'),
       excerpt: b.en,
       keywords: `${b.lessonTitle} ${b.labSummary} ${(b.subItems ?? []).map((s) => `${s.code} ${s.en} ${s.vi}`).join(' ')}`,
     })),
@@ -34,7 +35,7 @@ export const GET: APIRoute = async () => {
       type: 'glossary',
       code: g.objectiveCode,
       title: `${g.term} — ${g.viMeaning}`,
-      url: '/glossary',
+      url: withBase('/glossary'),
       excerpt: g.explanation,
       keywords: `${g.term} ${g.viMeaning} ${g.category}`,
     })),
@@ -43,7 +44,7 @@ export const GET: APIRoute = async () => {
       type: 'setup',
       code: lab.code,
       title: `[Optional] ${lab.title}`,
-      url: '/labs',
+      url: withBase('/labs'),
       excerpt: lab.scenario,
       keywords: `${lab.objectiveCodes.join(' ')} ${lab.tools.join(' ')} ${lab.difficulty}`,
     })),
@@ -51,7 +52,7 @@ export const GET: APIRoute = async () => {
       id: 'setup-pt',
       type: 'setup',
       title: 'Cài đặt Cisco Packet Tracer, Wireshark, PuTTY, Ansible, CML/GNS3',
-      url: '/setup',
+      url: withBase('/setup'),
       excerpt: 'Hướng dẫn tải, cấu hình và xử lý lỗi thường gặp cho toàn bộ bộ công cụ lab CCNA.',
       keywords: 'packet tracer wireshark npcap putty tera term 9600 console ssh ansible wsl2 cml gns3 ipconfig ping tracert dig',
     },

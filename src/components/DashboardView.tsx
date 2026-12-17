@@ -34,6 +34,7 @@ import HeroCardWall from '@/components/rbp/HeroCardWall';
 import InterferenceRibbons from '@/components/rbp/InterferenceRibbons';
 import SpotlightMosaicCanvas from '@/components/rbp/SpotlightMosaicCanvas';
 import SetupBento from '@/components/rbp/SetupBento';
+import { withBase } from '@/lib/url';
 
 const DOMAIN_MINI_PREVIEW: Record<
   DomainId,
@@ -213,7 +214,7 @@ export default function DashboardView() {
 
           <div className="rbp-animate-rise rbp-delay-2 flex flex-wrap items-center justify-center gap-3 pt-2">
             <a
-              href={stats.nextLesson ? `/lessons/${stats.nextLesson.lessonSlug}` : '/lessons'}
+              href={withBase(stats.nextLesson ? `/lessons/${stats.nextLesson.lessonSlug}` : '/lessons')}
               className="rbp-btn-primary h-11 rounded-[10px] px-5 text-sm"
             >
               {stats.nextLesson
@@ -221,7 +222,7 @@ export default function DashboardView() {
                 : 'Xem lại toàn bộ bài học'}
             </a>
             <a
-              href="/blueprint"
+              href={withBase('/blueprint')}
               className="rbp-btn-secondary h-11 rounded-[10px] px-5 text-sm"
             >
               Xem Bản đồ Blueprint
@@ -254,7 +255,7 @@ export default function DashboardView() {
                 </p>
               </div>
               <a
-                href="/blueprint"
+                href={withBase('/blueprint')}
                 className="rbp-btn-secondary h-10 shrink-0 rounded-[10px] px-4 text-sm w-fit"
               >
                 Mở Bản đồ Blueprint <ChevronRight className="h-4 w-4 text-muted" />
@@ -265,7 +266,7 @@ export default function DashboardView() {
               {stats.domainStats.map(({ domain, totalObjectives, authoredCount, completedCount, pct }) => {
                 const preview = DOMAIN_MINI_PREVIEW[domain.id];
                 const isReady = authoredCount > 0;
-                const targetHref = isReady ? '/lessons' : '/blueprint';
+                const targetHref = withBase(isReady ? '/lessons' : '/blueprint');
                 return (
                   <a
                     key={domain.id}
@@ -352,10 +353,10 @@ export default function DashboardView() {
               <span className="rounded-[8px] bg-[var(--control-hover)] px-3 py-1.5 text-ink">
                 Đủ 5/5 Domain
               </span>
-              <a href="/labs" className="px-3 py-1.5 text-muted hover:text-ink transition-colors">
+              <a href={withBase('/labs')} className="px-3 py-1.5 text-muted hover:text-ink transition-colors">
                 Lab thực tế (Opt)
               </a>
-              <a href="/exam" className="px-3 py-1.5 text-muted hover:text-ink transition-colors">
+              <a href={withBase('/exam')} className="px-3 py-1.5 text-muted hover:text-ink transition-colors">
                 Thi thử 120p
               </a>
             </div>
@@ -402,7 +403,7 @@ export default function DashboardView() {
                   </div>
                 </div>
                 <a
-                  href="/flashcards"
+                  href={withBase('/flashcards')}
                   className="rbp-btn-secondary h-[52px] w-full rounded-[16px] text-sm"
                 >
                   Ôn Flashcard <ChevronRight className="h-4 w-4 text-muted" />
@@ -450,7 +451,7 @@ export default function DashboardView() {
                   </div>
                 </div>
                 <a
-                  href="/subnetting"
+                  href={withBase('/subnetting')}
                   className="rbp-btn-secondary h-[52px] w-full rounded-[16px] text-sm"
                 >
                   Mở máy luyện Subnet <ChevronRight className="h-4 w-4 text-muted" />
@@ -511,7 +512,7 @@ export default function DashboardView() {
                 </div>
 
                 <a
-                  href={stats.nextLesson ? `/lessons/${stats.nextLesson.lessonSlug}` : '/exam'}
+                  href={withBase(stats.nextLesson ? `/lessons/${stats.nextLesson.lessonSlug}` : '/exam')}
                   className="rbp-btn-primary relative z-10 h-[52px] w-full rounded-[16px] text-sm"
                 >
                   {stats.nextLesson ? `Vào học bài ${stats.nextLesson.code}` : 'Làm đề thi thử 120 phút'}{' '}
@@ -558,7 +559,7 @@ export default function DashboardView() {
                     {stats.weakQuestions.map(({ attempt, question }) => (
                       <a
                         key={attempt.questionId}
-                        href={`/lessons/${question!.lessonSlug}#bai-tap`}
+                        href={withBase(`/lessons/${question!.lessonSlug}#bai-tap`)}
                         className="block rounded-[12px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-3 transition-colors hover:border-[var(--hairline-strong)]"
                       >
                         <div className="flex items-center justify-between font-mono text-[11px]">
@@ -578,7 +579,7 @@ export default function DashboardView() {
                 <span className="flex items-center gap-1.5 font-mono">
                   <Terminal className="h-3.5 w-3.5" /> 3 nguồn chuẩn: Cisco · RFC · IEEE
                 </span>
-                <a href="/lessons" className="text-ink hover:text-[var(--accent-blue)]">
+                <a href={withBase('/lessons')} className="text-ink hover:text-[var(--accent-blue)]">
                   Tất cả bài học →
                 </a>
               </div>
@@ -633,13 +634,13 @@ export default function DashboardView() {
 
               <div className="relative z-10 flex flex-wrap gap-2.5">
                 <a
-                  href="/exam"
+                  href={withBase('/exam')}
                   className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-white px-4 text-xs sm:text-sm font-medium text-[#0A0A0A] transition-opacity hover:opacity-90"
                 >
                   Thi thử 120 phút (5 Domain) <ArrowRight className="h-3.5 w-3.5" />
                 </a>
                 <a
-                  href="/labs"
+                  href={withBase('/labs')}
                   className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-white/15 bg-white/[0.08] px-4 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-white/[0.14]"
                 >
                   Bài thực hành thực tế (Optional)
@@ -660,7 +661,7 @@ export default function DashboardView() {
         <section className="rbp-shell">
           <div className="grid gap-1.5 md:grid-cols-3">
             <a
-              href="/labs"
+              href={withBase('/labs')}
               className="rbp-inner p-5 transition-colors hover:bg-[var(--control-soft)]"
             >
               <div className="flex items-center gap-2">
@@ -675,7 +676,7 @@ export default function DashboardView() {
             </a>
 
             <a
-              href="/exam"
+              href={withBase('/exam')}
               className="rbp-inner p-5 transition-colors hover:bg-[var(--control-soft)]"
             >
               <div className="flex items-center gap-2">
@@ -690,7 +691,7 @@ export default function DashboardView() {
             </a>
 
             <a
-              href="/blueprint"
+              href={withBase('/blueprint')}
               className="flex items-center justify-center gap-2 rounded-[18px] px-5 py-5 text-sm font-medium text-ink transition-colors hover:bg-[var(--control-bg)]"
             >
               Đối chiếu toàn bộ 29 mục tiêu v2.0 <ArrowRight className="h-4 w-4 text-muted" />
@@ -831,7 +832,7 @@ export default function DashboardView() {
                                 return (
                                   <a
                                     key={code}
-                                    href={`/lessons/${obj.lessonSlug}`}
+                                    href={withBase(`/lessons/${obj.lessonSlug}`)}
                                     className={`inline-flex items-center gap-1 rounded-[7px] border px-2.5 py-1 font-mono text-xs transition-colors ${
                                       completed
                                         ? 'border-emerald-500/30 bg-emerald-500/10 text-[var(--status-ok)]'

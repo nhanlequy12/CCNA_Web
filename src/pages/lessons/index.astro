@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { BLUEPRINT_OBJECTIVES, DOMAINS } from '@/data/blueprint';
 import { getExerciseCountsByObjective } from '@/data/exercises';
+import { withBase } from '@/lib/url';
 ---
 
 <BaseLayout
@@ -57,7 +58,7 @@ import { getExerciseCountsByObjective } from '@/data/exercises';
                           </span>
                           {obj.lessonSlug ? (
                             <a
-                              href={`/lessons/${obj.lessonSlug}`}
+                              href={withBase(`/lessons/${obj.lessonSlug}`)}
                               class="text-[15px] font-medium text-ink hover:text-[var(--accent-blue)] transition-colors"
                             >
                               {obj.lessonTitle}
@@ -80,7 +81,7 @@ import { getExerciseCountsByObjective } from '@/data/exercises';
                       <div class="shrink-0">
                         {obj.lessonSlug ? (
                           <a
-                            href={`/lessons/${obj.lessonSlug}`}
+                            href={withBase(`/lessons/${obj.lessonSlug}`)}
                             class="rbp-btn-primary h-9 rounded-[10px] px-4 text-xs"
                           >
                             Vào học →

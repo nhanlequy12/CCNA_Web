@@ -17,6 +17,7 @@ import type {
   TroubleshootCase,
 } from '@/data/exercises';
 import CiscoCliBlock from './CiscoCliBlock';
+import { withBase } from '@/lib/url';
 import {
   loadProgress,
   markCliDrillDone,
@@ -454,7 +455,7 @@ export default function LessonPracticePanel({
                 Flashcard bài {objectiveCode} ({flashcards.length} thẻ)
               </h2>
             </div>
-            <a href="/flashcards" className="text-xs font-medium text-[var(--accent-blue)] hover:underline">
+            <a href={withBase('/flashcards')} className="text-xs font-medium text-[var(--accent-blue)] hover:underline">
               Mở chế độ lặp lại ngắt quãng SM-2 →
             </a>
           </div>

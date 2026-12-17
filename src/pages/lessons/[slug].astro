@@ -4,6 +4,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import LessonPracticePanel from '@/components/LessonPracticePanel';
 import { BLUEPRINT_OBJECTIVES, getDomainById } from '@/data/blueprint';
 import { getPracticeForLesson } from '@/data/exercises';
+import { withBase } from '@/lib/url';
 
 export async function getStaticPaths() {
   const lessons = await getCollection('lessons');
@@ -40,9 +41,9 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
   <div class="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12">
     <!-- Breadcrumb -->
     <nav class="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="Đường dẫn">
-      <a href="/" class="hover:text-ink transition-colors">Tổng quan</a>
+      <a href={withBase('/')} class="hover:text-ink transition-colors">Tổng quan</a>
       <span>/</span>
-      <a href="/lessons" class="hover:text-ink transition-colors">Bài học</a>
+      <a href={withBase('/lessons')} class="hover:text-ink transition-colors">Bài học</a>
       <span>/</span>
       <span class="text-ink font-medium">{domain.code} · {domain.titleVi}</span>
     </nav>
@@ -110,7 +111,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
           <nav class="mt-12 grid gap-3 border-t border-[var(--hairline)] pt-7 sm:grid-cols-2" aria-label="Chuyển bài học">
             {prevObj ? (
               <a
-                href={`/lessons/${prevObj.lessonSlug}`}
+                href={withBase(`/lessons/${prevObj.lessonSlug}`)}
                 class="rounded-[16px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-4 transition-colors hover:bg-[var(--shell-hover)]"
               >
                 <div class="text-xs text-muted">← Bài trước</div>
@@ -125,7 +126,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
 
             {nextObj && (
               <a
-                href={`/lessons/${nextObj.lessonSlug}`}
+                href={withBase(`/lessons/${nextObj.lessonSlug}`)}
                 class="rounded-[16px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-4 text-right transition-colors hover:bg-[var(--shell-hover)]"
               >
                 <div class="text-xs text-muted">Bài tiếp theo →</div>

@@ -8,6 +8,7 @@ import {
   todayIso,
   type StudyProgressState,
 } from '@/lib/storage';
+import { withBase } from '@/lib/url';
 
 export default function FlashcardDeck() {
   const [domainFilter, setDomainFilter] = useState<DomainId | 'all'>('all');
@@ -182,7 +183,7 @@ export default function FlashcardDeck() {
 
           <div className="flex items-center justify-between text-xs text-muted px-1">
             <a
-              href={`/lessons/${currentCard.lessonSlug}`}
+              href={withBase(`/lessons/${currentCard.lessonSlug}`)}
               className="font-medium text-[var(--accent-blue)] hover:underline"
             >
               Mở bài học gốc ({currentCard.objectiveCode}) →

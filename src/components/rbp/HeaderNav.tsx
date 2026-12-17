@@ -16,6 +16,7 @@ import {
 import SearchModal from '@/components/SearchModal';
 import { BLUEPRINT_OBJECTIVES } from '@/data/blueprint';
 import { loadProgress } from '@/lib/storage';
+import { withBase } from '@/lib/url';
 
 interface Props {
   activeNav?: string;
@@ -31,7 +32,7 @@ interface Props {
 export default function HeaderNav({ activeNav = 'home' }: Props) {
   const [openMenu, setOpenMenu] = useState<'learn' | 'practice' | 'cta' | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [nextHref, setNextHref] = useState('/lessons/0-1-he-nhi-phan-thap-luc-phan');
+  const [nextHref, setNextHref] = useState(withBase('/lessons/0-1-he-nhi-phan-thap-luc-phan'));
   const [nextCode, setNextCode] = useState('0.1');
   const headerRef = useRef<HTMLDivElement>(null);
 
@@ -42,10 +43,10 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
         (o) => o.lessonSlug && !p.completedLessons.includes(o.lessonSlug)
       );
       if (next?.lessonSlug) {
-        setNextHref(`/lessons/${next.lessonSlug}`);
+        setNextHref(withBase(`/lessons/${next.lessonSlug}`));
         setNextCode(next.code);
       } else {
-        setNextHref('/lessons');
+        setNextHref(withBase('/lessons'));
         setNextCode('Ôn tập');
       }
     };
@@ -75,16 +76,16 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
   }, []);
 
   const learnItems = [
-    { href: '/lessons', label: 'Chương trình 35 bài học', desc: 'Đủ Giai đoạn 0 & 5 Domain chuẩn 9 phần', icon: BookOpen },
-    { href: '/blueprint', label: 'Bản đồ Blueprint v2.0', desc: 'Đối chiếu đủ 5 Domain (29 mục tiêu Cisco)', icon: Compass },
-    { href: '/glossary', label: 'Từ điển thuật ngữ', desc: 'Giải nghĩa thuật ngữ Anh – Việt', icon: BookMarked },
+    { href: withBase('/lessons'), label: 'Chương trình 35 bài học', desc: 'Đủ Giai đoạn 0 & 5 Domain chuẩn 9 phần', icon: BookOpen },
+    { href: withBase('/blueprint'), label: 'Bản đồ Blueprint v2.0', desc: 'Đối chiếu đủ 5 Domain (29 mục tiêu Cisco)', icon: Compass },
+    { href: withBase('/glossary'), label: 'Từ điển thuật ngữ', desc: 'Giải nghĩa thuật ngữ Anh – Việt', icon: BookMarked },
   ];
 
   const practiceItems = [
-    { href: '/labs', label: 'Thực hành thực tế (Optional)', desc: '5 dự án lab doanh nghiệp: Wireshark, PT, Ansible', icon: FlaskConical },
-    { href: '/setup', label: 'Cài đặt môi trường Lab', desc: 'Packet Tracer, Wireshark, PuTTY, Ansible, CML', icon: Wrench },
-    { href: '/subnetting', label: 'Luyện Subnetting IPv4/IPv6', desc: 'Sinh đề ngẫu nhiên không giới hạn + EUI-64', icon: Target },
-    { href: '/flashcards', label: 'Flashcard SM-2', desc: 'Lặp lại ngắt quãng cổng, timer, lệnh IOS', icon: Layers },
+    { href: withBase('/labs'), label: 'Thực hành thực tế (Optional)', desc: '5 dự án lab doanh nghiệp: Wireshark, PT, Ansible', icon: FlaskConical },
+    { href: withBase('/setup'), label: 'Cài đặt môi trường Lab', desc: 'Packet Tracer, Wireshark, PuTTY, Ansible, CML', icon: Wrench },
+    { href: withBase('/subnetting'), label: 'Luyện Subnetting IPv4/IPv6', desc: 'Sinh đề ngẫu nhiên không giới hạn + EUI-64', icon: Target },
+    { href: withBase('/flashcards'), label: 'Flashcard SM-2', desc: 'Lặp lại ngắt quãng cổng, timer, lệnh IOS', icon: Layers },
   ];
 
   return (
@@ -92,7 +93,7 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
       {/* 1. Top Announcement Bar (exact 41px pro.reactbits.dev style) */}
       <div className="min-h-[41px] border-b border-[var(--hairline)] bg-[var(--bg)] px-4 py-2">
         <a
-          href="/blueprint"
+          href={withBase('/blueprint')}
           className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-2 text-xs sm:text-[13px] tracking-tight text-muted transition-colors hover:text-ink"
         >
           <span className="rbp-sale-text font-semibold">CCNA v2.0 Blueprint</span>
@@ -111,7 +112,7 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
           {/* Left: Brand + Pro-style pill + Compact Nav */}
           <div className="flex items-center gap-5">
             <a
-              href="/"
+              href={withBase('/')}
               className="flex items-center gap-2.5 whitespace-nowrap text-ink transition-opacity hover:opacity-85"
             >
               {/* React Bits orbital-inspired SVG mark */}
@@ -211,7 +212,7 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
               </div>
 
               <a
-                href="/blueprint"
+                href={withBase('/blueprint')}
                 className={`inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium tracking-tight transition-colors ${
                   activeNav === 'blueprint'
                     ? 'text-ink bg-[var(--control-soft)]'
@@ -222,7 +223,7 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
               </a>
 
               <a
-                href="/exam"
+                href={withBase('/exam')}
                 className={`inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium tracking-tight transition-colors ${
                   activeNav === 'exam'
                     ? 'text-ink bg-[var(--control-soft)]'
@@ -237,7 +238,7 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
           {/* Right: Quick Setup link + Search Ctrl K pill + Split White Primary CTA */}
           <div className="flex items-center gap-2.5">
             <a
-              href="/setup"
+              href={withBase('/setup')}
               className="hidden lg:inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium tracking-tight text-muted transition-colors hover:bg-[var(--control-soft)] hover:text-ink"
             >
               Cài đặt Lab
@@ -266,25 +267,25 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
                 <div className="absolute right-0 top-11 w-64 rbp-shell shadow-2xl">
                   <div className="rbp-inner p-1.5 space-y-0.5 text-sm">
                     <a
-                      href="/subnetting"
+                      href={withBase('/subnetting')}
                       className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-ink hover:bg-[var(--control-bg)]"
                     >
                       <Target className="h-4 w-4 text-[var(--accent-blue)]" /> Luyện Subnetting ngay
                     </a>
                     <a
-                      href="/flashcards"
+                      href={withBase('/flashcards')}
                       className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-ink hover:bg-[var(--control-bg)]"
                     >
                       <Layers className="h-4 w-4 text-[var(--accent-blue)]" /> Ôn Flashcard SM-2
                     </a>
                     <a
-                      href="/exam"
+                      href={withBase('/exam')}
                       className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-ink hover:bg-[var(--control-bg)]"
                     >
                       <FileCheck2 className="h-4 w-4 text-[var(--accent-blue)]" /> Thi thử 120 phút
                     </a>
                     <a
-                      href="/labs"
+                      href={withBase('/labs')}
                       className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-ink hover:bg-[var(--control-bg)]"
                     >
                       <FlaskConical className="h-4 w-4 text-[var(--accent-blue)]" /> Lab thực tế (Optional)
@@ -311,15 +312,15 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
         <div className="border-b border-[var(--hairline)] bg-[var(--bg)] px-5 py-4 md:hidden">
           <div className="grid grid-cols-2 gap-2 text-sm">
             {[
-              { href: '/', label: 'Tổng quan' },
-              { href: '/lessons', label: 'Bài học (35)' },
-              { href: '/blueprint', label: 'Bản đồ Blueprint' },
-              { href: '/labs', label: 'Lab thực tế (Opt)' },
-              { href: '/setup', label: 'Cài đặt Lab' },
-              { href: '/subnetting', label: 'Luyện Subnet' },
-              { href: '/flashcards', label: 'Flashcard SM-2' },
-              { href: '/exam', label: 'Thi thử 120p' },
-              { href: '/glossary', label: 'Thuật ngữ' },
+              { href: withBase('/'), label: 'Tổng quan' },
+              { href: withBase('/lessons'), label: 'Bài học (35)' },
+              { href: withBase('/blueprint'), label: 'Bản đồ Blueprint' },
+              { href: withBase('/labs'), label: 'Lab thực tế (Opt)' },
+              { href: withBase('/setup'), label: 'Cài đặt Lab' },
+              { href: withBase('/subnetting'), label: 'Luyện Subnet' },
+              { href: withBase('/flashcards'), label: 'Flashcard SM-2' },
+              { href: withBase('/exam'), label: 'Thi thử 120p' },
+              { href: withBase('/glossary'), label: 'Thuật ngữ' },
             ].map((item) => (
               <a
                 key={item.href}

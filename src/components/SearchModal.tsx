@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X, BookOpen, Compass, Terminal, BookMarked, Wrench } from 'lucide-react';
+import { withBase } from '@/lib/url';
 
 export interface SearchDocument {
   id: string;
@@ -45,7 +46,7 @@ export default function SearchModal() {
     if (docs.length > 0) return;
 
     setLoading(true);
-    fetch('/search-index.json')
+    fetch(withBase('/search-index.json'))
       .then((res) => res.json())
       .then((data: SearchDocument[]) => setDocs(data))
       .catch(() => {})

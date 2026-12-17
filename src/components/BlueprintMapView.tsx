@@ -15,6 +15,7 @@ import {
 } from '@/data/blueprint';
 import { getExerciseCountsByObjective } from '@/data/exercises';
 import { loadProgress, type StudyProgressState } from '@/lib/storage';
+import { withBase } from '@/lib/url';
 
 export default function BlueprintMapView() {
   const [domainFilter, setDomainFilter] = useState<DomainId | 'all'>('all');
@@ -218,7 +219,7 @@ export default function BlueprintMapView() {
                     <td className="px-4 py-4 align-top">
                       {obj.lessonSlug ? (
                         <a
-                          href={`/lessons/${obj.lessonSlug}`}
+                          href={withBase(`/lessons/${obj.lessonSlug}`)}
                           className="font-medium text-ink underline decoration-[var(--hairline-strong)] underline-offset-4 hover:text-[var(--accent-blue)] hover:decoration-[var(--accent-blue)] transition-colors"
                         >
                           {obj.lessonTitle}

@@ -20,6 +20,7 @@ import {
   todayIso,
   type StudyProgressState,
 } from '@/lib/storage';
+import { withBase } from '@/lib/url';
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -628,7 +629,7 @@ export default function ExamSimulator() {
                 </div>
                 <div className="pt-1 text-right">
                   <a
-                    href={`/lessons/${q.lessonSlug}`}
+                    href={withBase(`/lessons/${q.lessonSlug}`)}
                     className="font-mono text-[11px] text-[var(--accent-blue)] hover:underline"
                   >
                     Xem lại bài học {q.objectiveCode} →

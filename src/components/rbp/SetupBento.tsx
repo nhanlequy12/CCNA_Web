@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Check, Copy, Radio, Shield, Terminal, Wrench } from 'lucide-react';
+import { withBase } from '@/lib/url';
 
 interface ToolTab {
   id: string;
@@ -108,7 +109,7 @@ export default function SetupBento() {
             Mỗi bài học gắn trực tiếp với lệnh thật trên <strong className="text-ink font-medium">Packet Tracer</strong>, <strong className="text-ink font-medium">Wireshark</strong>, máy trạm OS và <strong className="text-ink font-medium">Ansible</strong>. Xem hướng dẫn cài &amp; xử lý lỗi chi tiết tại trang Cài đặt Lab.
           </p>
           <a
-            href="/setup"
+            href={withBase('/setup')}
             className="rbp-btn-secondary h-9 rounded-[10px] px-3.5 text-xs"
           >
             Mở hướng dẫn cài đặt đầy đủ →
