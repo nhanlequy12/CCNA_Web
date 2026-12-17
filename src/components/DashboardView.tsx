@@ -31,7 +31,7 @@ import {
   todayIso,
   type StudyProgressState,
 } from '@/lib/storage';
-import HeroCardWall from '@/components/rbp/HeroCardWall';
+import NetworkMeshHero from '@/components/rbp/NetworkMeshHero';
 import InterferenceRibbons from '@/components/rbp/InterferenceRibbons';
 import SpotlightMosaicCanvas from '@/components/rbp/SpotlightMosaicCanvas';
 import SetupBento from '@/components/rbp/SetupBento';
@@ -188,7 +188,7 @@ export default function DashboardView() {
           SECTION 1: HERO (Exact pro.reactbits.dev step_57.png layout)
       ================================================================= */}
       <section className="relative flex min-h-[min(84svh,760px)] items-center justify-center overflow-hidden px-5 py-20 sm:px-8">
-        <HeroCardWall />
+        <NetworkMeshHero />
 
         <div className="relative z-10 mx-auto max-w-3xl text-center space-y-6">
           <h1 className="rbp-animate-rise text-[36px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.06] tracking-[-0.042em] text-ink">
@@ -227,6 +227,10 @@ export default function DashboardView() {
             <strong className="font-medium text-ink">{ALL_QUIZZES.length}</strong> trắc nghiệm ·{' '}
             <strong className="font-medium text-ink">{ALL_TROUBLESHOOT.length}</strong> troubleshoot ·{' '}
             <strong className="font-medium text-ink">{ALL_FLASHCARDS.length}</strong> flashcard SM-2
+          </p>
+
+          <p className="hidden sm:block pt-1 font-mono text-[11px] text-muted/75">
+            Mẹo: nhấp vào nền lưới mạng để bắn sóng radar ICMP Ping
           </p>
         </div>
       </section>

@@ -27,6 +27,8 @@
 :root {
   color-scheme: light;
   --nav-height: 105px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --bg: #ffffff;
   --fg: #0f172a;
   --fg-muted: #475569;
@@ -173,12 +175,8 @@
   cursor: pointer;
 }
 
-.rbp-btn-primary:hover {
-  opacity: 0.88;
-}
-
 .rbp-btn-primary:active {
-  transform: scale(0.98);
+  transform: scale(0.96);
 }
 
 .rbp-btn-secondary {
@@ -191,17 +189,210 @@
   border: 1px solid var(--hairline);
   font-weight: 500;
   letter-spacing: -0.015em;
-  transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease;
+  transition-property: background-color, border-color, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-out);
   cursor: pointer;
 }
 
-.rbp-btn-secondary:hover {
-  background-color: var(--control-hover);
-  border-color: var(--hairline-strong);
+.rbp-btn-secondary:active {
+  transform: scale(0.96);
 }
 
-.rbp-btn-secondary:active {
-  transform: scale(0.98);
+/* =========================================================
+   3 Signature CCNA Motion Primitives
+   1) View-Transition Radial Theme Wave + Stacked Icon Morph
+   2) 3D Perspective Flashcard Flip + SM-2 Deck Flight
+   3) Tactile Press Feedback (scale 0.96, exact properties)
+   ========================================================= */
+
+/* 1. Radial Theme Wave via View Transitions API */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+  animation: ccna-theme-wave 440ms var(--ease-out) both;
+}
+
+@keyframes ccna-theme-wave {
+  from {
+    clip-path: circle(0px at var(--theme-x, 50%) var(--theme-y, 50%));
+  }
+  to {
+    clip-path: circle(var(--theme-r, 150vmax) at var(--theme-x, 50%) var(--theme-y, 50%));
+  }
+}
+
+/* Stacked Sun / Moon Icon Cross-Fade (scale 0.25->1, opacity 0->1, blur 4px->0) */
+.ccna-icon-morph {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+}
+
+.ccna-icon-morph__item {
+  grid-area: 1 / 1;
+  transition-property: opacity, transform, filter;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.ccna-icon-morph__item[data-active='true'] {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  filter: blur(0px);
+}
+
+.ccna-icon-morph__item[data-active='false'] {
+  opacity: 0;
+  transform: scale(0.25) rotate(-35deg);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+/* 2. 3D Perspective Flashcard Flip + Directional SM-2 Deck Flight */
+.ccna-fc-stage {
+  position: relative;
+  perspective: 1200px;
+}
+
+.ccna-fc-underlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 28px;
+  border: 1px solid var(--hairline);
+  background-color: var(--shell-bg);
+  transform: translateY(10px) scale(0.965);
+  opacity: 0.65;
+  pointer-events: none;
+  transition-property: transform, opacity;
+  transition-duration: 240ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.ccna-fc-stage[data-flight='left'] .ccna-fc-underlay,
+.ccna-fc-stage[data-flight='right'] .ccna-fc-underlay {
+  transform: translateY(2px) scale(0.99);
+  opacity: 0.95;
+}
+
+.ccna-fc-flight {
+  position: relative;
+  z-index: 2;
+  transition-property: transform, opacity;
+  transition-duration: 220ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.ccna-fc-flight[data-flight='left'] {
+  transform: translate3d(-44px, 14px, 0) rotate(-3.2deg) scale(0.96);
+  opacity: 0;
+}
+
+.ccna-fc-flight[data-flight='right'] {
+  transform: translate3d(48px, -10px, 0) rotate(2.6deg) scale(0.97);
+  opacity: 0;
+}
+
+.ccna-fc-flight[data-entering='true'] {
+  animation: ccna-fc-enter 220ms var(--ease-out) both;
+}
+
+@keyframes ccna-fc-enter {
+  from {
+    opacity: 0.25;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ccna-fc-card {
+  position: relative;
+  width: 100%;
+  display: grid;
+  transform-style: preserve-3d;
+  transition-property: transform;
+  transition-duration: 460ms;
+  transition-timing-function: var(--ease-out);
+  cursor: pointer;
+}
+
+.ccna-fc-card[data-flipped='true'] {
+  transform: rotateY(180deg);
+}
+
+.ccna-fc-face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(0deg);
+}
+
+.ccna-fc-face--back {
+  transform: rotateY(180deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rbp-btn-primary:hover {
+    opacity: 0.88;
+  }
+  .rbp-btn-secondary:hover {
+    background-color: var(--control-hover);
+    border-color: var(--hairline-strong);
+  }
+  .ccna-fc-card:hover .rbp-inner-lg {
+    border-color: var(--hairline-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  .ccna-icon-morph__item {
+    transition-property: opacity;
+    transform: none !important;
+    filter: none !important;
+  }
+  .ccna-fc-card {
+    transition: none;
+    transform: none !important;
+  }
+  .ccna-fc-face {
+    transition-property: opacity;
+    transition-duration: 160ms;
+    transform: none !important;
+    backface-visibility: visible;
+  }
+  .ccna-fc-card[data-flipped='false'] .ccna-fc-face--back,
+  .ccna-fc-card[data-flipped='true'] .ccna-fc-face--front {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ccna-fc-card[data-flipped='false'] .ccna-fc-face--front,
+  .ccna-fc-card[data-flipped='true'] .ccna-fc-face--back {
+    opacity: 1;
+  }
+  .ccna-fc-flight,
+  .ccna-fc-flight[data-flight='left'],
+  .ccna-fc-flight[data-flight='right'],
+  .ccna-fc-flight[data-entering='true'] {
+    animation: none;
+    transform: none;
+  }
 }
 
 /* 3. Announcement Animated Blue Shimmer Text */

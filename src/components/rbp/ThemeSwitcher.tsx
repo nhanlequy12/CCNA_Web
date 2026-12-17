@@ -3,7 +3,7 @@ import { Monitor, Moon, Sun } from 'lucide-react';
 import {
   applyThemePref,
   getSavedTheme,
-  setThemePref,
+  setThemeWithWave,
   THEME_EVENT,
   type ThemePref,
 } from '@/lib/theme';
@@ -30,9 +30,10 @@ export default function ThemeSwitcher() {
     };
   }, []);
 
-  const select = (next: ThemePref) => {
+  const select = (next: ThemePref, e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
     setPref(next);
-    setThemePref(next);
+    setThemeWithWave(next, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
   };
 
   const options: { id: ThemePref; label: string; icon: typeof Monitor }[] = [
@@ -58,7 +59,7 @@ export default function ThemeSwitcher() {
             aria-checked={active}
             aria-label={opt.label}
             title={opt.label}
-            onClick={() => select(opt.id)}
+            onClick={(e) => select(opt.id, e)}
             className={`inline-flex h-7 items-center justify-center gap-1.5 rounded-[7px] px-2 text-xs font-medium transition-colors cursor-pointer ${
               active
                 ? 'bg-[var(--bg)] text-ink border border-[var(--hairline)] shadow-xs'

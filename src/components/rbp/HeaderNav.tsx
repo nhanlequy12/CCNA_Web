@@ -19,7 +19,7 @@ import {
 import SearchModal from '@/components/SearchModal';
 import { BLUEPRINT_OBJECTIVES } from '@/data/blueprint';
 import { loadProgress } from '@/lib/storage';
-import { getSavedTheme, resolveIsDark, setThemePref, THEME_EVENT } from '@/lib/theme';
+import { getSavedTheme, resolveIsDark, setThemeWithWave, THEME_EVENT } from '@/lib/theme';
 import { withBase } from '@/lib/url';
 
 interface Props {
@@ -48,8 +48,13 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
     return () => window.removeEventListener(THEME_EVENT, syncTheme);
   }, []);
 
-  const onToggleTheme = () => {
-    const nextDark = setThemePref(isDark ? 'light' : 'dark');
+  const onToggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const origin = {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    };
+    const nextDark = setThemeWithWave(isDark ? 'light' : 'dark', origin);
     setIsDark(nextDark);
   };
 
@@ -273,19 +278,19 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
               onClick={onToggleTheme}
               aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
               title={isDark ? 'Đang ở chế độ Tối — nhấn để chuyển Sáng' : 'Đang ở chế độ Sáng — nhấn để chuyển Tối'}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--hairline)] bg-[var(--control-bg)] px-2.5 text-xs font-medium text-ink transition-colors hover:bg-[var(--control-hover)] cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--hairline)] bg-[var(--control-bg)] px-2.5 text-xs font-medium text-ink transition-colors hover:bg-[var(--control-hover)] cursor-pointer active:scale-[0.96]"
             >
-              {isDark ? (
-                <>
-                  <Sun className="h-3.5 w-3.5 text-amber-400" />
-                  <span className="hidden lg:inline">Sáng</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="h-3.5 w-3.5 text-[var(--accent-blue)]" />
-                  <span className="hidden lg:inline">Tối</span>
-                </>
-              )}
+              <span className="ccna-icon-morph" aria-hidden="true">
+                <Sun
+                  className="ccna-icon-morph__item h-3.5 w-3.5 text-amber-400"
+                  data-active={isDark ? 'true' : 'false'}
+                />
+                <Moon
+                  className="ccna-icon-morph__item h-3.5 w-3.5 text-[var(--accent-blue)]"
+                  data-active={!isDark ? 'true' : 'false'}
+                />
+              </span>
+              <span className="hidden lg:inline">{isDark ? 'Sáng' : 'Tối'}</span>
             </button>
 
             <SearchModal />

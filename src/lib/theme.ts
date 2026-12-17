@@ -47,3 +47,48 @@ export function setThemePref(pref: ThemePref): boolean {
   }
   return isDark;
 }
+
+/**
+ * Triggers a GPU-composited radial View Transition ripple expanding straight
+ * from the clicked toggle coordinates, falling back cleanly when unsupported
+ * or when prefers-reduced-motion is enabled.
+ */
+export function setThemeWithWave(
+  pref: ThemePref,
+  origin?: { x: number; y: number }
+): boolean {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return setThemePref(pref);
+  }
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const docWithVT = document as Document & {
+    startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+  };
+
+  if (reduce || typeof docWithVT.startViewTransition !== 'function') {
+    return setThemePref(pref);
+  }
+
+  const x = origin?.x ?? window.innerWidth / 2;
+  const y = origin?.y ?? 32;
+  const maxR = Math.hypot(
+    Math.max(x, window.innerWidth - x),
+    Math.max(y, window.innerHeight - y)
+  );
+
+  const root = document.documentElement;
+  root.style.setProperty('--theme-x', `${Math.round(x)}px`);
+  root.style.setProperty('--theme-y', `${Math.round(y)}px`);
+  root.style.setProperty('--theme-r', `${Math.ceil(maxR)}px`);
+
+  let result = resolveIsDark(pref);
+  try {
+    docWithVT.startViewTransition(() => {
+      result = setThemePref(pref);
+    });
+  } catch {
+    result = setThemePref(pref);
+  }
+  return result;
+}

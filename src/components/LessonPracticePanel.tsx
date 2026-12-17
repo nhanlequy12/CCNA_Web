@@ -596,26 +596,49 @@ export default function LessonPracticePanel({
               </a>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setFcFlipped((f) => !f)}
-              className="w-full min-h-[180px] rounded-[16px] border border-[var(--hairline)] bg-[var(--bg)] p-6 text-left transition-colors hover:border-[var(--hairline-strong)] cursor-pointer flex flex-col justify-between gap-4"
-            >
-              <div className="flex items-center justify-between text-xs text-muted">
-                <span className="font-mono">
-                  Thẻ {fcIndex + 1}/{flashcards.length} · {flashcards[fcIndex].tag}
-                </span>
-                <span className="rounded-md bg-[var(--control-soft)] px-2 py-0.5">
-                  {fcFlipped ? 'Mặt sau (Đáp án)' : 'Nhấn để lật xem đáp án'}
-                </span>
-              </div>
-              <p className="text-base sm:text-lg font-medium text-ink whitespace-pre-line leading-relaxed">
-                {fcFlipped ? flashcards[fcIndex].back : flashcards[fcIndex].front}
-              </p>
-              <div className="text-[11px] text-muted">
-                {fcFlipped ? 'Nhấn lần nữa để quay lại mặt câu hỏi' : 'Tự trả lời trong đầu trước khi lật thẻ'}
-              </div>
-            </button>
+            <div className="ccna-fc-stage">
+              <button
+                type="button"
+                onClick={() => setFcFlipped((f) => !f)}
+                aria-pressed={fcFlipped}
+                className="ccna-fc-card text-left"
+                data-flipped={fcFlipped ? 'true' : 'false'}
+              >
+                <div className="ccna-fc-face min-h-[180px] rounded-[16px] border border-[var(--hairline)] bg-[var(--bg)] p-6 flex flex-col justify-between gap-4">
+                  <div className="flex items-center justify-between text-xs text-muted">
+                    <span className="font-mono">
+                      Thẻ {fcIndex + 1}/{flashcards.length} · {flashcards[fcIndex].tag}
+                    </span>
+                    <span className="rounded-md bg-[var(--control-soft)] px-2 py-0.5">
+                      Nhấn để lật 3D xem đáp án
+                    </span>
+                  </div>
+                  <p className="text-base sm:text-lg font-medium text-ink whitespace-pre-line leading-relaxed">
+                    {flashcards[fcIndex].front}
+                  </p>
+                  <div className="text-[11px] text-muted">
+                    Tự trả lời trong đầu trước khi lật thẻ
+                  </div>
+                </div>
+
+                <div className="ccna-fc-face ccna-fc-face--back min-h-[180px] rounded-[16px] border border-blue-500/35 bg-[var(--bg)] p-6 flex flex-col justify-between gap-4">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-mono font-medium text-[var(--status-ok)]">
+                      Đáp án · Thẻ {fcIndex + 1}/{flashcards.length}
+                    </span>
+                    <span className="rounded-md bg-[var(--status-ok-soft)] px-2 py-0.5 text-[var(--status-ok)]">
+                      Mặt sau
+                    </span>
+                  </div>
+                  <p className="text-base sm:text-lg font-medium text-ink whitespace-pre-line leading-relaxed">
+                    {flashcards[fcIndex].back}
+                  </p>
+                  <div className="text-[11px] text-muted">
+                    Nhấn lần nữa để lật về mặt câu hỏi
+                  </div>
+                </div>
+              </button>
+            </div>
 
             <div className="flex items-center justify-between">
               <button
