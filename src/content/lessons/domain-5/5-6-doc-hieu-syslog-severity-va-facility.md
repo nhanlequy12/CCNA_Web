@@ -40,28 +40,23 @@ Học xong bài này, bạn sẽ làm được:
   <!-- Raw syslog bar -->
   <rect x="16" y="14" width="668" height="44" rx="9" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="350" y="40" text-anchor="middle" class="y-m">*May 12 08:41:22.104:  %LINK - 3 - UPDOWN:  Interface GigabitEthernet0/1, changed state to down</text>
-
   <!-- Callouts -->
   <rect x="16" y="84" width="144" height="68" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="88" y="105" text-anchor="middle" class="y-t">Timestamp</text>
   <text x="88" y="123" text-anchor="middle" class="y-s">Ngày &amp; giờ ms</text>
   <text x="88" y="140" text-anchor="middle" class="y-s">(* = chưa đồng bộ NTP!)</text>
-
   <rect x="172" y="84" width="114" height="68" rx="8" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="229" y="105" text-anchor="middle" class="y-m">Facility</text>
   <text x="229" y="123" text-anchor="middle" class="y-t">LINK</text>
   <text x="229" y="140" text-anchor="middle" class="y-s">Phân hệ sinh log</text>
-
   <rect x="298" y="84" width="116" height="68" rx="8" fill="var(--status-warn-soft)" stroke="var(--status-warn)"/>
   <text x="356" y="105" text-anchor="middle" class="y-w">Severity</text>
   <text x="356" y="123" text-anchor="middle" class="y-t">3 (Error)</text>
   <text x="356" y="140" text-anchor="middle" class="y-s">0 nặng → 7 nhẹ</text>
-
   <rect x="426" y="84" width="118" height="68" rx="8" fill="var(--status-ok-soft)" stroke="var(--status-ok)"/>
   <text x="485" y="105" text-anchor="middle" class="y-o">Mnemonic</text>
   <text x="485" y="123" text-anchor="middle" class="y-t">UPDOWN</text>
   <text x="485" y="140" text-anchor="middle" class="y-s">Mã nhận dạng lỗi</text>
-
   <rect x="556" y="84" width="128" height="68" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="620" y="105" text-anchor="middle" class="y-t">Description</text>
   <text x="620" y="123" text-anchor="middle" class="y-s">Chi tiết sự kiện</text>

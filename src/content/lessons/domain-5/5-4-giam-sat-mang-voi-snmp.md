@@ -46,23 +46,19 @@ Họ không ngồi SSH gõ `show processes cpu` hay `show interfaces` mỗi 5 ph
   <text x="96" y="64" text-anchor="middle" class="m-m">192.168.100.50</text>
   <text x="96" y="84" text-anchor="middle" class="m-s">Zabbix / PRTG</text>
   <text x="96" y="104" text-anchor="middle" class="m-s">Nghe cảnh báo UDP 162</text>
-
   <!-- Arrow 1: Polling UDP 161 -->
   <line x1="180" y1="50" x2="520" y2="50" stroke="var(--brand-accent)" stroke-width="2"/>
   <text x="350" y="34" text-anchor="middle" class="m-m">Polling: Get / GetNext / GetBulk / Set →</text>
   <text x="350" y="45" text-anchor="middle" class="m-s">(Gửi tới đích UDP 161)</text>
-
   <!-- Arrow 2: Trap/Inform UDP 162 -->
   <line x1="520" y1="98" x2="180" y2="98" stroke="var(--status-warn)" stroke-width="2" stroke-dasharray="5 3"/>
   <text x="350" y="88" text-anchor="middle" class="m-w">← Cảnh báo: Trap (no ACK) / Inform (ACK)</text>
   <text x="350" y="112" text-anchor="middle" class="m-s">(Agent đẩy lên đích UDP 162)</text>
-
   <rect x="520" y="20" width="168" height="102" rx="10" fill="var(--status-ok-soft)" stroke="var(--status-ok)" stroke-width="1.6"/>
   <text x="604" y="44" text-anchor="middle" class="m-t">SNMP Agent (Router)</text>
   <text x="604" y="64" text-anchor="middle" class="m-o">Nghe Polling UDP 161</text>
   <text x="604" y="84" text-anchor="middle" class="m-s">Cây MIB &amp; OID nội bộ</text>
   <text x="604" y="104" text-anchor="middle" class="m-s">1.3.6.1.2.1.1.3.0</text>
-
   <rect x="40" y="138" width="620" height="32" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="350" y="158" text-anchor="middle" class="m-s">Mẹo nhớ cổng: 161 (Manager hỏi Agent) · 162 (Agent chủ động báo Trap/Inform lên Manager)</text>
 </svg>

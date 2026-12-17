@@ -62,26 +62,21 @@ Ngược với Subnet Mask, trong **Wildcard Mask**:
   <rect x="16" y="34" width="128" height="64" rx="9" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="80" y="58" text-anchor="middle" class="l-t">Guest LAN</text>
   <text x="80" y="78" text-anchor="middle" class="l-s">192.168.30.0/24</text>
-
   <line x1="144" y1="66" x2="218" y2="66" stroke="var(--brand-accent)" stroke-width="2"/>
   <rect x="218" y="34" width="106" height="64" rx="9" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="1.6"/>
   <text x="271" y="58" text-anchor="middle" class="l-t">R1</text>
   <text x="271" y="78" text-anchor="middle" class="l-m">G0/0 (IN)</text>
-
   <line x1="324" y1="66" x2="394" y2="66" stroke="var(--border-line)" stroke-width="2"/>
   <rect x="394" y="34" width="106" height="64" rx="9" fill="var(--status-ok-soft)" stroke="var(--status-ok)" stroke-width="1.6"/>
   <text x="447" y="58" text-anchor="middle" class="l-t">R2</text>
   <text x="447" y="78" text-anchor="middle" class="l-o">G0/1 (OUT)</text>
-
   <line x1="500" y1="66" x2="556" y2="66" stroke="var(--status-ok)" stroke-width="2"/>
   <rect x="556" y="34" width="128" height="64" rx="9" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="620" y="58" text-anchor="middle" class="l-t">Server LAN</text>
   <text x="620" y="78" text-anchor="middle" class="l-s">10.10.20.0/24</text>
-
   <rect x="165" y="114" width="206" height="40" rx="8" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="268" y="132" text-anchor="middle" class="l-m">Đặt Extended ACL tại đây</text>
   <text x="268" y="147" text-anchor="middle" class="l-s">Gần nguồn (R1 G0/0 in)</text>
-
   <rect x="386" y="114" width="212" height="40" rx="8" fill="var(--status-ok-soft)" stroke="var(--status-ok)"/>
   <text x="492" y="132" text-anchor="middle" class="l-o">Đặt Standard ACL tại đây</text>
   <text x="492" y="147" text-anchor="middle" class="l-s">Gần đích (R2 G0/1 out)</text>

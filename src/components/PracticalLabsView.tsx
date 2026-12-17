@@ -98,7 +98,7 @@ export default function PracticalLabsView() {
             >
               Tất cả ({PRACTICAL_LABS.length})
             </button>
-            {DOMAINS.filter((d) => d.id !== 'stage-0').map((d) => (
+            {DOMAINS.map((d) => (
               <button
                 key={d.id}
                 type="button"
@@ -109,7 +109,7 @@ export default function PracticalLabsView() {
                     : 'text-muted hover:text-ink'
                 }`}
               >
-                D{d.code.split('.')[0]}
+                {d.id === 'stage-0' ? 'GĐ 0' : `D${d.code.split('.')[0]}`}
               </button>
             ))}
           </div>
@@ -149,7 +149,7 @@ export default function PracticalLabsView() {
                     </div>
 
                     <h2 className="text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-ink">
-                      {lab.title}
+                      {renderInlineCode(lab.title)}
                     </h2>
                     <p className="text-sm leading-relaxed text-muted">{renderInlineCode(lab.scenario)}</p>
                   </div>

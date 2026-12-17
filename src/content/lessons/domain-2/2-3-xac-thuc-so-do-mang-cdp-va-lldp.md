@@ -47,17 +47,13 @@ Cả **CDP** và **LLDP** đều là giao thức **Layer 2** gửi khung quảng
   <text x="99" y="50" text-anchor="middle" class="c-t">SW1 (Cisco 2960)</text>
   <text x="99" y="70" text-anchor="middle" class="c-m">Local: Gi0/1</text>
   <text x="99" y="88" text-anchor="middle" class="c-s">Local: Gi0/2</text>
-
   <line x1="184" y1="54" x2="468" y2="38" stroke="var(--brand-accent)" stroke-width="2"/>
   <text x="326" y="34" text-anchor="middle" class="c-m">CDP (60s / Hold 180s)</text>
-
   <line x1="184" y1="84" x2="468" y2="96" stroke="var(--status-ok)" stroke-width="2"/>
   <text x="326" y="106" text-anchor="middle" class="c-o">LLDP (30s / Hold 120s)</text>
-
   <rect x="468" y="10" width="256" height="50" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="596" y="31" text-anchor="middle" class="c-t">R1 (Cisco ISR 2911)</text>
   <text x="596" y="48" text-anchor="middle" class="c-m">Port ID: Gig 0/1 (không phải 0/0!)</text>
-
   <rect x="468" y="72" width="256" height="50" rx="8" fill="var(--surface-panel)" stroke="var(--status-ok)"/>
   <text x="596" y="93" text-anchor="middle" class="c-t">SW-Aruba (Đa hãng)</text>
   <text x="596" y="110" text-anchor="middle" class="c-o">Port ID: 1/1/24 (chỉ thấy qua LLDP)</text>

@@ -65,34 +65,28 @@ Cho bất kỳ IP/CIDR nào — ví dụ tìm thông tin mạng của **`172.16.
     .vl-s { font: 500 10.5px "JetBrains Mono", monospace; fill: var(--text-muted); }
   </style>
   <text x="14" y="20" class="vl-t">Khối gốc: 192.168.50.0/24 (256 địa chỉ: .0 – .255)</text>
-
   <!-- /25: 0-127 (half = 336px) -->
   <rect x="14" y="34" width="334" height="66" rx="6" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="181" y="56" text-anchor="middle" class="vl-t">Kinh doanh (100 máy → /25)</text>
   <text x="181" y="74" text-anchor="middle" class="vl-m">.0 – .127 (126 host)</text>
   <text x="181" y="90" text-anchor="middle" class="vl-s">Mask: 255.255.255.128</text>
-
   <!-- /26: 128-191 (quarter = 167px) -->
   <rect x="352" y="34" width="166" height="66" rx="6" fill="var(--status-ok-soft)" stroke="var(--status-ok)"/>
   <text x="435" y="56" text-anchor="middle" class="vl-t">Kỹ thuật (50 → /26)</text>
   <text x="435" y="74" text-anchor="middle" class="vl-m">.128 – .191 (62)</text>
   <text x="435" y="90" text-anchor="middle" class="vl-s">.255.192</text>
-
   <!-- /27: 192-223 (eighth = 83px) -->
   <rect x="522" y="34" width="84" height="66" rx="6" fill="var(--status-warn-soft)" stroke="var(--status-warn)"/>
   <text x="564" y="56" text-anchor="middle" class="vl-t">QT (20)</text>
   <text x="564" y="74" text-anchor="middle" class="vl-m">/27</text>
   <text x="564" y="90" text-anchor="middle" class="vl-s">.192–.223</text>
-
   <!-- /30: 224-227 -->
   <rect x="610" y="34" width="38" height="66" rx="6" fill="var(--surface-panel)" stroke="var(--brand-accent)"/>
   <text x="629" y="60" text-anchor="middle" class="vl-m">WAN</text>
   <text x="629" y="78" text-anchor="middle" class="vl-s">/30</text>
-
   <!-- Free: 228-255 -->
   <rect x="652" y="34" width="38" height="66" rx="6" fill="var(--surface-subtle)" stroke="var(--border-line)" stroke-dasharray="3 2"/>
   <text x="671" y="69" text-anchor="middle" class="vl-s">Trống</text>
-
   <text x="14" y="122" class="vl-s">WAN /30 dùng .224 – .227 (2 host: .225 &amp; .226) · Còn dư .228 – .255 để mở rộng sau này!</text>
 </svg>
 

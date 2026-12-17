@@ -42,31 +42,25 @@ Mạng doanh nghiệp hiện đại vì thế chuyển dịch mạnh sang **Clou
   <!-- App Layer -->
   <rect x="120" y="10" width="460" height="36" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="350" y="32" text-anchor="middle" class="c-t">Ứng dụng quản trị, Dashboard, ITSM (ServiceNow), Script tự động</text>
-
   <!-- NBI -->
   <line x1="350" y1="46" x2="350" y2="74" stroke="var(--brand-accent)" stroke-width="2"/>
   <rect x="175" y="50" width="350" height="20" rx="5" fill="var(--brand-accent-soft)"/>
   <text x="350" y="64" text-anchor="middle" class="c-m">Northbound Interface (NBI): REST API (HTTPS / JSON)</text>
-
   <!-- Controller -->
   <rect x="150" y="76" width="400" height="44" rx="10" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="1.6"/>
   <text x="350" y="96" text-anchor="middle" class="c-t">Controller tập trung (SDN / Cloud)</text>
   <text x="350" y="112" text-anchor="middle" class="c-s">Ví dụ: Cisco Catalyst Center · Meraki Cloud · WLC</text>
-
   <!-- SBI -->
   <line x1="210" y1="120" x2="150" y2="150" stroke="var(--status-ok)" stroke-width="1.8"/>
   <line x1="350" y1="120" x2="350" y2="150" stroke="var(--status-ok)" stroke-width="1.8"/>
   <line x1="490" y1="120" x2="550" y2="150" stroke="var(--status-ok)" stroke-width="1.8"/>
   <rect x="140" y="126" width="420" height="19" rx="5" fill="var(--status-ok-soft)"/>
   <text x="350" y="139" text-anchor="middle" class="c-o">Southbound Interface (SBI): NETCONF · RESTCONF · SSH · CAPWAP</text>
-
   <!-- Devices -->
   <rect x="75" y="150" width="150" height="34" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="150" y="171" text-anchor="middle" class="c-t">Router (IOS XE)</text>
-
   <rect x="275" y="150" width="150" height="34" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="350" y="171" text-anchor="middle" class="c-t">Switch (Catalyst)</text>
-
   <rect x="475" y="150" width="150" height="34" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="550" y="171" text-anchor="middle" class="c-t">Access Points</text>
 </svg>

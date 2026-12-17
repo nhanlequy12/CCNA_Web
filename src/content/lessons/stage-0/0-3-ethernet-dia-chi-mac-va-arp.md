@@ -41,27 +41,21 @@ Một khung Ethernet tiêu chuẩn mang payload từ **46 đến 1500 byte** (g�
   <rect x="8" y="18" width="96" height="62" rx="6" fill="var(--surface-subtle)" stroke="var(--border-line)"/>
   <text x="56" y="42" text-anchor="middle" class="f-t">Preamble + SFD</text>
   <text x="56" y="64" text-anchor="middle" class="f-m">7 + 1 bytes</text>
-
   <rect x="108" y="18" width="114" height="62" rx="6" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="165" y="42" text-anchor="middle" class="f-t">Dst MAC</text>
   <text x="165" y="64" text-anchor="middle" class="f-s">6 bytes (48b)</text>
-
   <rect x="226" y="18" width="114" height="62" rx="6" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="283" y="42" text-anchor="middle" class="f-t">Src MAC</text>
   <text x="283" y="64" text-anchor="middle" class="f-s">6 bytes (48b)</text>
-
   <rect x="344" y="18" width="84" height="62" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="386" y="42" text-anchor="middle" class="f-t">EtherType</text>
   <text x="386" y="64" text-anchor="middle" class="f-s">2 bytes</text>
-
   <rect x="432" y="18" width="174" height="62" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="519" y="42" text-anchor="middle" class="f-t">Payload (IP Packet)</text>
   <text x="519" y="64" text-anchor="middle" class="f-m">46 – 1500 bytes</text>
-
   <rect x="610" y="18" width="82" height="62" rx="6" fill="var(--status-ok-soft)" stroke="var(--status-ok)"/>
   <text x="651" y="42" text-anchor="middle" class="f-t">FCS (CRC)</text>
   <text x="651" y="64" text-anchor="middle" class="f-m">4 bytes</text>
-
   <text x="386" y="99" text-anchor="middle" class="f-m">EtherType tiêu biểu: 0x0800 = IPv4 · 0x0806 = ARP · 0x86DD = IPv6</text>
 </svg>
 

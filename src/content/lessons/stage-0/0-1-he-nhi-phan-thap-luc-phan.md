@@ -64,7 +64,6 @@ Mỗi vị trí trong 1 octet mang một giá trị lũy thừa của 2, tính t
     <text x="440" y="27" text-anchor="middle" class="t-val">2</text>
     <rect x="476" y="6" width="64" height="32" rx="6" fill="var(--surface-subtle)" stroke="var(--border-line)"/>
     <text x="508" y="27" text-anchor="middle" class="t-val">1</text>
-
     <!-- 192 = 128 + 64 -->
     <rect x="0" y="50" width="64" height="34" rx="6" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
     <text x="32" y="72" text-anchor="middle" class="t-bit1">1</text>
@@ -82,7 +81,6 @@ Mỗi vị trí trong 1 octet mang một giá trị lũy thừa của 2, tính t
     <text x="440" y="72" text-anchor="middle" class="t-bit0">0</text>
     <rect x="476" y="50" width="64" height="34" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
     <text x="508" y="72" text-anchor="middle" class="t-bit0">0</text>
-
     <!-- 168 = 128 + 32 + 8 -->
     <rect x="0" y="100" width="64" height="34" rx="6" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
     <text x="32" y="122" text-anchor="middle" class="t-bit1">1</text>

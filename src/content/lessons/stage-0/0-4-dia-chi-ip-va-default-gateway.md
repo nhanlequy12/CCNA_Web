@@ -60,21 +60,17 @@ Một địa chỉ **IPv4** gồm **32 bit** chia làm 4 octet (`0–255`). Bả
   <rect x="174" y="64" width="68" height="34" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="208" y="85" text-anchor="middle" class="t1">SW1</text>
   <line x1="144" y1="80" x2="174" y2="80" stroke="var(--text-muted)" stroke-width="2"/>
-
   <!-- Router center -->
   <circle cx="350" cy="81" r="34" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="2"/>
   <text x="350" y="78" text-anchor="middle" class="t1">Router R1</text>
   <text x="350" y="94" text-anchor="middle" class="t2">L3 Routing</text>
-
   <!-- Links to Router -->
   <line x1="242" y1="81" x2="316" y2="81" stroke="var(--brand-accent)" stroke-width="2.5"/>
   <text x="279" y="71" text-anchor="middle" class="t3">G0/0</text>
   <text x="279" y="100" text-anchor="middle" class="t2">.10.1</text>
-
   <line x1="384" y1="81" x2="458" y2="81" stroke="var(--brand-accent)" stroke-width="2.5"/>
   <text x="421" y="71" text-anchor="middle" class="t3">G0/1</text>
   <text x="421" y="100" text-anchor="middle" class="t2">.20.1</text>
-
   <!-- LAN B box -->
   <rect x="440" y="14" width="246" height="170" rx="10" fill="var(--surface-subtle)" stroke="var(--border-line)"/>
   <text x="563" y="34" text-anchor="middle" class="t1">LAN B: 192.168.20.0/24</text>
@@ -85,7 +81,6 @@ Một địa chỉ **IPv4** gồm **32 bit** chia làm 4 octet (`0–255`). Bả
   <text x="611" y="92" text-anchor="middle" class="t2">192.168.20.20</text>
   <text x="611" y="126" text-anchor="middle" class="t3">GW: 192.168.20.1</text>
   <line x1="526" y1="80" x2="556" y2="80" stroke="var(--text-muted)" stroke-width="2"/>
-
   <text x="350" y="156" text-anchor="middle" class="t3">PC-A gửi tới .20.20 → khác mạng → Dst IP = 192.168.20.20, nhưng Dst MAC = MAC của R1 G0/0!</text>
 </svg>
 

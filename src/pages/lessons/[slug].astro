@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import LessonModeBar from '@/components/LessonModeBar';
 import LessonPracticePanel from '@/components/LessonPracticePanel';
 import { BLUEPRINT_OBJECTIVES, getDomainById } from '@/data/blueprint';
 import { getPracticeForLesson } from '@/data/exercises';
@@ -30,7 +31,16 @@ const nextObj =
     ? authoredObjectives[currentIndex + 1]
     : null;
 
-const tocHeadings = headings.filter((h) => h.depth === 2);
+const totalPracticeCount =
+  practice.quizzes.length + practice.troubleshoot.length + practice.cliDrills.length;
+
+// Theory TOC shows sections 1, 2, 3, 4, 8 (sections 5-6 are in Lab tab, 7 in Practice tab, 9 collapsed)
+const theoryTocHeadings = headings.filter((h) => {
+  if (h.depth !== 2) return false;
+  const m = h.text.trim().match(/^(\d+)\.\s/);
+  if (!m) return true;
+  return !['5', '6', '7', '9'].includes(m[1]);
+});
 ---
 
 <BaseLayout
@@ -38,9 +48,9 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
   description={entry.data.summary}
   activeNav="lessons"
 >
-  <div class="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12">
+  <div class="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">
     <!-- Breadcrumb -->
-    <nav class="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="Đường dẫn">
+    <nav class="mb-5 flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="Đường dẫn">
       <a href={withBase('/')} class="hover:text-ink transition-colors">Tổng quan</a>
       <span>/</span>
       <a href={withBase('/lessons')} class="hover:text-ink transition-colors">Bài học</a>
@@ -51,52 +61,53 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
     <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_270px] lg:items-start">
       <!-- Main Article Column inside React Bits Pro Shell -->
       <div class="rbp-shell-lg min-w-0">
-        <article class="rbp-inner-lg p-6 sm:p-10 lg:p-12">
-          <header class="border-b border-[var(--hairline)] pb-7 space-y-4">
+        <article id="lesson-article" data-lesson-tab="theory" class="rbp-inner-lg p-6 sm:p-10 lg:p-12">
+          <!-- Compact Lesson Header -->
+          <header class="pb-5 space-y-3">
             <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
               <span class="rounded-[7px] border border-blue-500/40 bg-[var(--accent-blue-soft)] px-2.5 py-0.5 font-semibold text-[var(--accent-blue)]">
-                Mục tiêu {entry.data.objectiveCode}
+                Bài {entry.data.objectiveCode}
               </span>
               <span class="rounded-[7px] border border-[var(--hairline)] bg-[var(--control-soft)] px-2.5 py-0.5 text-muted">
                 {domain.titleVi}
               </span>
               <span class="text-muted tabular-nums">~{entry.data.estimatedMinutes} phút</span>
-            </div>
-
-            <h1 class="text-[28px] sm:text-[38px] font-semibold leading-[1.1] tracking-[-0.038em] text-ink">
-              {entry.data.title}
-            </h1>
-
-            <p class="text-xs sm:text-sm text-muted">
-              <strong class="text-ink font-medium">Cisco Blueprint:</strong> {entry.data.objectiveTitleEn}
-            </p>
-
-            <div class="flex flex-wrap items-center gap-1.5 pt-1">
               {entry.data.labTools.map((tool) => (
-                <span class="rounded-[7px] border border-[var(--hairline)] bg-[var(--control-soft)] px-2.5 py-0.5 text-xs font-medium text-ink">
+                <span class="rounded-[7px] border border-[var(--hairline)] bg-[var(--shell-bg)] px-2 py-0.5 text-[11px] font-sans text-muted">
                   Lab: {tool}
                 </span>
               ))}
-              {entry.data.keyTerms.map((term) => (
-                <span class="rounded-[7px] border border-[var(--hairline)] bg-[var(--shell-bg)] px-2 py-0.5 font-mono text-[11px] text-muted">
-                  {term}
-                </span>
-              ))}
             </div>
 
+            <h1 class="text-[26px] sm:text-[34px] font-semibold leading-[1.12] tracking-[-0.036em] text-ink">
+              {entry.data.title}
+            </h1>
+
+            <p class="text-xs sm:text-[13px] text-muted">
+              <strong class="text-ink font-medium">Cisco Blueprint:</strong> {entry.data.objectiveTitleEn}
+            </p>
+
             {entry.data.needsCheck && (
-              <div class="rounded-[12px] border border-amber-500/30 bg-[var(--status-warn-soft)] px-4 py-3 text-xs text-[var(--status-warn)]">
+              <div class="rounded-[12px] border border-amber-500/35 bg-[var(--status-warn-soft)] px-4 py-2.5 text-xs text-[var(--status-warn)]">
                 <strong>⚠ Cần kiểm tra:</strong> {entry.data.needsCheckNote || 'Có nội dung đang chờ xác minh thêm với tài liệu Cisco.'}
               </div>
             )}
           </header>
 
-          <!-- Markdown Body -->
-          <div class="lesson-prose mt-7">
+          <!-- Sticky Segmented Mode Bar (Lý thuyết | Lab & Lỗi | Bài tập | Flashcard | Ghi chú) -->
+          <LessonModeBar
+            client:load
+            lessonSlug={slug}
+            practiceCount={totalPracticeCount}
+            flashcardCount={practice.flashcards.length}
+          />
+
+          <!-- Markdown Body (auto-filtered by CSS according to data-lesson-tab) -->
+          <div class="lesson-prose mt-6">
             <Content />
           </div>
 
-          <!-- Interactive Practice, Troubleshooting, CLI Drills, Flashcards -->
+          <!-- Interactive Practice / Lab Footer / Flashcard / Notes Panel -->
           <LessonPracticePanel
             client:load
             lessonSlug={slug}
@@ -108,7 +119,7 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
           />
 
           <!-- Prev / Next Navigation -->
-          <nav class="mt-12 grid gap-3 border-t border-[var(--hairline)] pt-7 sm:grid-cols-2" aria-label="Chuyển bài học">
+          <nav class="mt-10 grid gap-3 border-t border-[var(--hairline)] pt-6 sm:grid-cols-2" aria-label="Chuyển bài học">
             {prevObj ? (
               <a
                 href={withBase(`/lessons/${prevObj.lessonSlug}`)}
@@ -140,36 +151,93 @@ const tocHeadings = headings.filter((h) => h.depth === 2);
         </article>
       </div>
 
-      <!-- Sticky Right Sidebar TOC -->
-      <aside class="hidden lg:block sticky top-[125px]">
+      <!-- Sticky Right Sidebar TOC + Quick Mode Buttons -->
+      <aside class="hidden lg:block sticky top-[125px] space-y-4">
         <div class="rbp-shell">
-          <div class="rbp-inner p-4">
+          <div class="rbp-inner p-4 space-y-3">
             <h2 class="px-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
-              Mục lục bài học
+              Mục lục lý thuyết
             </h2>
-            <ul class="mt-3 space-y-0.5 text-xs">
-              {tocHeadings.map((h) => (
+            <ul class="space-y-0.5 text-xs">
+              {theoryTocHeadings.map((h) => (
                 <li>
                   <a
                     href={`#${h.slug}`}
+                    data-toc-theory
                     class="block rounded-[8px] px-2.5 py-1.5 text-muted transition-colors hover:bg-[var(--control-bg)] hover:text-ink"
                   >
                     {h.text}
                   </a>
                 </li>
               ))}
-              <li class="pt-2 mt-2 border-t border-[var(--hairline)]">
-                <a
-                  href="#bai-tap"
-                  class="block rounded-[8px] px-2.5 py-1.5 font-medium text-[var(--accent-blue)] hover:bg-[var(--accent-blue-soft)]"
-                >
-                  Bài tập tương tác &amp; Flashcard
-                </a>
-              </li>
             </ul>
+
+            <div class="border-t border-[var(--hairline)] pt-3 space-y-1.5">
+              <div class="px-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Chuyển nhanh
+              </div>
+              <button
+                type="button"
+                data-jump-tab="lab"
+                class="w-full flex items-center justify-between rounded-[8px] px-2.5 py-1.5 text-left text-xs font-medium text-ink transition-colors hover:bg-[var(--control-bg)] cursor-pointer"
+              >
+                <span>Lab &amp; Lỗi hay gặp</span>
+                <span class="font-mono text-[10px] text-muted">5–6</span>
+              </button>
+              <button
+                type="button"
+                data-jump-tab="practice"
+                class="w-full flex items-center justify-between rounded-[8px] px-2.5 py-1.5 text-left text-xs font-medium text-[var(--accent-blue)] transition-colors hover:bg-[var(--accent-blue-soft)] cursor-pointer"
+              >
+                <span>Bài tập tương tác</span>
+                <span class="font-mono text-[10px] tabular-nums">{totalPracticeCount}</span>
+              </button>
+              <button
+                type="button"
+                data-jump-tab="flashcards"
+                class="w-full flex items-center justify-between rounded-[8px] px-2.5 py-1.5 text-left text-xs font-medium text-ink transition-colors hover:bg-[var(--control-bg)] cursor-pointer"
+              >
+                <span>Flashcard bài này</span>
+                <span class="font-mono text-[10px] tabular-nums text-muted">{practice.flashcards.length}</span>
+              </button>
+              <button
+                type="button"
+                data-jump-tab="notes"
+                class="w-full flex items-center justify-between rounded-[8px] px-2.5 py-1.5 text-left text-xs font-medium text-muted transition-colors hover:bg-[var(--control-bg)] hover:text-ink cursor-pointer"
+              >
+                <span>Ghi chú cá nhân</span>
+              </button>
+            </div>
           </div>
         </div>
       </aside>
     </div>
   </div>
+
+  <script is:inline>
+    (function () {
+      var article = document.getElementById('lesson-article');
+      if (!article) return;
+
+      document.querySelectorAll('[data-jump-tab]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var tab = btn.getAttribute('data-jump-tab');
+          if (!tab) return;
+          article.dataset.lessonTab = tab;
+          window.dispatchEvent(new CustomEvent('ccna-lesson-tab', { detail: tab }));
+          var y = article.getBoundingClientRect().top + window.scrollY - 120;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        });
+      });
+
+      document.querySelectorAll('[data-toc-theory]').forEach(function (link) {
+        link.addEventListener('click', function () {
+          if (article.dataset.lessonTab !== 'theory') {
+            article.dataset.lessonTab = 'theory';
+            window.dispatchEvent(new CustomEvent('ccna-lesson-tab', { detail: 'theory' }));
+          }
+        });
+      });
+    })();
+  </script>
 </BaseLayout>

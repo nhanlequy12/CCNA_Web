@@ -48,7 +48,6 @@ Gần như toàn bộ câu hỏi troubleshoot của đề **CCNA 200-301 v2.0** 
   <text x="295" y="20" text-anchor="middle" class="h">TCP/IP (4 tầng)</text>
   <text x="445" y="20" text-anchor="middle" class="h">Tên PDU</text>
   <text x="600" y="20" text-anchor="middle" class="h">Giao thức / Thiết bị</text>
-
   <!-- L7 -->
   <rect x="14" y="32" width="182" height="30" rx="5" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="24" y="51" class="k">L7</text><text x="48" y="51" class="h">Application</text>
@@ -64,7 +63,6 @@ Gần như toàn bộ câu hỏi troubleshoot của đề **CCNA 200-301 v2.0** 
   <text x="445" y="85" text-anchor="middle" class="m">Data</text>
   <text x="515" y="75" class="s">HTTP/HTTPS, DNS,</text>
   <text x="515" y="92" class="s">DHCP, SSH, SNMP, SCP</text>
-
   <!-- L4 -->
   <rect x="14" y="138" width="182" height="32" rx="5" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="24" y="158" class="k">L4</text><text x="48" y="158" class="h">Transport</text>
@@ -72,7 +70,6 @@ Gần như toàn bộ câu hỏi troubleshoot của đề **CCNA 200-301 v2.0** 
   <text x="295" y="158" text-anchor="middle" class="h">Transport</text>
   <text x="445" y="158" text-anchor="middle" class="m">Segment / Datagram</text>
   <text x="515" y="158" class="s">TCP, UDP (Port numbers)</text>
-
   <!-- L3 -->
   <rect x="14" y="176" width="182" height="32" rx="5" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="24" y="196" class="k">L3</text><text x="48" y="196" class="h">Network</text>
@@ -80,7 +77,6 @@ Gần như toàn bộ câu hỏi troubleshoot của đề **CCNA 200-301 v2.0** 
   <text x="295" y="196" text-anchor="middle" class="h">Internet</text>
   <text x="445" y="196" text-anchor="middle" class="m">Packet</text>
   <text x="515" y="196" class="s">IPv4, IPv6, ICMP, OSPF · Router</text>
-
   <!-- L2 -->
   <rect x="14" y="214" width="182" height="32" rx="5" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="24" y="234" class="k">L2</text><text x="48" y="234" class="h">Data Link</text>

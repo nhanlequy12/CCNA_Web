@@ -56,12 +56,10 @@ Khi một đầu đặt **cứng** (`speed 100` + `duplex full`) còn đầu kia
   <text x="125" y="84" text-anchor="middle" class="d-e">Tắt Auto-Negotiation</text>
   <text x="125" y="112" text-anchor="middle" class="d-e">Triệu chứng trên SW-A:</text>
   <text x="125" y="130" text-anchor="middle" class="d-e">↑ CRC · ↑ Runts · ↑ Input Errors</text>
-
   <line x1="234" y1="84" x2="466" y2="84" stroke="var(--status-err)" stroke-width="2.5" stroke-dasharray="6 4"/>
   <rect x="266" y="64" width="168" height="40" rx="6" fill="var(--status-err-soft)" stroke="var(--status-err)"/>
   <text x="350" y="81" text-anchor="middle" class="d-e">DUPLEX MISMATCH</text>
   <text x="350" y="96" text-anchor="middle" class="d-w">Cổng vẫn UP/UP nhưng cực chậm!</text>
-
   <rect x="466" y="18" width="218" height="138" rx="10" fill="var(--surface-panel)" stroke="var(--status-warn)"/>
   <text x="575" y="42" text-anchor="middle" class="d-t">Switch B (Để mặc định)</text>
   <text x="575" y="62" text-anchor="middle" class="d-w">speed auto · duplex auto</text>

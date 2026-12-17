@@ -47,28 +47,21 @@ Trong một hệ thống mạng lớn có 500 Switch, 50 Router và hàng trăm 
   <text x="90" y="42" text-anchor="middle" class="g-t">1. Observe</text>
   <text x="90" y="60" text-anchor="middle" class="g-s">Syslog · SNMP</text>
   <text x="90" y="76" text-anchor="middle" class="g-s">Telemetry · PCAP</text>
-
   <line x1="164" y1="57" x2="188" y2="57" stroke="var(--brand-accent)" stroke-width="2"/>
-
   <rect x="188" y="20" width="152" height="74" rx="10" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="1.6"/>
   <text x="264" y="42" text-anchor="middle" class="g-t">2. Reason &amp; Plan</text>
   <text x="264" y="60" text-anchor="middle" class="g-m">Gom cảnh báo &amp; RCA</text>
   <text x="264" y="76" text-anchor="middle" class="g-s">Lập kế hoạch kiểm tra</text>
-
   <line x1="340" y1="57" x2="364" y2="57" stroke="var(--status-warn)" stroke-width="2"/>
-
   <rect x="364" y="20" width="152" height="74" rx="10" fill="var(--status-warn-soft)" stroke="var(--status-warn)" stroke-width="1.6"/>
   <text x="440" y="42" text-anchor="middle" class="g-t">3. Act (Tool Use)</text>
   <text x="440" y="60" text-anchor="middle" class="g-w">Cổng duyệt HITL!</text>
   <text x="440" y="76" text-anchor="middle" class="g-s">API / Ansible / CLI</text>
-
   <line x1="516" y1="57" x2="540" y2="57" stroke="var(--status-ok)" stroke-width="2"/>
-
   <rect x="540" y="20" width="144" height="74" rx="10" fill="var(--status-ok-soft)" stroke="var(--status-ok)" stroke-width="1.6"/>
   <text x="612" y="42" text-anchor="middle" class="g-t">4. Verify &amp; Audit</text>
   <text x="612" y="60" text-anchor="middle" class="g-o">Đo lại trạng thái</text>
   <text x="612" y="76" text-anchor="middle" class="g-s">Ghi log &amp; Rollback</text>
-
   <rect x="16" y="122" width="668" height="46" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="350" y="140" text-anchor="middle" style="font: 700 11px 'Be Vietnam Pro', sans-serif; fill: var(--text-ink);">Nguyên tắc an toàn: AI điều tra &amp; đề xuất — Kỹ sư kiểm chứng &amp; phê duyệt Production!</text>
   <text x="350" y="157" text-anchor="middle" style="font: 500 9.5px 'JetBrains Mono', monospace; fill: var(--text-muted);">Áp dụng: Least-Privilege RBAC · Sandbox/Lab Validation · Immutable Audit Trail · Rollback</text>

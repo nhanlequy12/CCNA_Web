@@ -23,14 +23,14 @@ export default function SpotlightMosaicCanvas() {
             'radial-gradient(ellipse 85% 75% at 50% 0%, rgba(59, 130, 246, 0.24), transparent 72%)',
         }}
       />
-      <div className="grid grid-cols-4 gap-2 p-3 opacity-35 -translate-y-2 scale-105">
+      <div className="grid grid-cols-4 gap-2 p-3 opacity-45 -translate-y-2 scale-105">
         {Array.from({ length: 12 }).map((_, i) => (
           <div
             key={i}
-            className="h-14 rounded-lg border border-white/10 bg-white/[0.03] p-2 flex flex-col justify-between"
+            className="h-14 rounded-lg border border-[var(--hairline)] bg-[var(--control-soft)] p-2 flex flex-col justify-between"
           >
-            <div className="h-1.5 w-8 rounded-full bg-white/15" />
-            <div className="h-1 w-12 rounded-full bg-blue-300/20" />
+            <div className="h-1.5 w-8 rounded-full bg-[var(--hairline-strong)]" />
+            <div className="h-1 w-12 rounded-full bg-[var(--accent-blue-soft)]" />
           </div>
         ))}
       </div>

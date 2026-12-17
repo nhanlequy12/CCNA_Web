@@ -47,17 +47,14 @@ Chi nhánh nhỏ chỉ có 1 đường chính cáp quang chạy OSPF về trụ 
   <rect x="16" y="48" width="128" height="66" rx="10" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="1.8"/>
   <text x="80" y="76" text-anchor="middle" class="fs-t">Chi nhánh R1</text>
   <text x="80" y="96" text-anchor="middle" class="fs-s">LAN 192.168.10/24</text>
-
   <!-- Primary OSPF path -->
   <path d="M 144 68 C 250 18, 450 18, 556 68" fill="none" stroke="var(--status-ok)" stroke-width="2.5"/>
   <text x="350" y="24" text-anchor="middle" class="fs-o">Đường chính: OSPF (AD 110) — ĐANG CHẠY</text>
   <text x="350" y="40" text-anchor="middle" class="fs-s">10.0.12.0/30 (G0/1 → 10.0.12.2)</text>
-
   <!-- Backup Floating Static path -->
   <path d="M 144 96 C 250 146, 450 146, 556 96" fill="none" stroke="var(--status-warn)" stroke-width="2" stroke-dasharray="6 4"/>
   <text x="350" y="138" text-anchor="middle" class="fs-w">Đường dự phòng: Floating Static (AD 120 &gt; 110)</text>
   <text x="350" y="154" text-anchor="middle" class="fs-s">ip route 192.168.20.0 255.255.255.0 10.0.13.2 120</text>
-
   <rect x="556" y="48" width="128" height="66" rx="10" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="620" y="76" text-anchor="middle" class="fs-t">Trụ sở R2</text>
   <text x="620" y="96" text-anchor="middle" class="fs-s">LAN 192.168.20/24</text>

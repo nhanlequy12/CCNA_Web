@@ -24,60 +24,60 @@
   --color-err-soft: var(--status-err-soft);
 }
 
-/* Light Mode — React Bits Pro Light Token Mirror */
+/* Light Mode — Default Crisp Airy Study Surface */
 :root {
   color-scheme: light;
   --nav-height: 105px;
   --bg: #ffffff;
-  --fg: #0a0a0a;
-  --fg-muted: rgba(10, 10, 10, 0.56);
-  --fg-subtle: rgba(10, 10, 10, 0.38);
-  --shell-bg: color-mix(in oklab, #ffffff, #0a0a0a 3.2%);
-  --shell-hover: color-mix(in oklab, #ffffff, #0a0a0a 5.8%);
-  --control-bg: rgba(10, 10, 10, 0.055);
-  --control-hover: rgba(10, 10, 10, 0.095);
-  --control-soft: rgba(10, 10, 10, 0.045);
-  --hairline: rgba(10, 10, 10, 0.085);
-  --hairline-strong: rgba(10, 10, 10, 0.16);
-  --accent-blue: #1d4ed8;
-  --accent-blue-soft: rgba(29, 78, 216, 0.1);
+  --fg: #0f172a;
+  --fg-muted: #475569;
+  --fg-subtle: #64748b;
+  --shell-bg: #f4f6f9;
+  --shell-hover: #eaeef4;
+  --control-bg: rgba(15, 23, 42, 0.055);
+  --control-hover: rgba(15, 23, 42, 0.1);
+  --control-soft: rgba(15, 23, 42, 0.038);
+  --hairline: rgba(15, 23, 42, 0.1);
+  --hairline-strong: rgba(15, 23, 42, 0.2);
+  --accent-blue: #2563eb;
+  --accent-blue-soft: rgba(37, 99, 235, 0.1);
   --status-ok: #059669;
-  --status-ok-soft: rgba(5, 150, 105, 0.1);
+  --status-ok-soft: rgba(5, 150, 105, 0.11);
   --status-warn: #d97706;
-  --status-warn-soft: rgba(217, 119, 6, 0.11);
+  --status-warn-soft: rgba(217, 119, 6, 0.12);
   --status-err: #e11d48;
   --status-err-soft: rgba(225, 29, 72, 0.1);
-  --cli-bg: #0c0c0d;
-  --cli-header: #141416;
-  --cli-border: rgba(255, 255, 255, 0.08);
-  --sale-gradient: linear-gradient(90deg, #1d4ed8, #2563eb, #38bdf8, #1d4ed8);
+  --cli-bg: #0f172a;
+  --cli-header: #1e293b;
+  --cli-border: rgba(255, 255, 255, 0.1);
+  --sale-gradient: linear-gradient(90deg, #1d4ed8, #2563eb, #0ea5e9, #1d4ed8);
 }
 
-/* Dark Mode — Default React Bits Pro Obsidian (#0A0A0A) */
+/* Dark Mode — Comfortable Elevated Obsidian Slate (readable, non-crushed contrast) */
 .dark {
   color-scheme: dark;
-  --bg: #0a0a0a;
-  --fg: #fafafa;
-  --fg-muted: rgba(250, 250, 250, 0.54);
-  --fg-subtle: rgba(250, 250, 250, 0.36);
-  --shell-bg: color-mix(in oklab, #0a0a0a, #fafafa 4%);
-  --shell-hover: color-mix(in oklab, #0a0a0a, #fafafa 6.5%);
-  --control-bg: rgba(250, 250, 250, 0.06);
-  --control-hover: rgba(250, 250, 250, 0.105);
-  --control-soft: rgba(250, 250, 250, 0.045);
-  --hairline: rgba(250, 250, 250, 0.075);
-  --hairline-strong: rgba(250, 250, 250, 0.16);
+  --bg: #111318;
+  --fg: #f4f6fa;
+  --fg-muted: rgba(244, 246, 250, 0.68);
+  --fg-subtle: rgba(244, 246, 250, 0.45);
+  --shell-bg: #181b22;
+  --shell-hover: #20242e;
+  --control-bg: rgba(255, 255, 255, 0.075);
+  --control-hover: rgba(255, 255, 255, 0.13);
+  --control-soft: rgba(255, 255, 255, 0.05);
+  --hairline: rgba(255, 255, 255, 0.11);
+  --hairline-strong: rgba(255, 255, 255, 0.22);
   --accent-blue: #93c5fd;
-  --accent-blue-soft: rgba(59, 130, 246, 0.14);
+  --accent-blue-soft: rgba(59, 130, 246, 0.16);
   --status-ok: #34d399;
-  --status-ok-soft: rgba(52, 211, 153, 0.12);
+  --status-ok-soft: rgba(52, 211, 153, 0.14);
   --status-warn: #fbbf24;
-  --status-warn-soft: rgba(251, 191, 36, 0.12);
+  --status-warn-soft: rgba(251, 191, 36, 0.14);
   --status-err: #fb7185;
-  --status-err-soft: rgba(251, 113, 133, 0.12);
-  --cli-bg: #0c0c0d;
-  --cli-header: #131315;
-  --cli-border: rgba(255, 255, 255, 0.08);
+  --status-err-soft: rgba(251, 113, 133, 0.14);
+  --cli-bg: #0d1117;
+  --cli-header: #161b22;
+  --cli-border: rgba(255, 255, 255, 0.1);
   --sale-gradient: linear-gradient(90deg, #3b82f6, #93c5fd, #bae6fd, #3b82f6);
 }
 
@@ -318,14 +318,104 @@
 }
 
 .lesson-prose h2 {
-  margin-top: 2.75rem;
-  margin-bottom: 0.9rem;
-  font-size: 1.45rem;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.35rem;
   font-weight: 600;
   letter-spacing: -0.03em;
-  padding-bottom: 0.55rem;
+  padding-bottom: 0.45rem;
   border-bottom: 1px solid var(--hairline);
-  scroll-margin-top: 7.5rem;
+  scroll-margin-top: 8.5rem;
+}
+
+.lesson-prose .lesson-sec:first-of-type > h2,
+[data-lesson-tab="lab"] .lesson-prose .lesson-sec[data-sec="5"] > h2 {
+  margin-top: 0.25rem;
+}
+
+/* Tabbed Lesson Visibility — zero-flicker CSS section switching */
+[data-lesson-tab="theory"] .lesson-sec[data-sec="5"],
+[data-lesson-tab="theory"] .lesson-sec[data-sec="6"],
+[data-lesson-tab="theory"] .lesson-sec[data-sec="7"] {
+  display: none;
+}
+
+[data-lesson-tab="lab"] .lesson-sec:not([data-sec="5"]):not([data-sec="6"]) {
+  display: none;
+}
+
+[data-lesson-tab="practice"] .lesson-prose,
+[data-lesson-tab="flashcards"] .lesson-prose,
+[data-lesson-tab="notes"] .lesson-prose {
+  display: none;
+}
+
+/* Highlighted Summary Card (Section 8) */
+.lesson-sec[data-sec="8"] {
+  margin-top: 2rem;
+  border-radius: 16px;
+  border: 1px solid var(--hairline);
+  background: var(--shell-bg);
+  padding: 1.15rem 1.35rem;
+}
+
+.lesson-sec[data-sec="8"] > h2 {
+  margin-top: 0;
+  margin-bottom: 0.65rem;
+  font-size: 1.1rem;
+  border-bottom-color: var(--hairline);
+}
+
+.lesson-sec[data-sec="8"] ol,
+.lesson-sec[data-sec="8"] ul {
+  margin-bottom: 0;
+}
+
+/* Collapsible Sources (Section 9) */
+.lesson-sources-details {
+  margin-top: 1.25rem;
+  border-radius: 14px;
+  border: 1px solid var(--hairline);
+  background: var(--shell-bg);
+  overflow: hidden;
+}
+
+.lesson-sources-summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.15rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--fg);
+  user-select: none;
+}
+
+.lesson-sources-summary::-webkit-details-marker {
+  display: none;
+}
+
+.lesson-sources-summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--fg-muted);
+}
+
+.lesson-sources-details[open] .lesson-sources-summary::after {
+  content: "−";
+}
+
+.lesson-sources-body {
+  border-top: 1px solid var(--hairline);
+  padding: 0.75rem 1.15rem 1rem;
+  font-size: 0.87rem;
+}
+
+.lesson-sources-body ul {
+  margin: 0;
 }
 
 .lesson-prose h3 {

@@ -37,36 +37,28 @@ Trong doanh nghiệp thật, 70% ticket gửi tới bộ phận mạng xuất ph
   <text x="70" y="57" text-anchor="middle" class="s-t">Cáp / Wi-Fi</text>
   <text x="70" y="75" text-anchor="middle" class="s-s">Media state,</text>
   <text x="70" y="90" text-anchor="middle" class="s-s">SSID, WPA2/3</text>
-
   <line x1="132" y1="64" x2="148" y2="64" stroke="var(--brand-accent)" stroke-width="2"/>
-
   <!-- Step 2 -->
   <rect x="148" y="18" width="124" height="92" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="210" y="38" text-anchor="middle" class="s-m">Bước 2 · L3 IP</text>
   <text x="210" y="57" text-anchor="middle" class="s-t">Kiểm tra IP</text>
   <text x="210" y="75" text-anchor="middle" class="s-s">IP/Mask/GW,</text>
   <text x="210" y="90" text-anchor="middle" class="s-s">tránh 169.254!</text>
-
   <line x1="272" y1="64" x2="288" y2="64" stroke="var(--brand-accent)" stroke-width="2"/>
-
   <!-- Step 3 -->
   <rect x="288" y="18" width="124" height="92" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="350" y="38" text-anchor="middle" class="s-m">Bước 3 · Local</text>
   <text x="350" y="57" text-anchor="middle" class="s-t">Ping Gateway</text>
   <text x="350" y="75" text-anchor="middle" class="s-s">127.0.0.1 →</text>
   <text x="350" y="90" text-anchor="middle" class="s-s">Default GW</text>
-
   <line x1="412" y1="64" x2="428" y2="64" stroke="var(--brand-accent)" stroke-width="2"/>
-
   <!-- Step 4 -->
   <rect x="428" y="18" width="124" height="92" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="490" y="38" text-anchor="middle" class="s-m">Bước 4 · Remote</text>
   <text x="490" y="57" text-anchor="middle" class="s-t">Ping / Trace IP</text>
   <text x="490" y="75" text-anchor="middle" class="s-s">Ping IP ngoài</text>
   <text x="490" y="90" text-anchor="middle" class="s-s">dò hop bị đứt</text>
-
   <line x1="552" y1="64" x2="568" y2="64" stroke="var(--brand-accent)" stroke-width="2"/>
-
   <!-- Step 5 -->
   <rect x="568" y="18" width="124" height="92" rx="8" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="630" y="38" text-anchor="middle" class="s-m">Bước 5 · L7 DNS</text>

@@ -44,26 +44,21 @@ Giải pháp chuẩn doanh nghiệp là **AAA tập trung**: toàn bộ thiết 
   <text x="95" y="58" text-anchor="middle" class="a-t">Kỹ sư quản trị</text>
   <text x="95" y="76" text-anchor="middle" class="a-m">PuTTY / OpenSSH</text>
   <text x="95" y="94" text-anchor="middle" class="a-s">SSHv2 (TCP 22)</text>
-
   <line x1="172" y1="70" x2="252" y2="70" stroke="var(--brand-accent)" stroke-width="2"/>
   <text x="212" y="61" text-anchor="middle" class="a-m">1. Login</text>
-
   <rect x="252" y="24" width="196" height="92" rx="10" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="1.6"/>
   <text x="350" y="47" text-anchor="middle" class="a-t">Router / Switch IOS XE</text>
   <text x="350" y="65" text-anchor="middle" class="a-m">AAA Client (NAS)</text>
   <text x="350" y="84" text-anchor="middle" class="a-s">Method List: group → local</text>
   <text x="350" y="102" text-anchor="middle" class="a-s">Local DB (chỉ dùng khi mất AAA)</text>
-
   <line x1="448" y1="70" x2="528" y2="70" stroke="var(--status-ok)" stroke-width="2"/>
   <text x="488" y="56" text-anchor="middle" class="a-o">2. TACACS+</text>
   <text x="488" y="87" text-anchor="middle" class="a-s">hoặc RADIUS</text>
-
   <rect x="528" y="28" width="154" height="84" rx="10" fill="var(--status-ok-soft)" stroke="var(--status-ok)" stroke-width="1.6"/>
   <text x="605" y="52" text-anchor="middle" class="a-t">AAA Server</text>
   <text x="605" y="70" text-anchor="middle" class="a-o">Cisco ISE / FreeRADIUS</text>
   <text x="605" y="88" text-anchor="middle" class="a-s">TACACS+ TCP 49</text>
   <text x="605" y="102" text-anchor="middle" class="a-s">RADIUS UDP 1812/1813</text>
-
   <rect x="18" y="138" width="664" height="44" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="350" y="156" text-anchor="middle" class="a-s">Quy tắc vàng: Local fallback CHỈ kích hoạt khi AAA Server KHÔNG PHẢN HỒI (timeout),</text>
   <text x="350" y="172" text-anchor="middle" class="a-s">tuyệt đối KHÔNG chạy khi máy chủ AAA vẫn sống và trả lời từ chối (sai mật khẩu)!</text>

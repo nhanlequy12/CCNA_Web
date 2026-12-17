@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ArrowRight,
+  BookOpen,
+  Cable,
   CheckCircle2,
   Circle,
   FlaskConical,
@@ -17,6 +20,11 @@ import type {
   TroubleshootCase,
 } from '@/data/exercises';
 import CiscoCliBlock from './CiscoCliBlock';
+import {
+  LESSON_TAB_EVENT,
+  switchLessonTab,
+  type LessonTab,
+} from './LessonModeBar';
 import { withBase } from '@/lib/url';
 import {
   loadProgress,
@@ -37,6 +45,8 @@ interface Props {
   flashcards: FlashcardItem[];
 }
 
+type PracticeSubTab = 'quiz' | 'troubleshoot' | 'cli';
+
 function normalizeCliLine(line: string): string {
   return line
     .trim()
@@ -53,6 +63,8 @@ export default function LessonPracticePanel({
   cliDrills,
   flashcards,
 }: Props) {
+  const [activeTab, setActiveTab] = useState<LessonTab>('theory');
+  const [subTab, setSubTab] = useState<PracticeSubTab>('quiz');
   const [lessonDone, setLessonDone] = useState(false);
   const [labDone, setLabDone] = useState(false);
   const [note, setNote] = useState('');
@@ -69,12 +81,40 @@ export default function LessonPracticePanel({
   const [fcIndex, setFcIndex] = useState(0);
   const [fcFlipped, setFcFlipped] = useState(false);
 
+  const totalPractice = quizzes.length + troubleshoot.length + cliDrills.length;
+
   useEffect(() => {
-    const p = loadProgress();
-    setLessonDone(p.completedLessons.includes(lessonSlug));
-    setLabDone(p.completedLabs.includes(lessonSlug));
-    setNote(p.notes[lessonSlug] ?? '');
+    const syncProgress = () => {
+      const p = loadProgress();
+      setLessonDone(p.completedLessons.includes(lessonSlug));
+      setLabDone(p.completedLabs.includes(lessonSlug));
+      setNote(p.notes[lessonSlug] ?? '');
+    };
+    syncProgress();
+    window.addEventListener('ccna-progress-updated', syncProgress);
+
+    const onTabChange = (e: Event) => {
+      const next = (e as CustomEvent<LessonTab>).detail;
+      if (next) setActiveTab(next);
+    };
+    window.addEventListener(LESSON_TAB_EVENT, onTabChange);
+
+    // Sync initial tab from article dataset or hash
+    const article = document.getElementById('lesson-article');
+    const dsTab = article?.dataset.lessonTab as LessonTab | undefined;
+    if (dsTab) setActiveTab(dsTab);
+
+    return () => {
+      window.removeEventListener('ccna-progress-updated', syncProgress);
+      window.removeEventListener(LESSON_TAB_EVENT, onTabChange);
+    };
   }, [lessonSlug]);
+
+  useEffect(() => {
+    if (quizzes.length > 0) setSubTab('quiz');
+    else if (troubleshoot.length > 0) setSubTab('troubleshoot');
+    else if (cliDrills.length > 0) setSubTab('cli');
+  }, [lessonSlug, quizzes.length, troubleshoot.length, cliDrills.length]);
 
   const onToggleLesson = () => {
     const next = toggleLessonComplete(lessonSlug);
@@ -135,167 +175,255 @@ export default function LessonPracticePanel({
     }));
   };
 
-  return (
-    <div id="bai-tap" className="mt-14 space-y-10 border-t border-[var(--hairline)] pt-10">
-      {/* Completion & Notes */}
-      <section className="rounded-[18px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-[-0.025em] text-ink">
-            Theo dõi tiến độ &amp; Ghi chú cá nhân
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={onToggleLesson}
-              className={`inline-flex h-9 items-center gap-2 rounded-[10px] border px-3.5 text-xs font-medium transition-colors cursor-pointer ${
-                lessonDone
-                  ? 'border-emerald-500/35 bg-[var(--status-ok-soft)] text-[var(--status-ok)]'
-                  : 'border-[var(--hairline)] bg-[var(--bg)] text-ink hover:border-[var(--hairline-strong)]'
-              }`}
-            >
-              {lessonDone ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4 text-muted" />}
-              {lessonDone ? 'Đã học xong bài này' : 'Đánh dấu đã học xong'}
-            </button>
-            <button
-              type="button"
-              onClick={onToggleLab}
-              className={`inline-flex h-9 items-center gap-2 rounded-[10px] border px-3.5 text-xs font-medium transition-colors cursor-pointer ${
-                labDone
-                  ? 'border-emerald-500/35 bg-[var(--status-ok-soft)] text-[var(--status-ok)]'
-                  : 'border-[var(--hairline)] bg-[var(--bg)] text-ink hover:border-[var(--hairline-strong)]'
-              }`}
-            >
-              <FlaskConical className="h-4 w-4" />
-              {labDone ? 'Đã làm xong Lab' : 'Đánh dấu xong Lab'}
-            </button>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <label htmlFor="lesson-note" className="flex items-center gap-1.5 text-xs font-medium text-muted">
-            <StickyNote className="h-3.5 w-3.5" /> Ghi chú nhanh cho bài {objectiveCode} (lưu cục bộ trên trình duyệt)
-          </label>
-          <textarea
-            id="lesson-note"
-            rows={2}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Ví dụ: Cần ôn lại bảng /26 và /27, hoặc lệnh show interfaces status..."
-            className="w-full rounded-[12px] border border-[var(--hairline)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-ink placeholder:text-muted"
-          />
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={onSaveNote}
-              className="rbp-btn-primary h-8 rounded-[8px] px-3.5 text-xs"
-            >
-              Lưu ghi chú
-            </button>
-            {noteSaved && <span className="text-xs font-medium text-[var(--status-ok)]">Đã lưu cục bộ.</span>}
-          </div>
-        </div>
-      </section>
-
-      {/* Multiple-Choice Quizzes */}
-      {quizzes.length > 0 && (
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <HelpCircle className="h-5 w-5 text-[var(--accent-blue)]" />
-            <h2 className="text-xl font-semibold tracking-[-0.03em] text-ink">
-              Trắc nghiệm kiểm tra hiểu bài ({quizzes.length} câu)
+  /* -------------------------------------------------------------
+     MODE 1: THEORY FOOTER — Compact Next-Step Action Buttons Only
+     ------------------------------------------------------------- */
+  if (activeTab === 'theory') {
+    return (
+      <div id="bai-tap" className="mt-10 rounded-[18px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-base font-semibold tracking-[-0.02em] text-ink">
+              Xong lý thuyết bài {objectiveCode}? Chuyển nhanh sang thực hành:
             </h2>
+            <p className="mt-0.5 text-xs text-muted">
+              Các phần Lab, Bài tập và Flashcard được tách gọn thành nút bấm để trang đọc luôn ngắn gọn.
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={onToggleLesson}
+            className={`inline-flex h-9 items-center gap-2 rounded-[10px] border px-3.5 text-xs font-medium transition-colors cursor-pointer ${
+              lessonDone
+                ? 'border-emerald-500/40 bg-[var(--status-ok-soft)] text-[var(--status-ok)]'
+                : 'border-[var(--hairline)] bg-[var(--bg)] text-ink hover:border-[var(--hairline-strong)]'
+            }`}
+          >
+            {lessonDone ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4 text-muted" />}
+            {lessonDone ? 'Đã học xong bài này' : 'Đánh dấu đã học xong'}
+          </button>
+        </div>
 
-          <div className="space-y-4">
-            {quizzes.map((q, idx) => {
-              const chosen = selectedOpts[q.id];
-              const isAnswered = Boolean(chosen);
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          <button
+            type="button"
+            onClick={() => switchLessonTab('lab', true)}
+            className="rbp-btn-secondary h-11 rounded-[12px] px-4 text-xs sm:text-sm justify-between"
+          >
+            <span className="inline-flex items-center gap-2">
+              <FlaskConical className="h-4 w-4 text-[var(--accent-blue)]" />
+              Lab &amp; Lỗi hay gặp
+            </span>
+            <ArrowRight className="h-3.5 w-3.5 text-muted" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => switchLessonTab('practice', true)}
+            className="rbp-btn-primary h-11 rounded-[12px] px-4 text-xs sm:text-sm justify-between"
+          >
+            <span className="inline-flex items-center gap-2">
+              <HelpCircle className="h-4 w-4" />
+              Làm bài tập ({totalPractice})
+            </span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => switchLessonTab('flashcards', true)}
+            className="rbp-btn-secondary h-11 rounded-[12px] px-4 text-xs sm:text-sm justify-between"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Layers className="h-4 w-4 text-[var(--accent-blue)]" />
+              Ôn Flashcard ({flashcards.length})
+            </span>
+            <ArrowRight className="h-3.5 w-3.5 text-muted" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  /* -------------------------------------------------------------
+     MODE 2: LAB & ERRORS FOOTER
+     ------------------------------------------------------------- */
+  if (activeTab === 'lab') {
+    return (
+      <div id="bai-tap" className="mt-10 rounded-[18px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onToggleLab}
+            className={`inline-flex h-10 items-center gap-2 rounded-[10px] border px-4 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+              labDone
+                ? 'border-emerald-500/40 bg-[var(--status-ok-soft)] text-[var(--status-ok)]'
+                : 'border-[var(--hairline)] bg-[var(--bg)] text-ink hover:border-[var(--hairline-strong)]'
+            }`}
+          >
+            <FlaskConical className="h-4 w-4" />
+            {labDone ? 'Đã làm xong Lab bài này' : 'Đánh dấu đã làm xong Lab'}
+          </button>
+
+          <a
+            href={withBase('/labs#simulator')}
+            className="rbp-btn-secondary h-10 rounded-[10px] px-3.5 text-xs sm:text-sm"
+          >
+            <Cable className="h-4 w-4 text-[var(--accent-blue)]" />
+            Mở Phòng Lab đấu dây mạng
+          </a>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => switchLessonTab('practice', true)}
+          className="rbp-btn-primary h-10 rounded-[10px] px-4 text-xs sm:text-sm"
+        >
+          Làm bài tập ({totalPractice}) <ArrowRight className="h-4 w-4" />
+        </button>
+      </div>
+    );
+  }
+
+  /* -------------------------------------------------------------
+     MODE 3: INTERACTIVE PRACTICE (Sub-tabbed: Quiz / T-shoot / CLI)
+     ------------------------------------------------------------- */
+  if (activeTab === 'practice') {
+    const subTabs: { id: PracticeSubTab; label: string; count: number; icon: typeof HelpCircle }[] = [];
+    if (quizzes.length > 0) subTabs.push({ id: 'quiz', label: 'Trắc nghiệm', count: quizzes.length, icon: HelpCircle });
+    if (troubleshoot.length > 0) subTabs.push({ id: 'troubleshoot', label: 'Troubleshoot', count: troubleshoot.length, icon: Wrench });
+    if (cliDrills.length > 0) subTabs.push({ id: 'cli', label: 'Điền lệnh CLI', count: cliDrills.length, icon: Terminal });
+
+    const answeredQuizCount = quizzes.filter((q) => Boolean(selectedOpts[q.id])).length;
+
+    return (
+      <div id="bai-tap" className="mt-7 space-y-6">
+        {/* Practice Sub-Tab Switcher */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {subTabs.map((st) => {
+              const Icon = st.icon;
+              const active = subTab === st.id;
               return (
-                <div key={q.id} className="rounded-[18px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-5 space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <p className="text-[15px] font-medium text-ink leading-relaxed">
-                      <span className="mr-2 font-mono text-xs text-[var(--accent-blue)]">Câu {idx + 1}.</span>
-                      {q.question}
-                    </p>
-                    {isAnswered && (
-                      <button
-                        type="button"
-                        onClick={() => onRetryQuiz(q.id)}
-                        className="shrink-0 text-xs font-medium text-muted hover:text-ink cursor-pointer"
-                      >
-                        Làm lại
-                      </button>
-                    )}
-                  </div>
-
-                  {q.codeSnippet && <CiscoCliBlock code={q.codeSnippet} isOutput />}
-
-                  <div className="grid gap-2">
-                    {q.options.map((opt) => {
-                      const isSelected = chosen === opt.id;
-                      const isCorrectOpt = opt.id === q.correctId;
-                      let btnStyle =
-                        'border-[var(--hairline)] bg-[var(--bg)] text-ink hover:border-[var(--hairline-strong)]';
-                      if (isAnswered) {
-                        if (isCorrectOpt) {
-                          btnStyle = 'border-emerald-500/40 bg-[var(--status-ok-soft)] text-ink';
-                        } else if (isSelected && !isCorrectOpt) {
-                          btnStyle = 'border-rose-500/40 bg-[var(--status-err-soft)] text-ink';
-                        } else {
-                          btnStyle = 'border-[var(--hairline)] bg-[var(--bg)]/60 text-muted';
-                        }
-                      }
-
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          disabled={isAnswered}
-                          onClick={() => onSelectQuiz(q, opt.id)}
-                          className={`w-full rounded-[12px] border px-4 py-3 text-left text-sm transition-colors ${
-                            isAnswered ? 'cursor-default' : 'cursor-pointer'
-                          } ${btnStyle}`}
-                        >
-                          <div className="flex items-start gap-2.5">
-                            <span className="font-mono font-semibold text-muted shrink-0">{opt.id}.</span>
-                            <span className="flex-1">{opt.text}</span>
-                            {isAnswered && isCorrectOpt && (
-                              <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--status-ok)] mt-0.5" />
-                            )}
-                            {isAnswered && isSelected && !isCorrectOpt && (
-                              <XCircle className="h-4 w-4 shrink-0 text-[var(--status-err)] mt-0.5" />
-                            )}
-                          </div>
-                          {isAnswered && (
-                            <p className="mt-2.5 border-t border-[var(--hairline)] pt-2 text-xs leading-relaxed text-ink/85">
-                              <strong className={isCorrectOpt ? 'text-[var(--status-ok)]' : 'text-[var(--status-err)]'}>
-                                {isCorrectOpt ? 'Vì sao đúng: ' : 'Vì sao sai: '}
-                              </strong>
-                              {opt.explanation}
-                            </p>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => setSubTab(st.id)}
+                  className={`inline-flex h-9 items-center gap-2 rounded-[10px] border px-3.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'border-[var(--accent-blue)]/40 bg-[var(--accent-blue-soft)] text-[var(--accent-blue)]'
+                      : 'border-transparent bg-transparent text-muted hover:bg-[var(--control-bg)] hover:text-ink'
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span>{st.label}</span>
+                  <span className="font-mono text-[11px] tabular-nums opacity-80">({st.count})</span>
+                </button>
               );
             })}
           </div>
-        </section>
-      )}
 
-      {/* Troubleshooting Cases */}
-      {troubleshoot.length > 0 && (
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Wrench className="h-5 w-5 text-[var(--status-warn)]" />
-            <h2 className="text-xl font-semibold tracking-[-0.03em] text-ink">
-              Bài tập Troubleshooting — Đọc output `show` tìm lỗi ({troubleshoot.length} tình huống)
-            </h2>
-          </div>
+          <button
+            type="button"
+            onClick={() => switchLessonTab('theory', true)}
+            className="inline-flex h-8 items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-medium text-muted hover:bg-[var(--control-bg)] hover:text-ink cursor-pointer"
+          >
+            <BookOpen className="h-3.5 w-3.5" /> Xem lại lý thuyết
+          </button>
+        </div>
 
-          <div className="space-y-4">
+        {/* Sub-tab 1: Multiple-Choice Quizzes */}
+        {subTab === 'quiz' && quizzes.length > 0 && (
+          <section className="space-y-4">
+            <div className="flex items-center justify-between text-xs text-muted">
+              <span>Chọn đáp án để xem giải thích chi tiết vì sao đúng và vì sao các câu khác sai.</span>
+              <span className="font-mono tabular-nums text-ink">
+                Đã trả lời: {answeredQuizCount}/{quizzes.length}
+              </span>
+            </div>
+
+            <div className="space-y-4">
+              {quizzes.map((q, idx) => {
+                const chosen = selectedOpts[q.id];
+                const isAnswered = Boolean(chosen);
+                return (
+                  <div key={q.id} className="rounded-[18px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-5 space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="text-[15px] font-medium text-ink leading-relaxed">
+                        <span className="mr-2 font-mono text-xs text-[var(--accent-blue)]">Câu {idx + 1}.</span>
+                        {q.question}
+                      </p>
+                      {isAnswered && (
+                        <button
+                          type="button"
+                          onClick={() => onRetryQuiz(q.id)}
+                          className="shrink-0 text-xs font-medium text-muted hover:text-ink cursor-pointer"
+                        >
+                          Làm lại
+                        </button>
+                      )}
+                    </div>
+
+                    {q.codeSnippet && <CiscoCliBlock code={q.codeSnippet} isOutput />}
+
+                    <div className="grid gap-2">
+                      {q.options.map((opt) => {
+                        const isSelected = chosen === opt.id;
+                        const isCorrectOpt = opt.id === q.correctId;
+                        let btnStyle =
+                          'border-[var(--hairline)] bg-[var(--bg)] text-ink hover:border-[var(--hairline-strong)]';
+                        if (isAnswered) {
+                          if (isCorrectOpt) {
+                            btnStyle = 'border-emerald-500/45 bg-[var(--status-ok-soft)] text-ink';
+                          } else if (isSelected && !isCorrectOpt) {
+                            btnStyle = 'border-rose-500/45 bg-[var(--status-err-soft)] text-ink';
+                          } else {
+                            btnStyle = 'border-[var(--hairline)] bg-[var(--bg)]/60 text-muted';
+                          }
+                        }
+
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            disabled={isAnswered}
+                            onClick={() => onSelectQuiz(q, opt.id)}
+                            className={`w-full rounded-[12px] border px-4 py-3 text-left text-sm transition-colors ${
+                              isAnswered ? 'cursor-default' : 'cursor-pointer'
+                            } ${btnStyle}`}
+                          >
+                            <div className="flex items-start gap-2.5">
+                              <span className="font-mono font-semibold text-muted shrink-0">{opt.id}.</span>
+                              <span className="flex-1">{opt.text}</span>
+                              {isAnswered && isCorrectOpt && (
+                                <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--status-ok)] mt-0.5" />
+                              )}
+                              {isAnswered && isSelected && !isCorrectOpt && (
+                                <XCircle className="h-4 w-4 shrink-0 text-[var(--status-err)] mt-0.5" />
+                              )}
+                            </div>
+                            {isAnswered && (
+                              <p className="mt-2.5 border-t border-[var(--hairline)] pt-2 text-xs leading-relaxed text-ink/85">
+                                <strong className={isCorrectOpt ? 'text-[var(--status-ok)]' : 'text-[var(--status-err)]'}>
+                                  {isCorrectOpt ? 'Vì sao đúng: ' : 'Vì sao sai: '}
+                                </strong>
+                                {opt.explanation}
+                              </p>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Sub-tab 2: Troubleshooting Cases */}
+        {subTab === 'troubleshoot' && troubleshoot.length > 0 && (
+          <section className="space-y-4">
             {troubleshoot.map((tc) => (
               <div key={tc.id} className="rounded-[18px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-5 space-y-4">
                 <div>
@@ -343,14 +471,14 @@ export default function LessonPracticePanel({
                 </div>
 
                 {tsHint[tc.id] && (
-                  <div className="rounded-[12px] border border-amber-500/30 bg-[var(--status-warn-soft)] px-4 py-3 text-xs text-ink">
+                  <div className="rounded-[12px] border border-amber-500/35 bg-[var(--status-warn-soft)] px-4 py-3 text-xs text-ink">
                     <strong className="text-[var(--status-warn)]">Gợi ý: </strong>
                     {tc.hint}
                   </div>
                 )}
 
                 {tsRevealed[tc.id] && (
-                  <div className="space-y-3 rounded-[14px] border border-emerald-500/30 bg-[var(--status-ok-soft)] p-4 text-sm">
+                  <div className="space-y-3 rounded-[14px] border border-emerald-500/35 bg-[var(--status-ok-soft)] p-4 text-sm">
                     <p>
                       <strong className="text-[var(--status-ok)]">Nguyên nhân gốc rễ: </strong>
                       {tc.rootCause}
@@ -369,21 +497,12 @@ export default function LessonPracticePanel({
                 )}
               </div>
             ))}
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
-      {/* CLI Fill-in Drills */}
-      {cliDrills.length > 0 && (
-        <section className="space-y-4">
-          <div className="flex items-center gap-2">
-            <Terminal className="h-5 w-5 text-[var(--accent-blue)]" />
-            <h2 className="text-xl font-semibold tracking-[-0.03em] text-ink">
-              Bài tập điền cấu hình Cisco CLI ({cliDrills.length} bài)
-            </h2>
-          </div>
-
-          <div className="space-y-4">
+        {/* Sub-tab 3: CLI Fill-in Drills */}
+        {subTab === 'cli' && cliDrills.length > 0 && (
+          <section className="space-y-4">
             {cliDrills.map((drill) => {
               const res = cliResults[drill.id];
               return (
@@ -409,7 +528,7 @@ export default function LessonPracticePanel({
                     }
                     placeholder="Gõ mỗi lệnh IOS trên 1 dòng (không cần gõ prompt Router(config)#)…"
                     spellCheck={false}
-                    className="w-full rounded-[12px] border border-[var(--cli-border)] bg-[var(--cli-bg)] px-4 py-3 font-mono text-sm text-[#e6edf3] placeholder:text-white/35"
+                    className="w-full rounded-[12px] border border-[var(--cli-border)] bg-[var(--cli-bg)] px-4 py-3 font-mono text-sm text-[#e6edf3] placeholder:text-white/40"
                   />
 
                   <div className="flex flex-wrap items-center gap-3">
@@ -441,65 +560,182 @@ export default function LessonPracticePanel({
                 </div>
               );
             })}
-          </div>
-        </section>
-      )}
+          </section>
+        )}
 
-      {/* Inline Flashcard Preview */}
-      {flashcards.length > 0 && (
-        <section className="rounded-[18px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Layers className="h-5 w-5 text-[var(--accent-blue)]" />
-              <h2 className="text-lg font-semibold text-ink">
-                Flashcard bài {objectiveCode} ({flashcards.length} thẻ)
-              </h2>
-            </div>
-            <a href={withBase('/flashcards')} className="text-xs font-medium text-[var(--accent-blue)] hover:underline">
-              Mở chế độ lặp lại ngắt quãng SM-2 →
-            </a>
-          </div>
-
+        <div className="flex justify-end pt-2">
           <button
             type="button"
-            onClick={() => setFcFlipped((f) => !f)}
-            className="w-full min-h-[130px] rounded-[14px] border border-[var(--hairline)] bg-[var(--bg)] p-5 text-left transition-colors hover:border-[var(--hairline-strong)] cursor-pointer"
+            onClick={() => switchLessonTab('flashcards', true)}
+            className="rbp-btn-secondary h-10 rounded-[10px] px-4 text-xs sm:text-sm"
           >
-            <div className="flex items-center justify-between text-xs text-muted">
-              <span className="font-mono">
-                Thẻ {fcIndex + 1}/{flashcards.length} · {flashcards[fcIndex].tag}
-              </span>
-              <span>{fcFlipped ? 'Mặt sau (Đáp án)' : 'Nhấn để lật xem đáp án'}</span>
-            </div>
-            <p className="mt-3 text-base font-medium text-ink whitespace-pre-line">
-              {fcFlipped ? flashcards[fcIndex].back : flashcards[fcIndex].front}
-            </p>
+            Ôn Flashcard bài {objectiveCode} ({flashcards.length} thẻ) <ArrowRight className="h-4 w-4" />
           </button>
+        </div>
+      </div>
+    );
+  }
 
-          <div className="flex items-center justify-between">
+  /* -------------------------------------------------------------
+     MODE 4: FLASHCARD DECK
+     ------------------------------------------------------------- */
+  if (activeTab === 'flashcards') {
+    return (
+      <div id="bai-tap" className="mt-7 space-y-5">
+        {flashcards.length > 0 ? (
+          <section className="rounded-[18px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Layers className="h-5 w-5 text-[var(--accent-blue)]" />
+                <h2 className="text-lg font-semibold text-ink">
+                  Flashcard bài {objectiveCode} ({flashcards.length} thẻ)
+                </h2>
+              </div>
+              <a href={withBase('/flashcards')} className="text-xs font-medium text-[var(--accent-blue)] hover:underline">
+                Mở toàn bộ bộ lặp lại ngắt quãng SM-2 →
+              </a>
+            </div>
+
             <button
               type="button"
-              onClick={() => {
-                setFcIndex((i) => (i - 1 + flashcards.length) % flashcards.length);
-                setFcFlipped(false);
-              }}
-              className="rbp-btn-secondary h-8 rounded-[9px] px-3 text-xs"
+              onClick={() => setFcFlipped((f) => !f)}
+              className="w-full min-h-[180px] rounded-[16px] border border-[var(--hairline)] bg-[var(--bg)] p-6 text-left transition-colors hover:border-[var(--hairline-strong)] cursor-pointer flex flex-col justify-between gap-4"
             >
-              ← Thẻ trước
+              <div className="flex items-center justify-between text-xs text-muted">
+                <span className="font-mono">
+                  Thẻ {fcIndex + 1}/{flashcards.length} · {flashcards[fcIndex].tag}
+                </span>
+                <span className="rounded-md bg-[var(--control-soft)] px-2 py-0.5">
+                  {fcFlipped ? 'Mặt sau (Đáp án)' : 'Nhấn để lật xem đáp án'}
+                </span>
+              </div>
+              <p className="text-base sm:text-lg font-medium text-ink whitespace-pre-line leading-relaxed">
+                {fcFlipped ? flashcards[fcIndex].back : flashcards[fcIndex].front}
+              </p>
+              <div className="text-[11px] text-muted">
+                {fcFlipped ? 'Nhấn lần nữa để quay lại mặt câu hỏi' : 'Tự trả lời trong đầu trước khi lật thẻ'}
+              </div>
+            </button>
+
+            <div className="flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => {
+                  setFcIndex((i) => (i - 1 + flashcards.length) % flashcards.length);
+                  setFcFlipped(false);
+                }}
+                className="rbp-btn-secondary h-9 rounded-[10px] px-3.5 text-xs"
+              >
+                ← Thẻ trước
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFcIndex((i) => (i + 1) % flashcards.length);
+                  setFcFlipped(false);
+                }}
+                className="rbp-btn-secondary h-9 rounded-[10px] px-3.5 text-xs"
+              >
+                Thẻ tiếp →
+              </button>
+            </div>
+          </section>
+        ) : (
+          <div className="rounded-[18px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-6 text-sm text-muted">
+            Bài này chưa có flashcard riêng. Bạn có thể ôn bộ SM-2 tổng hợp tại{' '}
+            <a href={withBase('/flashcards')} className="text-[var(--accent-blue)] underline">
+              trang Flashcard
+            </a>.
+          </div>
+        )}
+
+        <div className="flex flex-wrap justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => switchLessonTab('theory', true)}
+            className="rbp-btn-secondary h-9 rounded-[10px] px-3.5 text-xs"
+          >
+            ← Quay lại lý thuyết
+          </button>
+          <button
+            type="button"
+            onClick={onToggleLesson}
+            className={`inline-flex h-9 items-center gap-2 rounded-[10px] border px-4 text-xs font-medium transition-colors cursor-pointer ${
+              lessonDone
+                ? 'border-emerald-500/40 bg-[var(--status-ok-soft)] text-[var(--status-ok)]'
+                : 'rbp-btn-primary border-transparent'
+            }`}
+          >
+            {lessonDone ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
+            {lessonDone ? 'Đã học xong bài này' : 'Hoàn thành bài học này'}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  /* -------------------------------------------------------------
+     MODE 5: PERSONAL NOTES & PROGRESS
+     ------------------------------------------------------------- */
+  return (
+    <div id="bai-tap" className="mt-7">
+      <section className="rounded-[18px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold tracking-[-0.025em] text-ink">
+            Ghi chú &amp; Tiến độ bài {objectiveCode}
+          </h2>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onToggleLesson}
+              className={`inline-flex h-9 items-center gap-2 rounded-[10px] border px-3.5 text-xs font-medium transition-colors cursor-pointer ${
+                lessonDone
+                  ? 'border-emerald-500/40 bg-[var(--status-ok-soft)] text-[var(--status-ok)]'
+                  : 'border-[var(--hairline)] bg-[var(--bg)] text-ink hover:border-[var(--hairline-strong)]'
+              }`}
+            >
+              {lessonDone ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4 text-muted" />}
+              {lessonDone ? 'Đã học xong bài này' : 'Đánh dấu đã học xong'}
             </button>
             <button
               type="button"
-              onClick={() => {
-                setFcIndex((i) => (i + 1) % flashcards.length);
-                setFcFlipped(false);
-              }}
-              className="rbp-btn-secondary h-8 rounded-[9px] px-3 text-xs"
+              onClick={onToggleLab}
+              className={`inline-flex h-9 items-center gap-2 rounded-[10px] border px-3.5 text-xs font-medium transition-colors cursor-pointer ${
+                labDone
+                  ? 'border-emerald-500/40 bg-[var(--status-ok-soft)] text-[var(--status-ok)]'
+                  : 'border-[var(--hairline)] bg-[var(--bg)] text-ink hover:border-[var(--hairline-strong)]'
+              }`}
             >
-              Thẻ tiếp →
+              <FlaskConical className="h-4 w-4" />
+              {labDone ? 'Đã làm xong Lab' : 'Đánh dấu xong Lab'}
             </button>
           </div>
-        </section>
-      )}
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="lesson-note" className="flex items-center gap-1.5 text-xs font-medium text-muted">
+            <StickyNote className="h-3.5 w-3.5" /> Ghi chú cá nhân (lưu cục bộ trên trình duyệt)
+          </label>
+          <textarea
+            id="lesson-note"
+            rows={5}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Ví dụ: Cần ôn lại bảng /26 và /27, hoặc lệnh show interfaces status..."
+            className="w-full rounded-[12px] border border-[var(--hairline)] bg-[var(--bg)] px-3.5 py-2.5 text-sm text-ink placeholder:text-muted"
+          />
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onSaveNote}
+              className="rbp-btn-primary h-9 rounded-[10px] px-4 text-xs"
+            >
+              Lưu ghi chú
+            </button>
+            {noteSaved && <span className="text-xs font-medium text-[var(--status-ok)]">Đã lưu cục bộ.</span>}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

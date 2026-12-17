@@ -404,4 +404,742 @@ ls -la ./backups/`,
     ],
     relatedLessonSlug: '5-5-tu-dong-hoa-mang-voi-ansible',
   },
+  {
+    id: 'real-lab-6',
+    code: 'LAB-06',
+    title: 'Đấu cáp Console PuTTY/Tera Term, Chẩn đoán Speed/Duplex & Optical DOM',
+    domainId: 'stage-0',
+    objectiveCodes: ['0.5', '0.6', '1.1'],
+    difficulty: 'Cơ bản',
+    estimatedMinutes: 40,
+    tools: ['Cisco Packet Tracer', 'PuTTY / Tera Term'],
+    scenario:
+      'Switch Access mới khui hộp tại chi nhánh cần đấu cáp Console màu xanh (9600 8-N-1) để thiết lập cơ bản (hostname, banner, enable secret, VTY SSH), sau đó xử lý sự cố đường uplink giữa SW1 và R1 đang bị tăng vọt bộ đếm CRC / Late Collisions do lệch cấu hình Speed/Duplex.',
+    topologySummary: [
+      'Admin-Laptop (cổng RS-232) nối cáp Console (Rollover) sang cổng Console của SW1 (Catalyst 2960)',
+      'SW1 (Gi0/1) nối R1 (Gi0/0) — cố tình đặt 1 đầu `duplex full` + `speed 100` và đầu kia `auto` để tái hiện lỗi Duplex Mismatch',
+      'Mô phỏng đọc thông số công suất quang SFP DOM (`show interfaces transceiver detail`)',
+    ],
+    steps: [
+      {
+        id: 's1',
+        title: 'Kết nối phiên Terminal Console (9600 bps, 8-N-1, Flow Control None)',
+        detail:
+          'Mở Terminal trên Laptop trong Packet Tracer (hoặc PuTTY chọn Serial COMx ngoài thực tế), xác nhận vào được dấu nhắc `Switch>` → `enable` → `configure terminal`.',
+      },
+      {
+        id: 's2',
+        title: 'Đặt cấu hình nền tảng chuẩn doanh nghiệp trên Switch',
+        detail:
+          'Cấu hình `hostname SW1-BRANCH`, `no ip domain-lookup`, `enable secret`, `banner motd` và bật `logging synchronous` trên `line console 0` để log không cắt ngang dòng lệnh đang gõ.',
+      },
+      {
+        id: 's3',
+        title: 'Tái hiện và chẩn đoán lỗi Duplex Mismatch bằng bộ đếm interface',
+        detail:
+          'Chạy `show interfaces gi0/1` và `show interfaces status`. Nhận diện 2 dấu hiệu kinh điển: đầu `Full-duplex` tăng `CRC / Input errors`, đầu `Half-duplex` tăng `Late Collisions`.',
+      },
+      {
+        id: 's4',
+        title: 'Đưa cả 2 đầu về auto-negotiation & lưu cấu hình vào NVRAM',
+        detail:
+          'Chạy `speed auto` và `duplex auto` trên cả hai đầu, xóa bộ đếm (`clear counters`), kiểm tra `a-full` / `a-1000`, và lưu bằng `copy running-config startup-config`.',
+      },
+    ],
+    starterSnippetLabel: 'Cấu hình Console cơ bản & chuẩn hóa Speed/Duplex trên Cisco IOS',
+    starterSnippet: `Switch> enable
+Switch# configure terminal
+Switch(config)# hostname SW1-BRANCH
+SW1-BRANCH(config)# no ip domain-lookup
+SW1-BRANCH(config)# enable secret LabPass#2027
+SW1-BRANCH(config)# banner motd # Authorized Access Only #
+SW1-BRANCH(config)# line console 0
+SW1-BRANCH(config-line)# logging synchronous
+SW1-BRANCH(config-line)# exec-timeout 5 0
+SW1-BRANCH(config-line)# exit
+
+! Khắc phục lỗi lệch Duplex/Speed trên cổng uplink
+SW1-BRANCH(config)# interface GigabitEthernet0/1
+SW1-BRANCH(config-if)# speed auto
+SW1-BRANCH(config-if)# duplex auto
+SW1-BRANCH(config-if)# no shutdown
+SW1-BRANCH(config-if)# end
+SW1-BRANCH# copy running-config startup-config`,
+    verificationCommands: `SW1-BRANCH# show interfaces status
+SW1-BRANCH# show interfaces GigabitEthernet0/1
+SW1-BRANCH# show interfaces GigabitEthernet0/1 transceiver detail`,
+    acceptanceCriteria: [
+      '`show interfaces status` hiển thị trạng thái `connected`, `a-full`, `a-1000` (hoặc `a-100`) khớp hai đầu.',
+      'Bộ đếm `CRC`, `input errors` và `late collisions` đứng yên ở 0 sau khi `clear counters`.',
+      'Phiên Console không bị gián đoạn dòng gõ khi rút/cắm cổng nhờ `logging synchronous`.',
+    ],
+    relatedLessonSlug: '1-1-chan-doan-su-co-interface-va-cap',
+  },
+  {
+    id: 'real-lab-7',
+    code: 'LAB-07',
+    title: 'Quy hoạch IPv4 VLSM & Triển khai IPv6 Dual-Stack (SLAAC / EUI-64)',
+    domainId: 'domain-1',
+    objectiveCodes: ['1.3', '1.4'],
+    difficulty: 'Trung cấp',
+    estimatedMinutes: 55,
+    tools: ['Cisco Packet Tracer', 'Công cụ Luyện Subnetting'],
+    scenario:
+      'Chi nhánh mới được cấp đúng 1 khối IPv4 `192.168.100.0/24` và khối IPv6 `2001:db8:cafe::/48` cho 3 phòng ban: Kinh doanh (100 host), Kỹ thuật (50 host), Quản trị (25 host) và 1 tuyến WAN Point-to-Point (2 host). Bạn phải chia VLSM không chồng lấn và bật định tuyến song song IPv6 Dual-Stack.',
+    topologySummary: [
+      'R1 (ISR 2911) có 3 phân nhánh LAN: Gi0/0 (Kinh doanh `/25`), Gi0/1 (Kỹ thuật `/26`), Gi0/2 (Quản trị `/27`)',
+      'R1 (Se0/0/0 hoặc Gi0/0/0) nối R2-WAN bằng subnet `/30` (`192.168.100.224/30`)',
+      'Mỗi phân nhánh bật IPv6 Unicast Routing + GUA `/64` (`2001:db8:cafe:1::/64`, `:2::/64`, `:3::/64`) để PC tự nhận IPv6 bằng SLAAC',
+    ],
+    steps: [
+      {
+        id: 's1',
+        title: 'Tính bảng chia VLSM từ lớn xuống nhỏ (không chồng lấn)',
+        detail:
+          'Chia `192.168.100.0/25` (126 host), `192.168.100.128/26` (62 host), `192.168.100.192/27` (30 host), `192.168.100.224/30` (2 host). Kiểm tra kỹ địa chỉ Broadcast của subnet trước không đè vào Network ID subnet sau.',
+      },
+      {
+        id: 's2',
+        title: 'Bật IPv6 Routing và gán địa chỉ Dual-Stack trên R1',
+        detail:
+          'Chạy `ipv6 unicast-routing` trên R1, gán IPv4 + Mask tương ứng và IPv6 GUA + Link-Local tường minh (`fe80::1`) cho từng cổng LAN.',
+      },
+      {
+        id: 's3',
+        title: 'Kiểm chứng Modified EUI-64 & SLAAC tự động trên PC',
+        detail:
+          'Đặt 1 cổng thử nghiệm dùng `ipv6 address 2001:db8:cafe:3::/64 eui-64`, đối chiếu 64-bit Interface ID sinh ra (chèn `FFFE` vào giữa MAC và đảo bit thứ 7). Chuyển PC sang `Auto Config` để nhận IPv6 SLAAC.',
+      },
+      {
+        id: 's4',
+        title: 'Kiểm tra thông mạng cả IPv4 lẫn IPv6 giữa các phòng ban',
+        detail:
+          'Ping xuyên R1 bằng cả địa chỉ IPv4 VLSM lẫn IPv6 GUA giữa PC Kinh doanh và PC Kỹ thuật.',
+      },
+    ],
+    starterSnippetLabel: 'Cấu hình Dual-Stack IPv4 VLSM + IPv6 trên R1',
+    starterSnippet: `R1(config)# ipv6 unicast-routing
+
+R1(config)# interface GigabitEthernet0/0
+R1(config-if)# description LAN_KINH_DOANH_100_HOSTS
+R1(config-if)# ip address 192.168.100.1 255.255.255.128
+R1(config-if)# ipv6 address 2001:db8:cafe:1::1/64
+R1(config-if)# ipv6 address fe80::1 link-local
+R1(config-if)# no shutdown
+
+R1(config)# interface GigabitEthernet0/1
+R1(config-if)# description LAN_KY_THUAT_50_HOSTS
+R1(config-if)# ip address 192.168.100.129 255.255.255.192
+R1(config-if)# ipv6 address 2001:db8:cafe:2::1/64
+R1(config-if)# ipv6 address fe80::1 link-local
+R1(config-if)# no shutdown
+
+R1(config)# interface GigabitEthernet0/2
+R1(config-if)# description LAN_QUAN_TRI_25_HOSTS
+R1(config-if)# ip address 192.168.100.193 255.255.255.224
+R1(config-if)# ipv6 address 2001:db8:cafe:3::/64 eui-64
+R1(config-if)# no shutdown`,
+    verificationCommands: `R1# show ip interface brief
+R1# show ipv6 interface brief
+R1# show ipv6 interface GigabitEthernet0/2
+R1# show ip route connected`,
+    acceptanceCriteria: [
+      'Không có cảnh báo `% overlaps with` khi gán 4 subnet VLSM trên R1.',
+      'PC tự động nhận được IPv6 Global Unicast (`2001:db8:cafe:1::...`) và Default Gateway `fe80::1` nhờ SLAAC.',
+      'Ping IPv4 lẫn IPv6 giữa 2 phòng ban đều đạt 100% (5/5).',
+    ],
+    relatedLessonSlug: '1-4-troubleshoot-ipv6-va-eui-64',
+  },
+  {
+    id: 'real-lab-8',
+    code: 'LAB-08',
+    title: 'DHCPv4 Server tập trung qua Relay (`ip helper-address`) & Thiết kế Wi-Fi WPA3',
+    domainId: 'domain-1',
+    objectiveCodes: ['1.5', '1.7'],
+    difficulty: 'Trung cấp',
+    estimatedMinutes: 50,
+    tools: ['Cisco Packet Tracer', 'Wireshark'],
+    scenario:
+      'Văn phòng đặt DHCP Server tập trung tại VLAN 99 (`10.10.99.10/24`). Toàn bộ máy trạm VLAN 10 và khách kết nối Wi-Fi (kênh không chồng lấn 1–6–11, bảo mật WPA2/WPA3-PSK) phải tự nhận IP qua Router DHCP Relay Agent.',
+    topologySummary: [
+      'PC-VLAN10 & Laptop-WiFi (qua 3 Access Point đặt kênh 1, 6, 11) nối về SW1',
+      'R1 làm Default Gateway cho VLAN 10 (`10.10.10.1/24`), VLAN 30 Wi-Fi (`10.10.30.1/24`) và VLAN 99 Server (`10.10.99.1/24`)',
+      'DHCP-Server (`10.10.99.10`) tạo 2 Pool cấp phát cho VLAN 10 và VLAN 30, loại trừ dải IP tĩnh `.1–.20`',
+    ],
+    steps: [
+      {
+        id: 's1',
+        title: 'Loại trừ IP tĩnh và tạo 2 DHCP Pool trên máy chủ / Router DHCP',
+        detail:
+          'Loại trừ `.1–.20` cho Router/Switch/AP/Printer. Tạo Pool cho `10.10.10.0/24` và `10.10.30.0/24` kèm Default Gateway & DNS Server.',
+      },
+      {
+        id: 's2',
+        title: 'Cấu hình `ip helper-address 10.10.99.10` trên cổng đầu vào R1',
+        detail:
+          'Đặt `ip helper-address` trên subinterface/interface hướng về Client (KHÔNG đặt trên cổng hướng về DHCP Server!). Router sẽ điền trường `giaddr` và đổi gói Broadcast DHCP Discover thành Unicast UDP 67.',
+      },
+      {
+        id: 's3',
+        title: 'Quy hoạch 3 Access Point kênh 1, 6, 11 (2.4 GHz) và mật khẩu mạnh',
+        detail:
+          'Đặt 3 AP liền kề dùng kênh 1, 6, 11 (độ rộng kênh 20 MHz để tránh Co-Channel / Adjacent-Channel Interference), đặt chuẩn mã hóa WPA2-AES / WPA3-SAE.',
+      },
+      {
+        id: 's4',
+        title: 'Kiểm chứng cấp phát động và sửa lỗi APIPA `169.254.x.x`',
+        detail:
+          'Chuyển PC & Laptop sang DHCP. Nếu nhận `169.254.x.x`, dùng `show ip interface` và kiểm tra xem DHCP Server đã có Default Gateway `10.10.99.1` chưa.',
+      },
+    ],
+    starterSnippetLabel: 'Cấu hình DHCP Relay trên R1 & Cisco IOS DHCP Server',
+    starterSnippet: `! === Trên R1 (DHCP Relay Agent) ===
+R1(config)# interface GigabitEthernet0/0.10
+R1(config-subif)# encapsulation dot1Q 10
+R1(config-subif)# ip address 10.10.10.1 255.255.255.0
+R1(config-subif)# ip helper-address 10.10.99.10
+
+R1(config)# interface GigabitEthernet0/0.30
+R1(config-subif)# encapsulation dot1Q 30
+R1(config-subif)# ip address 10.10.30.1 255.255.255.0
+R1(config-subif)# ip helper-address 10.10.99.10
+
+! === Nếu dùng Router làm DHCP Server (tùy chọn thay Server GUI) ===
+DHCP-SRV(config)# ip dhcp excluded-address 10.10.10.1 10.10.10.20
+DHCP-SRV(config)# ip dhcp pool POOL_VLAN10
+DHCP-SRV(dhcp-config)# network 10.10.10.0 255.255.255.0
+DHCP-SRV(dhcp-config)# default-router 10.10.10.1
+DHCP-SRV(dhcp-config)# dns-server 8.8.8.8`,
+    verificationCommands: `R1# show ip interface GigabitEthernet0/0.10 | include Helper
+DHCP-SRV# show ip dhcp binding
+DHCP-SRV# show ip dhcp pool`,
+    acceptanceCriteria: [
+      'PC-VLAN10 nhận được IP `10.10.10.21+` (không rơi vào `169.254.x.x`) và Laptop-WiFi nhận IP `10.10.30.21+`.',
+      '`show ip interface` hiển thị đúng `Helper address is 10.10.99.10`.',
+      '3 Access Point không dùng kênh chồng lấn (2, 3, 4, 5...) mà chỉ dùng 1, 6, 11.',
+    ],
+    relatedLessonSlug: '1-7-troubleshoot-dhcpv4-ios',
+  },
+  {
+    id: 'real-lab-9',
+    code: 'LAB-09',
+    title: 'Xác thực sơ đồ mạng thực tế bằng CDP/LLDP & Chẩn đoán sự cố L2/L3 tổng hợp',
+    domainId: 'domain-2',
+    objectiveCodes: ['2.2', '2.3', '2.4'],
+    difficulty: 'Trung cấp',
+    estimatedMinutes: 50,
+    tools: ['Cisco Packet Tracer', 'Wireshark'],
+    scenario:
+      'Bạn tiếp quản một tủ rack mạng KHÔNG CÓ SƠ ĐỒ đấu nối (thiếu tài liệu), gồm Switch Cisco + thiết bị đa hãng (dùng LLDP) và một máy nhân viên không truy cập được hệ thống. Bạn phải vẽ lại sơ đồ chỉ từ CLI (`show cdp/lldp`) và tìm lỗi kết hợp từ bảng MAC, bảng ARP tới bảng định tuyến.',
+    topologySummary: [
+      'SW1, SW2, R1 nối nhau nhưng cố tình ẩn nhãn cổng trên sơ đồ',
+      'Bật LLDP toàn cục (`lldp run`) để phát hiện thiết bị không phải Cisco, tắt CDP trên cổng hướng ra ngoài (`no cdp enable`) để bảo mật',
+      '1 lỗi L2/L3 cài sẵn (ví dụ VLAN chưa tạo trong `vlan database` hoặc cổng Access sai VLAN / thiếu Allowed VLAN trên Trunk)',
+    ],
+    steps: [
+      {
+        id: 's1',
+        title: 'Bật LLDP toàn cục và dựng lại sơ đồ từ `show cdp/lldp neighbors detail`',
+        detail:
+          'Từ SW1, chạy `show cdp neighbors detail` và `show lldp neighbors detail`. Ghi lại cặp `(Local Intf ↔ Remote Device + Port ID + Management IP)` để vẽ lại topology chính xác 100%.',
+      },
+      {
+        id: 's2',
+        title: 'Tắt CDP trên cổng biên hướng ra ngoài (Best Practice bảo mật)',
+        detail:
+          'Trên cổng hướng WAN/Internet hoặc cổng khách, chạy `no cdp enable` và `no lldp transmit` để không rò rỉ phiên bản IOS và IP quản trị.',
+      },
+      {
+        id: 's3',
+        title: 'Lần dấu gói tin bị mất bằng chuỗi lệnh chuẩn L1 → L2 → L3',
+        detail:
+          'Kiểm tra lần lượt: `show interfaces status` (L1) → `show mac address-table dynamic` & `show interfaces trunk` (L2) → `show ip arp` & `show ip route` (L3).',
+      },
+      {
+        id: 's4',
+        title: 'Khắc phục lỗi Allowed VLAN / Access VLAN và xác nhận ping thông',
+        detail:
+          'Thêm VLAN bị thiếu vào `switchport trunk allowed vlan add <id>` và kiểm tra lại `show mac address-table vlan <id>` thấy MAC của cả 2 đầu.',
+      },
+    ],
+    starterSnippetLabel: 'Bật LLDP, bảo mật CDP biên & bộ lệnh điều tra L2/L3',
+    starterSnippet: `SW1(config)# lldp run
+SW1(config)# interface GigabitEthernet0/2
+SW1(config-if)# description PORT_HUONG_NGOAI_KHONG_QUANG_BA
+SW1(config-if)# no cdp enable
+SW1(config-if)# no lldp transmit
+SW1(config-if)# exit
+
+! Sửa lỗi thiếu VLAN 20 trên đường Trunk nối lên Router/Switch lõi
+SW1(config)# interface GigabitEthernet0/1
+SW1(config-if)# switchport trunk allowed vlan add 20
+SW1(config-if)# end`,
+    verificationCommands: `SW1# show cdp neighbors detail
+SW1# show lldp neighbors detail
+SW1# show mac address-table dynamic
+SW1# show interfaces trunk
+R1# show ip arp`,
+    acceptanceCriteria: [
+      'Lập bảng ánh xạ đầy đủ mọi cổng kết nối giữa SW1, SW2 và R1 chỉ bằng output CDP/LLDP.',
+      'Cổng hướng ra ngoài không còn gửi gói tin quảng bá CDP/LLDP.',
+      'Bảng MAC học đúng địa chỉ MAC của PC trên đúng VLAN và ping qua Router thành công.',
+    ],
+    relatedLessonSlug: '2-4-troubleshoot-ket-noi-l2-l3-va-packet-capture',
+  },
+  {
+    id: 'real-lab-10',
+    code: 'LAB-10',
+    title: 'Định tuyến tĩnh IPv4 & IPv6 nâng cao: Longest Prefix, Host `/32`, Floating Static & Link-Local',
+    domainId: 'domain-3',
+    objectiveCodes: ['3.1', '3.2'],
+    difficulty: 'Trung cấp',
+    estimatedMinutes: 55,
+    tools: ['Cisco Packet Tracer'],
+    scenario:
+      'Chi nhánh kết nối về Trụ sở bằng 2 đường truyền độc lập: Đường cáp quang chính (`10.12.1.0/30`) và Đường dự phòng 4G/Backup (`10.12.2.0/30`). Bạn phải cấu hình Static Route chính (AD mặc định = 1), Floating Static dự phòng (AD = 5), Host Route `/32` riêng cho máy chủ giám sát và IPv6 Static Route trỏ qua Link-Local next-hop.',
+    topologySummary: [
+      'R1 (LAN `192.168.1.0/24` + `2001:db8:1::/64`) nối R2 (LAN `192.168.2.0/24` + `2001:db8:2::/64`) bằng 2 dây WAN song song',
+      'Tuyến chính: R1 Gi0/0 (`10.12.1.1`) ↔ R2 Gi0/0 (`10.12.1.2` / `fe80::2`)',
+      'Tuyến dự phòng: R1 Gi0/1 (`10.12.2.1`) ↔ R2 Gi0/1 (`10.12.2.2`)',
+    ],
+    steps: [
+      {
+        id: 's1',
+        title: 'Cấu hình Static Route chính & Floating Static dự phòng (AD 5) cả 2 chiều',
+        detail:
+          'Trên R1 và R2, cài tuyến chính (AD mặc định 1) qua `10.12.1.x` và tuyến dự phòng (AD 5) qua `10.12.2.x`. Kiểm tra `show ip route` chỉ cài tuyến AD 1 vào bảng RIB.',
+      },
+      {
+        id: 's2',
+        title: 'Thêm Host Route `/32` để kiểm chứng quy tắc Longest Prefix Match',
+        detail:
+          'Cấu hình một Host Route `192.168.2.99/32` đi riêng qua đường Backup (`10.12.2.2`). Chạy `traceroute 192.168.2.99` và `traceroute 192.168.2.10` để thấy `/32` luôn thắng `/24` bất kể AD/Metric!',
+      },
+      {
+        id: 's3',
+        title: 'Cấu hình IPv6 Static Route dùng Link-Local Next-Hop (bắt buộc kèm cổng ra)',
+        detail:
+          'Chạy `ipv6 route 2001:db8:2::/64 GigabitEthernet0/0 fe80::2` trên R1 — ghi nhớ: với IPv6 Link-Local (`fe80::`), BẮT BUỘC phải ghi kèm tên exit-interface vì `fe80::` chỉ có ý nghĩa cục bộ trên từng link!',
+      },
+      {
+        id: 's4',
+        title: 'Mô phỏng đứt cáp quang chính (`shutdown` Gi0/0) và kiểm chứng tự chuyển đường Backup',
+        detail:
+          'Tắt `Gi0/0` trên R1 → chạy ngay `show ip route`: tuyến Floating Static AD 5 lập tức xuất hiện trong bảng định tuyến và ping vẫn thông qua `10.12.2.2`!',
+      },
+    ],
+    starterSnippetLabel: 'Cấu hình Static, Host /32, Floating Static & IPv6 Link-Local trên R1',
+    starterSnippet: `! Tuyến chính (AD = 1) và tuyến dự phòng Floating Static (AD = 5)
+R1(config)# ip route 192.168.2.0 255.255.255.0 10.12.1.2
+R1(config)# ip route 192.168.2.0 255.255.255.0 10.12.2.2 5
+
+! Host Route /32 (Longest Prefix Match thắng /24)
+R1(config)# ip route 192.168.2.99 255.255.255.255 10.12.2.2
+
+! IPv6 Static Route qua Link-Local next-hop (bắt buộc kèm exit-interface)
+R1(config)# ipv6 unicast-routing
+R1(config)# ipv6 route 2001:db8:2::/64 GigabitEthernet0/0 fe80::2
+R1(config)# ipv6 route 2001:db8:2::/64 GigabitEthernet0/1 fe80::2 5`,
+    verificationCommands: `R1# show ip route static
+R1# show ipv6 route static
+R1# traceroute 192.168.2.10
+R1# traceroute 192.168.2.99`,
+    acceptanceCriteria: [
+      'Khi tuyến chính UP, `show ip route` chỉ hiển thị `[1/0]` (tuyến AD 5 ẩn chờ). Khi `shutdown` tuyến chính, tuyến `[5/0]` tự nhảy vào bảng định tuyến trong tích tắc.',
+      'Gói tin tới `192.168.2.99` đi theo đường Backup dù đường chính đang UP (chứng minh Longest Prefix Match `/32` > `/24`).',
+      'Ping IPv6 từ `2001:db8:1::10` tới `2001:db8:2::10` thành công 100%.',
+    ],
+    relatedLessonSlug: '3-2-troubleshoot-dinh-tuyen-tinh-ipv4-ipv6',
+  },
+  {
+    id: 'real-lab-11',
+    code: 'LAB-11',
+    title: 'Single-Area OSPFv2 & OSPFv3 song song: DR/BDR, Point-to-Point & Passive-Interface',
+    domainId: 'domain-3',
+    objectiveCodes: ['3.3'],
+    difficulty: 'Trung cấp',
+    estimatedMinutes: 65,
+    tools: ['Cisco Packet Tracer', 'Wireshark'],
+    scenario:
+      'Triển khai định tuyến động OSPF Area 0 cho cả IPv4 (OSPFv2) và IPv6 (OSPFv3) trên mạng 3 Router hình tam giác. Tối ưu thời gian hội tụ bằng `network point-to-point`, chặn Hello thừa về phía LAN bằng `passive-interface`, và ép R1 làm DR trên phân đoạn Broadcast.',
+    topologySummary: [
+      'R1 (RID 1.1.1.1), R2 (RID 2.2.2.2), R3 (RID 3.3.3.3) chạy đồng thời OSPFv2 (process 1) và OSPFv3 (process 1) trong Area 0',
+      'Phân đoạn Ethernet chung nối R1–R2–R3 qua Switch để quan sát bầu chọn DR / BDR / DROTHER',
+      'Tuyến trực tiếp R1–R3 cấu hình `ip ospf network point-to-point` (bỏ qua bầu chọn DR/BDR)',
+    ],
+    steps: [
+      {
+        id: 's1',
+        title: 'Bật OSPFv2 trực tiếp trên từng interface (`ip ospf 1 area 0`) & đặt Router-ID',
+        detail:
+          'Đặt `router-id` tường minh trên cả 3 Router, bật `passive-interface default` rồi mở riêng từng cổng WAN (`no passive-interface`) để không phát gói Hello ra mạng LAN người dùng.',
+      },
+      {
+        id: 's2',
+        title: 'Bật OSPFv3 IPv6 với `ipv6 ospf 1 area 0` trên từng cổng',
+        detail:
+          'Bật `ipv6 unicast-routing`, vào `ipv6 router ospf 1` đặt `router-id` (vẫn là định dạng 32-bit kiểu IPv4 như `1.1.1.1`!), rồi kích hoạt `ipv6 ospf 1 area 0` trên từng cổng tham gia.',
+      },
+      {
+        id: 's3',
+        title: 'Điều khiển bầu chọn DR bằng `ip ospf priority` & chuẩn hóa Reference Bandwidth',
+        detail:
+          'Đặt `auto-cost reference-bandwidth 10000` đồng nhất trên cả 3 Router (để phân biệt 1 Gbps và 10 Gbps). Đặt `ip ospf priority 200` trên R1 để R1 thắng làm DR.',
+      },
+      {
+        id: 's4',
+        title: 'Phát hiện và sửa lỗi kẹt trạng thái `INIT` / `EXSTART` / sai Area',
+        detail:
+          'Kiểm tra `show ip ospf neighbor` và `show ipv6 ospf neighbor` đạt trạng thái `FULL`, kiểm tra bảng định tuyến học đủ đường `O` (IPv4) và `OI`/`O` (IPv6).',
+      },
+    ],
+    starterSnippetLabel: 'Cấu hình đồng bộ OSPFv2 + OSPFv3 Area 0 trên R1',
+    starterSnippet: `R1(config)# ipv6 unicast-routing
+
+R1(config)# router ospf 1
+R1(config-router)# router-id 1.1.1.1
+R1(config-router)# auto-cost reference-bandwidth 10000
+R1(config-router)# passive-interface default
+R1(config-router)# no passive-interface GigabitEthernet0/0
+R1(config-router)# no passive-interface GigabitEthernet0/1
+
+R1(config)# ipv6 router ospf 1
+R1(config-rtr)# router-id 1.1.1.1
+R1(config-rtr)# auto-cost reference-bandwidth 10000
+R1(config-rtr)# passive-interface default
+R1(config-rtr)# no passive-interface GigabitEthernet0/0
+R1(config-rtr)# no passive-interface GigabitEthernet0/1
+
+R1(config)# interface GigabitEthernet0/0
+R1(config-if)# ip ospf 1 area 0
+R1(config-if)# ip ospf priority 200
+R1(config-if)# ipv6 ospf 1 area 0
+
+R1(config)# interface GigabitEthernet0/1
+R1(config-if)# ip ospf 1 area 0
+R1(config-if)# ip ospf network point-to-point
+R1(config-if)# ipv6 ospf 1 area 0
+R1(config-if)# ipv6 ospf network point-to-point`,
+    verificationCommands: `R1# show ip ospf neighbor
+R1# show ipv6 ospf neighbor
+R1# show ip route ospf
+R1# show ipv6 route ospf`,
+    acceptanceCriteria: [
+      '`show ip ospf neighbor` và `show ipv6 ospf neighbor` đều đạt trạng thái `FULL` (không kẹt ở `2WAY` trên tuyến P2P hay `EXSTART`).',
+      'Cổng LAN có nhãn `No Hellos (Passive interface)` khi chạy `show ip ospf interface`.',
+      'Cắt 1 tuyến WAN bất kỳ, OSPF tự hội tụ đổi đường vòng và ping IPv4/IPv6 vẫn thông.',
+    ],
+    relatedLessonSlug: '3-3-cau-hinh-single-area-ospfv2-va-ospfv3',
+  },
+  {
+    id: 'real-lab-12',
+    code: 'LAB-12',
+    title: 'Quản trị bảo mật: SSHv2 + AAA (TACACS+/RADIUS) Local Fallback + Sao lưu SCP/SFTP & Verify Hash',
+    domainId: 'domain-4',
+    objectiveCodes: ['4.1', '4.2'],
+    difficulty: 'Trung cấp',
+    estimatedMinutes: 55,
+    tools: ['Cisco Packet Tracer', 'PuTTY / Tera Term'],
+    scenario:
+      'Kiểm toán an ninh yêu cầu tắt hoàn toàn Telnet, chỉ cho phép SSHv2 (khóa RSA 2048-bit), chuyển xác thực đăng nhập sang máy chủ AAA (TACACS+/RADIUS) nhưng BẮT BUỘC phải có `local` fallback để không bị khóa ngoài khi máy chủ AAA sập, đồng thời sao lưu cấu hình qua giao thức mã hóa SCP/SFTP và đối chiếu mã băm SHA-512/MD5 ảnh IOS.',
+    topologySummary: [
+      'R1 (`10.10.99.1/24`) kết nối tới AAA-Server (`10.10.99.50` chạy TACACS+ TCP 49 / RADIUS UDP 1812) và SFTP/SCP Backup Server (`10.10.99.60`)',
+      'Admin-PC (`10.10.99.10`) đăng nhập R1 qua SSHv2 và thử nghiệm kịch bản tắt AAA-Server để xác minh fallback tài khoản local',
+    ],
+    steps: [
+      {
+        id: 's1',
+        title: 'Tạo tài khoản dự phòng local mã hóa mạnh (`algorithm-type scrypt`) & bật SSHv2',
+        detail:
+          'Đặt `ip domain-name lab.local`, tạo khóa `crypto key generate rsa modulus 2048`, ép `ip ssh version 2` và đặt `transport input ssh` trên `line vty 0 4`.',
+      },
+      {
+        id: 's2',
+        title: 'Cấu hình AAA (`aaa new-model`) trỏ về TACACS+ kèm `local` fallback',
+        detail:
+          'Khai báo `tacacs server ISE-LAB`, tạo danh sách `aaa authentication login default group tacacs+ local` — chú ý thứ tự: `group tacacs+` trước, `local` sau cùng để fallback khi server không phản hồi.',
+      },
+      {
+        id: 's3',
+        title: 'Bật SCP server / dùng SCP/SFTP sao lưu cấu hình & kiểm chứng tính toàn vẹn ảnh IOS',
+        detail:
+          'Bật `ip scp server enable` (cho phép lấy/đẩy file mã hóa trên cổng TCP 22), chạy lệnh `copy running-config scp://...` (hoặc trên IOS XE `copy running-config sftp://...`) và kiểm tra hàm băm ảnh IOS bằng `verify /md5` hoặc `verify /sha512`.',
+      },
+      {
+        id: 's4',
+        title: 'Kiểm thử kịch bản mất kết nối máy chủ AAA (Fail-Safe Test)',
+        detail:
+          'Rút cáp nối tới AAA-Server → mở phiên SSH mới từ Admin-PC → đăng nhập bằng tài khoản `local` vẫn vào được an toàn!',
+      },
+    ],
+    starterSnippetLabel: 'Cấu hình SSHv2 + AAA TACACS+ Local Fallback + SCP trên Cisco IOS',
+    starterSnippet: `R1(config)# ip domain-name lab.local
+R1(config)# username netadmin privilege 15 algorithm-type scrypt secret StrongAdmin#2027
+R1(config)# crypto key generate rsa modulus 2048
+R1(config)# ip ssh version 2
+R1(config)# ip scp server enable
+
+! Cấu hình AAA với TACACS+ và fallback sang local database
+R1(config)# aaa new-model
+R1(config)# tacacs server ISE-LAB
+R1(config-server-tacacs)# address ipv4 10.10.99.50
+R1(config-server-tacacs)# key TacacsSecret#99
+R1(config-server-tacacs)# exit
+R1(config)# aaa authentication login default group tacacs+ local
+R1(config)# aaa authorization exec default group tacacs+ local
+
+R1(config)# line vty 0 4
+R1(config-line)# transport input ssh
+R1(config-line)# exec-timeout 5 0
+R1(config-line)# end`,
+    verificationCommands: `R1# show ip ssh
+R1# show ssh
+R1# test aaa group tacacs+ netadmin StrongAdmin#2027 legacy
+R1# copy running-config scp://backup@10.10.99.60/R1-backup.cfg
+R1# verify /md5 flash:c2900-universalk9-mz.SPA.151-4.M4.bin`,
+    acceptanceCriteria: [
+      'Kết nối Telnet (port 23) bị từ chối hoàn toàn; chỉ SSHv2 (port 22) đăng nhập thành công.',
+      'Khi máy chủ AAA online, xác thực đi qua TACACS+; khi rút cáp máy chủ AAA, tài khoản `netadmin` local vẫn đăng nhập thành công.',
+      'Tệp backup truyền qua SCP/SFTP mã hóa và mã băm ảnh IOS khớp chuẩn Cisco.',
+    ],
+    relatedLessonSlug: '4-1-local-user-va-aaa-tacacs-radius',
+  },
+  {
+    id: 'real-lab-13',
+    code: 'LAB-13',
+    title: 'Chẩn đoán DNS (A/AAAA/CNAME/MX/PTR) & Thiết lập hầm mã hóa IPsec Site-to-Site VPN',
+    domainId: 'domain-4',
+    objectiveCodes: ['4.4', '4.5'],
+    difficulty: 'Nâng cao',
+    estimatedMinutes: 65,
+    tools: ['Cisco Packet Tracer', 'Host CLI (nslookup/dig)', 'Wireshark'],
+    scenario:
+      'Người dùng báo không gửi được email doanh nghiệp và không mở được cổng ứng dụng nội bộ ở chi nhánh. Bạn cần chẩn đoán đầy đủ 6 loại bản ghi DNS (A, AAAA, CNAME, MX, NS, PTR) bằng `nslookup`/`dig` và dựng đường hầm mã hóa IPsec Site-to-Site (IKE Phase 1 + IPsec Phase 2 ESP) bảo vệ lưu lượng giữa 2 chi nhánh qua Internet.',
+    topologySummary: [
+      'Trạm Admin dùng `nslookup` / `dig` kiểm tra DNS Server nội bộ (bản ghi A, AAAA, CNAME, MX, NS, PTR)',
+      'HQ-R1 (`203.0.113.1`, LAN `192.168.10.0/24`) ↔ ISP ↔ Branch-R2 (`198.51.100.2`, LAN `192.168.20.0/24`)',
+      'Đường hầm IPsec ESP (AES-256 + SHA-256) mã hóa riêng lưu lượng giữa `192.168.10.0/24` ↔ `192.168.20.0/24`',
+    ],
+    steps: [
+      {
+        id: 's1',
+        title: 'Truy vấn và kiểm chứng đủ 6 loại bản ghi DNS bằng `nslookup` / `dig`',
+        detail:
+          'Kiểm tra `A` (IPv4), `AAAA` (IPv6), `CNAME` (bí danh), `MX` (máy chủ thư điện tử), `NS` (máy chủ tên miền ủy quyền) và `PTR` (tra ngược IP → tên miền). Nhận diện sự khác nhau giữa `NXDOMAIN` (tên không tồn tại) và `SERVFAIL`.',
+      },
+      {
+        id: 's2',
+        title: 'Cấu hình IKE Phase 1 (ISAKMP Policy + Pre-Shared Key) khớp nhau ở 2 đầu',
+        detail:
+          'Đảm bảo 5 tham số HAGLE (Hash, Authentication, DH Group, Lifetime, Encryption) trùng khớp giữa HQ-R1 và Branch-R2.',
+      },
+      {
+        id: 's3',
+        title: 'Cấu hình Interesting Traffic ACL + Transform Set (ESP) + Crypto Map (Phase 2)',
+        detail:
+          'Tạo ACL đối xứng (mirror) ở 2 đầu cho `192.168.10.0/24` ↔ `192.168.20.0/24`, tạo `crypto ipsec transform-set` dùng `esp-aes 256 esp-sha256-hmac`, gắn `crypto map` lên cổng WAN.',
+      },
+      {
+        id: 's4',
+        title: 'Kích hoạt luồng Interesting Traffic & kiểm tra bộ đếm gói mã hóa (`pkts encaps/decaps`)',
+        detail:
+          'Ping từ LAN HQ sang LAN Branch → chạy `show crypto isakmp sa` (trạng thái `QM_IDLE`) và `show crypto ipsec sa` thấy số gói `encaps` và `decaps` cùng tăng!',
+      },
+    ],
+    starterSnippetLabel: 'Truy vấn DNS & cấu hình IPsec Site-to-Site trên HQ-R1',
+    starterSnippet: `# === 1. Chẩn đoán 6 loại bản ghi DNS trên Windows / Linux ===
+nslookup -type=A cisco.com
+nslookup -type=AAAA cisco.com
+nslookup -type=MX cisco.com
+nslookup -type=NS cisco.com
+nslookup -type=PTR 1.1.1.1
+
+! === 2. Cấu hình IPsec Site-to-Site (IKEv1 Phase 1 + Phase 2) trên HQ-R1 ===
+HQ-R1(config)# crypto isakmp policy 10
+HQ-R1(config-isakmp)# encr aes 256
+HQ-R1(config-isakmp)# hash sha256
+HQ-R1(config-isakmp)# authentication pre-share
+HQ-R1(config-isakmp)# group 14
+HQ-R1(config-isakmp)# exit
+HQ-R1(config)# crypto isakmp key VpnSharedSecret#2027 address 198.51.100.2
+
+HQ-R1(config)# ip access-list extended VPN_TRAFFIC
+HQ-R1(config-ext-nacl)# permit ip 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255
+HQ-R1(config-ext-nacl)# exit
+
+HQ-R1(config)# crypto ipsec transform-set TS_AES256 esp-aes 256 esp-sha256-hmac
+HQ-R1(cfg-crypto-trans)# mode tunnel
+HQ-R1(cfg-crypto-trans)# exit
+
+HQ-R1(config)# crypto map CMAP_VPN 10 ipsec-isakmp
+HQ-R1(config-crypto-map)# set peer 198.51.100.2
+HQ-R1(config-crypto-map)# set transform-set TS_AES256
+HQ-R1(config-crypto-map)# match address VPN_TRAFFIC
+HQ-R1(config-crypto-map)# exit
+
+HQ-R1(config)# interface GigabitEthernet0/1
+HQ-R1(config-if)# crypto map CMAP_VPN`,
+    verificationCommands: `HQ-R1# show crypto isakmp sa
+HQ-R1# show crypto ipsec sa | include encaps|decaps|local ident|remote ident`,
+    acceptanceCriteria: [
+      'Đọc giải thích chính xác kết quả trả về cho cả 6 loại bản ghi DNS (`A`, `AAAA`, `CNAME`, `MX`, `NS`, `PTR`).',
+      '`show crypto isakmp sa` hiển thị trạng thái `QM_IDLE` (Active) và `show crypto ipsec sa` có bộ đếm `pkts encaps` và `pkts decaps` tăng đều theo số gói ping.',
+      'Nếu dùng NAT song song trên cổng WAN, đã chèn dòng `deny` cho lưu lượng VPN ở đầu ACL NAT (NAT Exemption).',
+    ],
+    relatedLessonSlug: '4-5-ipsec-remote-access-va-site-to-site-vpn',
+  },
+  {
+    id: 'real-lab-14',
+    code: 'LAB-14',
+    title: 'Đủ 5 lớp bảo mật Layer 2 Switch: DHCP Snooping, DAI, Storm Control, IPv6 RA Guard & Port Security',
+    domainId: 'domain-4',
+    objectiveCodes: ['4.7'],
+    difficulty: 'Nâng cao',
+    estimatedMinutes: 60,
+    tools: ['Cisco Packet Tracer / CML'],
+    scenario:
+      'Kẻ tấn công cắm laptop lạ vào ổ mạng tường hành lang nhằm thực hiện 5 kiểu tấn công Layer 2: giả mạo DHCP Server, đầu độc ARP (MITM), đánh sập băng thông bằng Broadcast Storm, giả mạo IPv6 Router Advertisement (RA) và tràn bảng MAC. Hãy dựng tường phòng thủ đủ cả 5 tính năng trên Switch Access!',
+    topologySummary: [
+      'SW-ACCESS nối lên R1/DHCP-Server qua cổng uplink `Gi0/1` (duy nhất cổng này được đánh dấu `trust`!)',
+      'Các cổng người dùng `Fa0/1–12` (VLAN 10) là `untrusted`: áp dụng đủ 5 lớp bảo vệ L2',
+      'Cổng chưa sử dụng `Fa0/13–24` đưa vào VLAN đen (Parking VLAN 999) và `shutdown`',
+    ],
+    steps: [
+      {
+        id: 's1',
+        title: 'Bật DHCP Snooping (VLAN 10) & chỉ `trust` cổng uplink Gi0/1',
+        detail:
+          'Bật `ip dhcp snooping`, `ip dhcp snooping vlan 10`, tắt chèn Option 82 nếu không dùng (`no ip dhcp snooping information option`), và chỉ chạy `ip dhcp snooping trust` trên `Gi0/1`.',
+      },
+      {
+        id: 's2',
+        title: 'Bật Dynamic ARP Inspection (DAI) bám theo bảng DHCP Snooping Binding',
+        detail:
+          'Chạy `ip arp inspection vlan 10` và đặt `ip arp inspection trust` trên `Gi0/1`. Mọi gói ARP giả mạo không khớp cặp (IP, MAC, Port, VLAN) sẽ bị drop ngay tại Switch!',
+      },
+      {
+        id: 's3',
+        title: 'Bật Port Security (`sticky`, tối đa 2 MAC) & Storm Control trên cổng Access',
+        detail:
+          'Đặt `switchport port-security maximum 2`, `mac-address sticky`, `violation restrict` (hoặc `shutdown` kèm `errdisable recovery`), và giới hạn `storm-control broadcast level 20.00`.',
+      },
+      {
+        id: 's4',
+        title: 'Bật IPv6 First-Hop Security (RA Guard) chặn giả mạo Router IPv6',
+        detail:
+          'Áp dụng `ipv6 nd raguard` (hoặc `ipv6 nd raguard attach-policy HOST_POLICY` trên IOS XE) lên các cổng máy trạm để chỉ Router thật trên cổng uplink mới được phát gói Router Advertisement.',
+      },
+    ],
+    starterSnippetLabel: 'Cấu hình đủ 5 lớp phòng thủ Layer 2 trên Switch Access',
+    starterSnippet: `! 1. DHCP Snooping & 2. Dynamic ARP Inspection (DAI)
+SW-ACC(config)# ip dhcp snooping
+SW-ACC(config)# ip dhcp snooping vlan 10
+SW-ACC(config)# no ip dhcp snooping information option
+SW-ACC(config)# ip arp inspection vlan 10
+
+! Đánh dấu cổng Uplink (hướng Router/DHCP thật) là TRUSTED
+SW-ACC(config)# interface GigabitEthernet0/1
+SW-ACC(config-if)# ip dhcp snooping trust
+SW-ACC(config-if)# ip arp inspection trust
+SW-ACC(config-if)# exit
+
+! 3. Port Security + 4. Storm Control + 5. IPv6 RA Guard trên cổng Access
+SW-ACC(config)# interface range FastEthernet0/1 - 12
+SW-ACC(config-if-range)# switchport mode access
+SW-ACC(config-if-range)# switchport access vlan 10
+SW-ACC(config-if-range)# switchport port-security
+SW-ACC(config-if-range)# switchport port-security maximum 2
+SW-ACC(config-if-range)# switchport port-security mac-address sticky
+SW-ACC(config-if-range)# switchport port-security violation restrict
+SW-ACC(config-if-range)# storm-control broadcast level 20.00
+SW-ACC(config-if-range)# ipv6 nd raguard
+SW-ACC(config-if-range)# exit
+
+! Khóa toàn bộ cổng chưa dùng vào VLAN đen 999
+SW-ACC(config)# interface range FastEthernet0/13 - 24
+SW-ACC(config-if-range)# switchport mode access
+SW-ACC(config-if-range)# switchport access vlan 999
+SW-ACC(config-if-range)# shutdown`,
+    verificationCommands: `SW-ACC# show ip dhcp snooping
+SW-ACC# show ip dhcp snooping binding
+SW-ACC# show ip arp inspection interfaces
+SW-ACC# show port-security interface FastEthernet0/1
+SW-ACC# show storm-control broadcast`,
+    acceptanceCriteria: [
+      'Cắm thử DHCP Server giả vào `Fa0/5` → gói DHCP Offer bị Switch chặn đứng (bộ đếm drop tăng).',
+      'Cắm máy thứ 3 (MAC thứ 3) vào cổng `Fa0/1` → `show port-security interface fa0/1` ghi nhận tăng `Security Violation Count` và chặn lưu lượng lạ.',
+      'Toàn bộ cổng không dùng nằm ở trạng thái `administratively down` thuộc VLAN 999.',
+    ],
+    relatedLessonSlug: '4-7-bao-mat-layer-2-switch',
+  },
+  {
+    id: 'real-lab-15',
+    code: 'LAB-15',
+    title: 'Giám sát tập trung SNMPv3 (`authPriv`), Syslog Server (NTP + Severity) & Kiểm duyệt Prompt Agentic AI',
+    domainId: 'domain-5',
+    objectiveCodes: ['5.1', '5.2', '5.3', '5.4', '5.6'],
+    difficulty: 'Trung cấp',
+    estimatedMinutes: 50,
+    tools: ['Cisco Packet Tracer', 'Wireshark', 'CML / IOS XE'],
+    scenario:
+      'Phòng vận hành NOC cần gom toàn bộ log sự cố & cảnh báo hiệu năng từ Router/Switch về máy chủ giám sát (`10.10.99.80`) với thời gian đồng bộ NTP chính xác đến mili-giây, mã hóa SNMPv3 `authPriv` (bỏ SNMPv2c chữ rõ), đồng thời viết Prompt chuẩn hóa + nguyên tắc Human-in-the-Loop để AI hỗ trợ phân tích log Syslog mà không rò rỉ dữ liệu nhạy cảm.',
+    topologySummary: [
+      'R1 & SW1 đồng bộ đồng hồ từ NTP Server (`10.10.99.80` UDP 123)',
+      'Gửi Syslog (UDP 514) mức `warnings` (Severity 0–4) về Syslog Server kèm `service timestamps log datetime msec`',
+      'Bật SNMPv3 nhóm `NOC_RO` chế độ `priv` (xác thực SHA + mã hóa AES-128) và gửi Trap/Inform khi cổng down',
+    ],
+    steps: [
+      {
+        id: 's1',
+        title: 'Đồng bộ đồng hồ NTP & bật dấu thời gian mili-giây cho Syslog',
+        detail:
+          'Cấu hình `ntp server 10.10.99.80`, `clock timezone ICT +7 0`, và `service timestamps log datetime msec localtime show-timezone` để đối chiếu chuỗi sự cố đa thiết bị không bị lệch giờ.',
+      },
+      {
+        id: 's2',
+        title: 'Cấu hình gửi Syslog mức `warnings` (Severity 4) về Server tập trung',
+        detail:
+          'Chạy `logging host 10.10.99.80`, `logging trap warnings` (gửi đủ 0 Emergencies → 4 Warnings), bật `logging buffered 65536 informational`. Thử `shutdown`/`no shutdown` cổng Loopback0 để xem log bắn sang Server tức thì.',
+      },
+      {
+        id: 's3',
+        title: 'Cấu hình SNMPv3 `authPriv` (SHA + AES-128) thay thế SNMPv2c',
+        detail:
+          'Tạo nhóm `snmp-server group NOC_RO v3 priv`, tạo user `snmp-server user nocuser NOC_RO v3 auth sha ... priv aes 128 ...` và khai báo đích nhận Trap/Inform UDP 162.',
+      },
+      {
+        id: 's4',
+        title: 'Thực hành thiết kế Prompt an toàn & quy trình Agentic AI duyệt đổi cấu hình',
+        detail:
+          'Che toàn bộ IP thật / mật khẩu / community trước khi đưa log Syslog cho AI; yêu cầu AI xuất ra: (1) Giả thuyết nguyên nhân kèm lệnh `show` kiểm chứng read-only, (2) Bản vá cấu hình + kế hoạch Rollback — luôn giữ bước **Human-in-the-Loop** duyệt trước khi chạy xuống mạng thật.',
+      },
+    ],
+    starterSnippetLabel: 'Cấu hình NTP + Syslog Severity + SNMPv3 authPriv trên Cisco IOS XE',
+    starterSnippet: `! 1. Đồng bộ thời gian NTP & Timestamps chính xác từng mili-giây
+R1(config)# clock timezone ICT 7 0
+R1(config)# ntp server 10.10.99.80
+R1(config)# service timestamps log datetime msec localtime show-timezone
+
+! 2. Gửi Syslog (Severity 0-4: Warnings trở lên) về máy chủ NOC
+R1(config)# logging host 10.10.99.80
+R1(config)# logging trap warnings
+R1(config)# logging buffered 65536 informational
+R1(config)# logging source-interface GigabitEthernet0/0
+
+! 3. Cấu hình SNMPv3 mức bảo mật cao nhất (authPriv: SHA + AES-128)
+R1(config)# snmp-server group NOC_RO v3 priv
+R1(config)# snmp-server user nocuser NOC_RO v3 auth sha AuthKey#2027 priv aes 128 PrivKey#2027
+R1(config)# snmp-server enable traps snmp linkdown linkup
+R1(config)# snmp-server host 10.10.99.80 version 3 priv nocuser`,
+    verificationCommands: `R1# show ntp status
+R1# show logging
+R1# show snmp group
+R1# show snmp user`,
+    acceptanceCriteria: [
+      '`show ntp status` báo `Clock is synchronized` và dòng log trong `show logging` mang đúng múi giờ `ICT` tới mili-giây.',
+      'Khi `shutdown` một cổng, máy chủ Syslog nhận được bản tin `%LINK-5-CHANGED` / `%LINEPROTO-5-UPDOWN` ngay lập tức.',
+      '`show snmp user` xác nhận đúng `Authentication Protocol: SHA` và `Privacy Protocol: AES128` (không tồn tại chuỗi community `public`/`private` chữ rõ).',
+    ],
+    relatedLessonSlug: '5-6-doc-hieu-syslog-severity-va-facility',
+  },
 ];

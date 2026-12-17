@@ -44,19 +44,14 @@ Một Router doanh nghiệp đồng thời có tuyến Static `10.1.0.0/16` (AD 
   <rect x="14" y="54" width="144" height="64" rx="10" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="1.8"/>
   <text x="86" y="80" text-anchor="middle" class="r3-t">Gói tin đích:</text>
   <text x="86" y="100" text-anchor="middle" class="r3-m">10.1.20.55</text>
-
   <line x1="158" y1="86" x2="210" y2="86" stroke="var(--brand-accent)" stroke-width="2"/>
-
   <!-- 4 candidate routes -->
   <rect x="210" y="12" width="474" height="32" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="224" y="32" class="r3-s">S*  0.0.0.0/0       [1/0]   via 203.0.113.1   (khớp 0 bit)</text>
-
   <rect x="210" y="50" width="474" height="32" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="224" y="70" class="r3-s">S   10.1.0.0/16     [1/0]   via 10.0.12.2     (khớp 16 bit)</text>
-
   <rect x="210" y="88" width="474" height="32" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="224" y="108" class="r3-s">D   10.1.20.0/24    [90/..] via 10.0.13.2     (khớp 24 bit)</text>
-
   <rect x="210" y="126" width="474" height="36" rx="6" fill="var(--status-ok-soft)" stroke="var(--status-ok)" stroke-width="1.8"/>
   <text x="224" y="149" class="r3-o">O   10.1.20.0/26    [110/2] via 10.0.14.2  ← THẮNG! (khớp 26 bit!)</text>
 </svg>

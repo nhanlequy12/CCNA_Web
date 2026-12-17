@@ -57,21 +57,18 @@ Router `R1` có cổng LAN `G0/0` (`192.168.10.1/24`) và cổng WAN `G0/1` (`10
   <text x="93" y="72" text-anchor="middle" class="p-e">(Lặp lại, 0 Reply)</text>
   <text x="93" y="96" text-anchor="middle" class="p-s">Đích tắt / sai VLAN /</text>
   <text x="93" y="112" text-anchor="middle" class="p-s">sai Mask / cổng down</text>
-
   <rect x="188" y="14" width="166" height="126" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="271" y="36" text-anchor="middle" class="p-t">2. ICMP Echo không Reply</text>
   <text x="271" y="56" text-anchor="middle" class="p-e">Echo (ping) request</text>
   <text x="271" y="72" text-anchor="middle" class="p-e">no response found!</text>
   <text x="271" y="96" text-anchor="middle" class="p-s">Firewall chặn ICMP hoặc</text>
   <text x="271" y="112" text-anchor="middle" class="p-s">thiếu route chiều về</text>
-
   <rect x="366" y="14" width="166" height="126" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="449" y="36" text-anchor="middle" class="p-t">3. TCP SYN → [RST, ACK]</text>
   <text x="449" y="56" text-anchor="middle" class="p-e">51200 → 22 [SYN]</text>
   <text x="449" y="72" text-anchor="middle" class="p-e">22 → 51200 [RST]</text>
   <text x="449" y="96" text-anchor="middle" class="p-s">L3 thông, nhưng dịch vụ</text>
   <text x="449" y="112" text-anchor="middle" class="p-s">cổng 22 (SSH) đóng/tắt</text>
-
   <rect x="544" y="14" width="166" height="126" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="627" y="36" text-anchor="middle" class="p-t">4. 802.1Q Tag / TTL=0</text>
   <text x="627" y="56" text-anchor="middle" class="p-m">802.1Q ID: 20</text>

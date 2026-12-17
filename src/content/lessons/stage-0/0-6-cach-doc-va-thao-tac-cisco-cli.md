@@ -40,47 +40,39 @@ Thiết bị mạng doanh nghiệp (Router ISR, Catalyst Switch) không có màn
   <text x="89" y="45" text-anchor="middle" class="m-t">User EXEC</text>
   <text x="89" y="65" text-anchor="middle" class="m-p">Router&gt;</text>
   <text x="89" y="81" text-anchor="middle" class="m-b">Chỉ xem cơ bản</text>
-
   <!-- Arrow 1 -->
   <line x1="164" y1="48" x2="226" y2="48" stroke="var(--status-ok)" stroke-width="2"/>
   <text x="195" y="41" text-anchor="middle" class="m-c">enable</text>
   <line x1="226" y1="68" x2="164" y2="68" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
   <text x="195" y="82" text-anchor="middle" class="m-b">disable</text>
-
   <!-- Privileged EXEC -->
   <rect x="228" y="22" width="176" height="68" rx="8" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="316" y="45" text-anchor="middle" class="m-t">Privileged EXEC</text>
   <text x="316" y="65" text-anchor="middle" class="m-p">Router#</text>
   <text x="316" y="81" text-anchor="middle" class="m-b">show, ping, copy, reload</text>
-
   <!-- Arrow 2 -->
   <line x1="404" y1="48" x2="486" y2="48" stroke="var(--status-ok)" stroke-width="2"/>
   <text x="445" y="41" text-anchor="middle" class="m-c">conf t</text>
   <line x1="486" y1="68" x2="404" y2="68" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
   <text x="445" y="82" text-anchor="middle" class="m-b">exit / end</text>
-
   <!-- Global Config -->
   <rect x="488" y="22" width="196" height="68" rx="8" fill="var(--surface-panel)" stroke="var(--brand-accent)"/>
   <text x="586" y="45" text-anchor="middle" class="m-t">Global Configuration</text>
   <text x="586" y="65" text-anchor="middle" class="m-p">Router(config)#</text>
   <text x="586" y="81" text-anchor="middle" class="m-b">hostname, secret, route</text>
-
   <!-- Sub-modes -->
   <line x1="540" y1="90" x2="540" y2="134" stroke="var(--status-ok)" stroke-width="2"/>
   <line x1="635" y1="90" x2="635" y2="134" stroke="var(--status-ok)" stroke-width="2"/>
   <text x="492" y="118" text-anchor="middle" class="m-c">interface g0/0</text>
   <text x="646" y="118" text-anchor="start" class="m-c">line</text>
-
   <rect x="372" y="136" width="184" height="66" rx="8" fill="var(--surface-subtle)" stroke="var(--border-line)"/>
   <text x="464" y="159" text-anchor="middle" class="m-t">Interface Config</text>
   <text x="464" y="179" text-anchor="middle" class="m-p">Router(config-if)#</text>
   <text x="464" y="194" text-anchor="middle" class="m-b">ip address, no shut</text>
-
   <rect x="568" y="136" width="118" height="66" rx="8" fill="var(--surface-subtle)" stroke="var(--border-line)"/>
   <text x="627" y="159" text-anchor="middle" class="m-t">Line Config</text>
   <text x="627" y="179" text-anchor="middle" class="m-p">(config-line)#</text>
   <text x="627" y="194" text-anchor="middle" class="m-b">console / vty</text>
-
   <!-- Ctrl+Z shortcut back to # -->
   <path d="M 372 170 L 316 170 L 316 92" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-dasharray="4 3"/>
   <text x="275" y="152" text-anchor="middle" class="m-b">end hoặc Ctrl+Z</text>

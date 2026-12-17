@@ -217,9 +217,11 @@ export default function DashboardView() {
               href={withBase(stats.nextLesson ? `/lessons/${stats.nextLesson.lessonSlug}` : '/lessons')}
               className="rbp-btn-primary h-11 rounded-[10px] px-5 text-sm"
             >
-              {stats.nextLesson
-                ? `Học tiếp bài ${stats.nextLesson.code}`
-                : 'Xem lại toàn bộ bài học'}
+              {!stats.nextLesson
+                ? 'Xem lại toàn bộ bài học'
+                : stats.totalDone === 0
+                  ? `Bắt đầu học (Bài ${stats.nextLesson.code})`
+                  : `Học tiếp bài ${stats.nextLesson.code}`}
             </a>
             <a
               href={withBase('/blueprint')}
@@ -230,7 +232,7 @@ export default function DashboardView() {
           </div>
 
           <p className="rbp-animate-rise rbp-delay-3 pt-1 text-xs sm:text-[13px] text-muted tabular-nums">
-            Trọn bộ <strong className="font-medium text-ink">{stats.totalAuthored}/35</strong> mục tiêu (GĐ 0 &amp; 5 Domain) ·{' '}
+            Trọn bộ <strong className="font-medium text-ink">{stats.totalAuthored}/35</strong> bài (Giai đoạn 0 nền tảng 0.1–0.6 &amp; 5 Domain) ·{' '}
             <strong className="font-medium text-ink">{ALL_QUIZZES.length}</strong> trắc nghiệm ·{' '}
             <strong className="font-medium text-ink">{ALL_TROUBLESHOOT.length}</strong> troubleshoot ·{' '}
             <strong className="font-medium text-ink">{ALL_FLASHCARDS.length}</strong> flashcard SM-2
@@ -470,7 +472,7 @@ export default function DashboardView() {
                       <Sparkles className="h-4 w-4" />
                     </div>
                     <span className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg)]/90 px-3 py-1 text-xs font-medium text-[var(--accent-blue)]">
-                      Ưu tiên hôm nay
+                      {stats.totalDone === 0 ? 'Xuất phát · GĐ 0' : 'Ưu tiên hôm nay'}
                     </span>
                   </div>
 
@@ -515,7 +517,11 @@ export default function DashboardView() {
                   href={withBase(stats.nextLesson ? `/lessons/${stats.nextLesson.lessonSlug}` : '/exam')}
                   className="rbp-btn-primary relative z-10 h-[52px] w-full rounded-[16px] text-sm"
                 >
-                  {stats.nextLesson ? `Vào học bài ${stats.nextLesson.code}` : 'Làm đề thi thử 120 phút'}{' '}
+                  {!stats.nextLesson
+                    ? 'Làm đề thi thử 120 phút'
+                    : stats.totalDone === 0
+                      ? `Bắt đầu bài ${stats.nextLesson.code}`
+                      : `Học tiếp bài ${stats.nextLesson.code}`}{' '}
                   <ChevronRight className="h-4 w-4" />
                 </a>
               </div>
@@ -665,13 +671,13 @@ export default function DashboardView() {
               className="rbp-inner p-5 transition-colors hover:bg-[var(--control-soft)]"
             >
               <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-ink">Thực hành thực tế</span>
+                <span className="text-sm font-semibold text-ink">Phòng Lab đấu dây &amp; Dự án</span>
                 <span className="rounded-[6px] border border-blue-500/40 bg-blue-500/10 px-1.5 py-0.5 font-mono text-[10px] text-[var(--accent-blue)]">
-                  Optional · 5 dự án
+                  18 Lab đấu dây · 15 Dự án
                 </span>
               </div>
               <p className="mt-1.5 text-xs text-muted">
-                Bắt gói mạng thật Wireshark, Campus 3 tầng, OSPF/HSRP Failover, Cứng hóa Biên &amp; Ansible + Git IaC.
+                Nối cáp Straight/Cross/Fiber/Console kiểu Packet Tracer ngay trên web, kiểm tra đèn xanh/đỏ, Ping xuyên VLAN/OSPF/HSRP/NAT/ACL &amp; 15 dự án thực chiến.
               </p>
             </a>
 

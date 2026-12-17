@@ -1,59 +1,44 @@
 import React, { useEffect, useState } from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
-
-type ThemePref = 'system' | 'light' | 'dark';
-
-function applyTheme(pref: ThemePref) {
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-  const shouldDark = pref === 'dark' || (pref === 'system' && prefersDark);
-  document.documentElement.classList.toggle('dark', shouldDark);
-}
+import {
+  applyThemePref,
+  getSavedTheme,
+  setThemePref,
+  THEME_EVENT,
+  type ThemePref,
+} from '@/lib/theme';
 
 /**
- * Exact 3-way System / Light / Dark segmented switcher from pro.reactbits.dev footer.
+ * 3-way System / Light / Dark segmented switcher synced with HeaderNav toggle.
  */
 export default function ThemeSwitcher() {
-  const [pref, setPref] = useState<ThemePref>('dark');
+  const [pref, setPref] = useState<ThemePref>('light');
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem('ccna_theme_v2') as ThemePref | null;
-      if (saved === 'light' || saved === 'dark' || saved === 'system') {
-        setPref(saved);
-      } else {
-        setPref('dark');
-      }
-    } catch {
-      setPref('dark');
-    }
+    const sync = () => setPref(getSavedTheme());
+    sync();
 
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const onSystemChange = () => {
-      try {
-        const cur = localStorage.getItem('ccna_theme_v2') as ThemePref | null;
-        if (cur === 'system') applyTheme('system');
-      } catch {
-        // ignore
-      }
+      if (getSavedTheme() === 'system') applyThemePref('system');
     };
+    window.addEventListener(THEME_EVENT, sync);
     mq.addEventListener('change', onSystemChange);
-    return () => mq.removeEventListener('change', onSystemChange);
+    return () => {
+      window.removeEventListener(THEME_EVENT, sync);
+      mq.removeEventListener('change', onSystemChange);
+    };
   }, []);
 
   const select = (next: ThemePref) => {
     setPref(next);
-    applyTheme(next);
-    try {
-      localStorage.setItem('ccna_theme_v2', next);
-    } catch {
-      // ignore
-    }
+    setThemePref(next);
   };
 
   const options: { id: ThemePref; label: string; icon: typeof Monitor }[] = [
-    { id: 'system', label: 'Theo hệ thống', icon: Monitor },
     { id: 'light', label: 'Giao diện sáng', icon: Sun },
     { id: 'dark', label: 'Giao diện tối', icon: Moon },
+    { id: 'system', label: 'Theo hệ thống', icon: Monitor },
   ];
 
   return (
@@ -74,13 +59,16 @@ export default function ThemeSwitcher() {
             aria-label={opt.label}
             title={opt.label}
             onClick={() => select(opt.id)}
-            className={`inline-flex h-7 w-7 items-center justify-center rounded-[7px] transition-colors cursor-pointer ${
+            className={`inline-flex h-7 items-center justify-center gap-1.5 rounded-[7px] px-2 text-xs font-medium transition-colors cursor-pointer ${
               active
-                ? 'bg-[var(--control-hover)] text-ink'
+                ? 'bg-[var(--bg)] text-ink border border-[var(--hairline)] shadow-xs'
                 : 'text-muted hover:text-ink'
             }`}
           >
             <Icon className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">
+              {opt.id === 'light' ? 'Sáng' : opt.id === 'dark' ? 'Tối' : 'Hệ thống'}
+            </span>
           </button>
         );
       })}

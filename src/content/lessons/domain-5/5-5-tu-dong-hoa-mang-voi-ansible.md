@@ -41,23 +41,19 @@ Gõ tay qua PuTTY sẽ mất cả buổi và cực kỳ dễ gõ sót 1–2 thi�
   <text x="141" y="95" text-anchor="middle" class="an-s">inventory.yml (Danh sách Router/SW)</text>
   <rect x="28" y="116" width="226" height="34" rx="7" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="141" y="137" text-anchor="middle" class="an-s">playbook.yml (Các Task YAML)</text>
-
   <!-- SSH Push lines -->
   <line x1="262" y1="60" x2="458" y2="45" stroke="var(--status-ok)" stroke-width="2"/>
   <line x1="262" y1="92" x2="458" y2="92" stroke="var(--status-ok)" stroke-width="2"/>
   <line x1="262" y1="124" x2="458" y2="139" stroke="var(--status-ok)" stroke-width="2"/>
   <rect x="292" y="78" width="138" height="28" rx="6" fill="var(--status-ok-soft)" stroke="var(--status-ok)"/>
   <text x="361" y="96" text-anchor="middle" class="an-o">Push qua SSH (TCP 22)</text>
-
   <!-- Managed Nodes -->
   <rect x="458" y="20" width="222" height="42" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="569" y="39" text-anchor="middle" class="an-t">R1 (192.168.100.1) — Agentless</text>
   <text x="569" y="54" text-anchor="middle" class="an-s">Không cài phần mềm phụ!</text>
-
   <rect x="458" y="71" width="222" height="42" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="569" y="90" text-anchor="middle" class="an-t">SW1 (192.168.100.11) — Agentless</text>
   <text x="569" y="105" text-anchor="middle" class="an-s">ansible.netcommon.network_cli</text>
-
   <rect x="458" y="122" width="222" height="42" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="569" y="141" text-anchor="middle" class="an-t">SW2 (192.168.100.12) — Agentless</text>
   <text x="569" y="156" text-anchor="middle" class="an-s">cisco.ios.ios_command / ios_config</text>

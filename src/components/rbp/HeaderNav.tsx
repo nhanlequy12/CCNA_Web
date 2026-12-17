@@ -3,12 +3,15 @@ import {
   ArrowRight,
   BookMarked,
   BookOpen,
+  Cable,
   ChevronDown,
   Compass,
   FileCheck2,
   FlaskConical,
   Layers,
   Menu,
+  Moon,
+  Sun,
   Target,
   Wrench,
   X,
@@ -16,6 +19,7 @@ import {
 import SearchModal from '@/components/SearchModal';
 import { BLUEPRINT_OBJECTIVES } from '@/data/blueprint';
 import { loadProgress } from '@/lib/storage';
+import { getSavedTheme, resolveIsDark, setThemePref, THEME_EVENT } from '@/lib/theme';
 import { withBase } from '@/lib/url';
 
 interface Props {
@@ -33,21 +37,35 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
   const [openMenu, setOpenMenu] = useState<'learn' | 'practice' | 'cta' | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [nextHref, setNextHref] = useState(withBase('/lessons/0-1-he-nhi-phan-thap-luc-phan'));
-  const [nextCode, setNextCode] = useState('0.1');
+  const [ctaLabel, setCtaLabel] = useState('Bắt đầu học');
+  const [isDark, setIsDark] = useState(false);
   const headerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncTheme = () => setIsDark(resolveIsDark(getSavedTheme()));
+    syncTheme();
+    window.addEventListener(THEME_EVENT, syncTheme);
+    return () => window.removeEventListener(THEME_EVENT, syncTheme);
+  }, []);
+
+  const onToggleTheme = () => {
+    const nextDark = setThemePref(isDark ? 'light' : 'dark');
+    setIsDark(nextDark);
+  };
 
   useEffect(() => {
     const syncNext = () => {
       const p = loadProgress();
+      const hasStarted = p.completedLessons.length > 0;
       const next = BLUEPRINT_OBJECTIVES.find(
         (o) => o.lessonSlug && !p.completedLessons.includes(o.lessonSlug)
       );
       if (next?.lessonSlug) {
         setNextHref(withBase(`/lessons/${next.lessonSlug}`));
-        setNextCode(next.code);
+        setCtaLabel(hasStarted ? `Học tiếp ${next.code}` : 'Bắt đầu học');
       } else {
         setNextHref(withBase('/lessons'));
-        setNextCode('Ôn tập');
+        setCtaLabel('Ôn tập 35 bài');
       }
     };
     syncNext();
@@ -82,7 +100,8 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
   ];
 
   const practiceItems = [
-    { href: withBase('/labs'), label: 'Thực hành thực tế (Optional)', desc: '5 dự án lab doanh nghiệp: Wireshark, PT, Ansible', icon: FlaskConical },
+    { href: withBase('/labs#simulator'), label: 'Phòng Lab đấu dây mạng (18 kịch bản)', desc: 'Nối cáp Straight/Cross/Fiber/Console, bật port & Ping trực quan', icon: Cable },
+    { href: withBase('/labs#projects'), label: '15 Dự án thực chiến doanh nghiệp (Optional)', desc: 'Phủ kín GĐ 0 → Domain 5: Wireshark, LACP, OSPF, HSRP, ACL, Ansible', icon: FlaskConical },
     { href: withBase('/setup'), label: 'Cài đặt môi trường Lab', desc: 'Packet Tracer, Wireshark, PuTTY, Ansible, CML', icon: Wrench },
     { href: withBase('/subnetting'), label: 'Luyện Subnetting IPv4/IPv6', desc: 'Sinh đề ngẫu nhiên không giới hạn + EUI-64', icon: Target },
     { href: withBase('/flashcards'), label: 'Flashcard SM-2', desc: 'Lặp lại ngắt quãng cổng, timer, lệnh IOS', icon: Layers },
@@ -235,14 +254,39 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
             </nav>
           </div>
 
-          {/* Right: Quick Setup link + Search Ctrl K pill + Split White Primary CTA */}
-          <div className="flex items-center gap-2.5">
+          {/* Right: Theme Toggle + Search Ctrl K pill + Split White Primary CTA */}
+          <div className="flex items-center gap-2">
             <a
-              href={withBase('/setup')}
-              className="hidden lg:inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium tracking-tight text-muted transition-colors hover:bg-[var(--control-soft)] hover:text-ink"
+              href={withBase('/labs#simulator')}
+              className={`hidden xl:inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium tracking-tight transition-colors ${
+                activeNav === 'labs'
+                  ? 'text-ink bg-[var(--control-soft)]'
+                  : 'text-muted hover:bg-[var(--control-soft)] hover:text-ink'
+              }`}
             >
-              Cài đặt Lab
+              <Cable className="h-3.5 w-3.5 text-[var(--accent-blue)]" />
+              Đấu dây Lab
             </a>
+
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={isDark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+              title={isDark ? 'Đang ở chế độ Tối — nhấn để chuyển Sáng' : 'Đang ở chế độ Sáng — nhấn để chuyển Tối'}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--hairline)] bg-[var(--control-bg)] px-2.5 text-xs font-medium text-ink transition-colors hover:bg-[var(--control-hover)] cursor-pointer"
+            >
+              {isDark ? (
+                <>
+                  <Sun className="h-3.5 w-3.5 text-amber-400" />
+                  <span className="hidden lg:inline">Sáng</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="h-3.5 w-3.5 text-[var(--accent-blue)]" />
+                  <span className="hidden lg:inline">Tối</span>
+                </>
+              )}
+            </button>
 
             <SearchModal />
 
@@ -252,7 +296,7 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
                 href={nextHref}
                 className="rbp-btn-primary h-9 rounded-l-lg px-3.5 text-sm whitespace-nowrap"
               >
-                Học tiếp {nextCode}
+                {ctaLabel}
               </a>
               <button
                 type="button"

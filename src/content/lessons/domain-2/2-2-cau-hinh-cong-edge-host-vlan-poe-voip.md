@@ -40,42 +40,36 @@ Trên cùng một tầng văn phòng, Switch Access Catalyst 48 cổng không ch
   <!-- Top Switch -->
   <rect x="210" y="10" width="300" height="40" rx="8" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="1.8"/>
   <text x="360" y="34" text-anchor="middle" class="e2-t">Access Switch (Catalyst PoE+)</text>
-
   <!-- 5 drop lines -->
   <line x1="236" y1="50" x2="72" y2="92" stroke="var(--border-line)" stroke-width="1.8"/>
   <line x1="295" y1="50" x2="216" y2="92" stroke="var(--status-ok)" stroke-width="1.8"/>
   <line x1="360" y1="50" x2="360" y2="92" stroke="var(--brand-accent)" stroke-width="1.8"/>
   <line x1="425" y1="50" x2="504" y2="92" stroke="var(--brand-accent)" stroke-width="2.2"/>
   <line x1="484" y1="50" x2="648" y2="92" stroke="var(--status-warn)" stroke-width="1.8"/>
-
   <!-- Box 1: 2.2.a -->
   <rect x="8" y="92" width="128" height="82" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="72" y="112" text-anchor="middle" class="e2-t">2.2.a PC / IoT</text>
   <text x="72" y="130" text-anchor="middle" class="e2-m">mode access</text>
   <text x="72" y="146" text-anchor="middle" class="e2-s">VLAN 10 (Data)</text>
   <text x="72" y="162" text-anchor="middle" class="e2-s">IoT → VLAN riêng</text>
-
   <!-- Box 2: 2.2.c -->
   <rect x="150" y="92" width="132" height="82" rx="8" fill="var(--surface-panel)" stroke="var(--status-ok)"/>
   <text x="216" y="112" text-anchor="middle" class="e2-t">2.2.c VoIP + PC</text>
   <text x="216" y="130" text-anchor="middle" class="e2-o">access vlan 10</text>
   <text x="216" y="146" text-anchor="middle" class="e2-o">voice vlan 150</text>
   <text x="216" y="162" text-anchor="middle" class="e2-s">PoE 802.3af/at</text>
-
   <!-- Box 3: 2.2.b -->
   <rect x="296" y="92" width="128" height="82" rx="8" fill="var(--surface-panel)" stroke="var(--brand-accent)"/>
   <text x="360" y="112" text-anchor="middle" class="e2-t">2.2.b Wi-Fi AP</text>
   <text x="360" y="130" text-anchor="middle" class="e2-m">WLC: Access</text>
   <text x="360" y="146" text-anchor="middle" class="e2-m">Standalone: Trunk</text>
   <text x="360" y="162" text-anchor="middle" class="e2-o">PoE+ / UPOE</text>
-
   <!-- Box 4: 2.2.d -->
   <rect x="438" y="92" width="132" height="82" rx="8" fill="var(--surface-panel)" stroke="var(--brand-accent)"/>
   <text x="504" y="112" text-anchor="middle" class="e2-t">2.2.d VM Host</text>
   <text x="504" y="130" text-anchor="middle" class="e2-m">LACP Po + Trunk</text>
   <text x="504" y="146" text-anchor="middle" class="e2-s">vSwitch đa VLAN</text>
   <text x="504" y="162" text-anchor="middle" class="e2-s">allowed 10,20,30</text>
-
   <!-- Box 5: 2.2.e -->
   <rect x="584" y="92" width="128" height="82" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="648" y="112" text-anchor="middle" class="e2-t">2.2.e Appliance</text>

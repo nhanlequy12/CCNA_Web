@@ -49,14 +49,11 @@ Hãy tách làm 2 vế cực kỳ dễ nhớ:
   <rect x="16" y="16" width="166" height="58" rx="9" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="99" y="37" text-anchor="middle" class="n-t">PC1 (Inside Local)</text>
   <text x="99" y="57" text-anchor="middle" class="n-m">192.168.10.10:50123</text>
-
   <rect x="16" y="96" width="166" height="58" rx="9" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="99" y="117" text-anchor="middle" class="n-t">PC2 (Inside Local)</text>
   <text x="99" y="137" text-anchor="middle" class="n-m">192.168.10.11:50123</text>
-
   <line x1="182" y1="45" x2="254" y2="75" stroke="var(--brand-accent)" stroke-width="1.8"/>
   <line x1="182" y1="125" x2="254" y2="95" stroke="var(--brand-accent)" stroke-width="1.8"/>
-
   <rect x="254" y="28" width="194" height="114" rx="10" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="1.7"/>
   <text x="351" y="51" text-anchor="middle" class="n-t">Router NAT (IOS XE)</text>
   <text x="351" y="70" text-anchor="middle" class="n-s">G0/0: ip nat inside</text>
@@ -64,14 +61,11 @@ Hãy tách làm 2 vế cực kỳ dễ nhớ:
   <text x="351" y="106" text-anchor="middle" class="n-o">PAT Overload Table:</text>
   <text x="351" y="122" text-anchor="middle" class="n-m">.10 → 203.0.113.1:50123</text>
   <text x="351" y="135" text-anchor="middle" class="n-m">.11 → 203.0.113.1:50124</text>
-
   <line x1="448" y1="85" x2="518" y2="85" stroke="var(--status-ok)" stroke-width="2.2"/>
-
   <rect x="518" y="45" width="166" height="80" rx="10" fill="var(--status-ok-soft)" stroke="var(--status-ok)" stroke-width="1.6"/>
   <text x="601" y="68" text-anchor="middle" class="n-t">Web Server (Internet)</text>
   <text x="601" y="88" text-anchor="middle" class="n-o">Outside Global</text>
   <text x="601" y="107" text-anchor="middle" class="n-m">93.184.216.34:443</text>
-
   <text x="350" y="176" text-anchor="middle" class="n-s">Khi PC1 và PC2 trùng cổng nguồn 50123, PAT tự đổi cổng của PC2 thành 50124 để phân biệt khi gói trả lời quay về!</text>
 </svg>
 

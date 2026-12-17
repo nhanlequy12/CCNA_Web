@@ -68,7 +68,6 @@ Trước khi truyền dữ liệu mã hóa, hai đầu chạy giao thức **IKE 
   <text x="90" y="54" text-anchor="middle" class="v-s">Original IP Hdr</text>
   <rect x="164" y="34" width="220" height="32" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="274" y="54" text-anchor="middle" class="v-s">TCP/UDP + Data Payload</text>
-
   <!-- Transport Mode -->
   <text x="20" y="92" class="v-t">1. ESP Transport Mode (Host-to-Host / GRE over IPsec — giữ nguyên IP gốc):</text>
   <rect x="20" y="102" width="120" height="32" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
@@ -81,7 +80,6 @@ Trước khi truyền dữ liệu mã hóa, hai đầu chạy giao thức **IKE 
   <text x="491" y="122" text-anchor="middle" class="v-o">ESP Trl</text>
   <rect x="540" y="102" width="88" height="32" rx="6" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="584" y="122" text-anchor="middle" class="v-m">ESP Auth</text>
-
   <!-- Tunnel Mode -->
   <text x="20" y="160" class="v-t">2. ESP Tunnel Mode (Site-to-Site VPN mặc định — mã hóa CẢ Original IP Header!):</text>
   <rect x="20" y="170" width="110" height="32" rx="6" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="1.6"/>

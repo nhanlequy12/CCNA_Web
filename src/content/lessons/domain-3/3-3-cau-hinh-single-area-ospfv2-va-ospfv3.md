@@ -65,24 +65,19 @@ Trên mạng **Broadcast** (nhiều Router cùng cắm vào 1 Switch Ethernet) h
   <!-- Left: Broadcast Segment -->
   <rect x="10" y="12" width="380" height="162" rx="10" fill="var(--surface-subtle)" stroke="var(--border-line)"/>
   <text x="200" y="34" text-anchor="middle" class="o-t">3.3.c Mạng Broadcast (Ethernet nối Switch)</text>
-
   <rect x="26" y="48" width="106" height="44" rx="6" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="79" y="67" text-anchor="middle" class="o-t">R1 (DR)</text>
   <text x="79" y="83" text-anchor="middle" class="o-m">Pri 10 · 1.1.1.1</text>
-
   <rect x="266" y="48" width="106" height="44" rx="6" fill="var(--status-ok-soft)" stroke="var(--status-ok)"/>
   <text x="319" y="67" text-anchor="middle" class="o-t">R2 (BDR)</text>
   <text x="319" y="83" text-anchor="middle" class="o-o">Pri 5 · 2.2.2.2</text>
-
   <rect x="140" y="116" width="120" height="44" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="200" y="135" text-anchor="middle" class="o-t">R3 (DROTHER)</text>
   <text x="200" y="151" text-anchor="middle" class="o-s">Pri 0 (không bầu)</text>
-
   <line x1="132" y1="70" x2="266" y2="70" stroke="var(--brand-accent)" stroke-width="1.8"/>
   <line x1="79" y1="92" x2="170" y2="116" stroke="var(--brand-accent)" stroke-width="1.5"/>
   <line x1="319" y1="92" x2="230" y2="116" stroke="var(--status-ok)" stroke-width="1.5"/>
   <text x="200" y="63" text-anchor="middle" class="o-s">FULL/DR ↔ FULL/BDR</text>
-
   <!-- Right: Point-to-Point -->
   <rect x="406" y="12" width="284" height="162" rx="10" fill="var(--surface-subtle)" stroke="var(--border-line)"/>
   <text x="548" y="34" text-anchor="middle" class="o-t">3.3.b Mạng Point-to-Point</text>

@@ -52,21 +52,17 @@ Văn phòng lắp 4 bộ phát Wi-Fi (Access Point) cạnh nhau nhưng nhân vi�
   <path d="M 48 126 Q 140 26 232 126" fill="var(--brand-accent-soft)" fill-opacity="0.7" stroke="var(--brand-accent)" stroke-width="2.5"/>
   <text x="140" y="92" text-anchor="middle" class="w-m">Ch 1</text>
   <text x="140" y="109" text-anchor="middle" class="w-s">2.412 GHz</text>
-
   <!-- Channel 3 overlapping warning (dashed) -->
   <path d="M 140 126 Q 232 45 324 126" fill="none" stroke="var(--status-err)" stroke-width="1.6" stroke-dasharray="5 4"/>
   <text x="235" y="54" text-anchor="middle" class="w-e">Ch 3 (ACI!)</text>
-
   <!-- Channel 6 -->
   <path d="M 258 126 Q 350 26 442 126" fill="var(--status-ok-soft)" fill-opacity="0.7" stroke="var(--status-ok)" stroke-width="2.5"/>
   <text x="350" y="92" text-anchor="middle" class="w-m" style="fill: var(--status-ok)">Ch 6</text>
   <text x="350" y="109" text-anchor="middle" class="w-s">2.437 GHz</text>
-
   <!-- Channel 11 -->
   <path d="M 468 126 Q 560 26 652 126" fill="var(--brand-accent-soft)" fill-opacity="0.7" stroke="var(--brand-accent)" stroke-width="2.5"/>
   <text x="560" y="92" text-anchor="middle" class="w-m">Ch 11</text>
   <text x="560" y="109" text-anchor="middle" class="w-s">2.462 GHz</text>
-
   <text x="350" y="150" text-anchor="middle" class="w-s">Nếu đặt AP cạnh nhau ở Ch 1 và Ch 3 → gây Adjacent-Channel Interference (nhiễu kênh liền kề, rất có hại!)</text>
 </svg>
 

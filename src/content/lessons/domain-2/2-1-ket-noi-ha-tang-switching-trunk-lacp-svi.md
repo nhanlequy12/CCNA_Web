@@ -48,7 +48,6 @@ Giải pháp chuẩn doanh nghiệp kết hợp 3 mảnh ghép của mục tiêu
   <text x="88" y="86" text-anchor="middle" class="s2-s">VLAN 10 · VLAN 20</text>
   <text x="88" y="106" text-anchor="middle" class="s2-m">Po1: 802.1Q Trunk</text>
   <text x="88" y="124" text-anchor="middle" class="s2-s">G0/1-2 (LACP active)</text>
-
   <!-- LACP Dual Links -->
   <line x1="164" y1="84" x2="296" y2="84" stroke="var(--brand-accent)" stroke-width="2"/>
   <line x1="164" y1="104" x2="296" y2="104" stroke="var(--brand-accent)" stroke-width="2"/>
@@ -56,7 +55,6 @@ Giải pháp chuẩn doanh nghiệp kết hợp 3 mảnh ghép của mục tiêu
   <text x="230" y="60" text-anchor="middle" class="s2-o">LACP Po1</text>
   <text x="230" y="132" text-anchor="middle" class="s2-s">Trunk VLAN 10,20</text>
   <text x="230" y="146" text-anchor="middle" class="s2-s">Native VLAN 99</text>
-
   <!-- Core Multilayer Switch L3 -->
   <rect x="296" y="22" width="212" height="142" rx="10" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="1.8"/>
   <text x="402" y="46" text-anchor="middle" class="s2-t">CORE-SW (Switch L3)</text>
@@ -66,17 +64,14 @@ Giải pháp chuẩn doanh nghiệp kết hợp 3 mảnh ghép của mục tiêu
   <text x="402" y="111" text-anchor="middle" class="s2-m">SVI Vlan20: 10.10.20.1/24</text>
   <text x="402" y="142" text-anchor="middle" class="s2-s">G1/0/24: no switchport (L3)</text>
   <text x="402" y="156" text-anchor="middle" class="s2-s">10.0.12.1/30</text>
-
   <!-- Routed Link to Router -->
   <line x1="508" y1="94" x2="584" y2="94" stroke="var(--status-ok)" stroke-width="2.2"/>
   <text x="546" y="82" text-anchor="middle" class="s2-o">L3 /30</text>
-
   <!-- Edge Router -->
   <rect x="584" y="48" width="124" height="92" rx="10" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="646" y="74" text-anchor="middle" class="s2-t">Router R1</text>
   <text x="646" y="94" text-anchor="middle" class="s2-m">G0/0: .12.2/30</text>
   <text x="646" y="116" text-anchor="middle" class="s2-s">WAN / Internet</text>
-
   <text x="360" y="190" text-anchor="middle" class="s2-s">802.1Q chèn thẻ 4 byte (TPID 0x8100 + 12-bit VLAN ID) vào mọi frame, TRỪ khung thuộc Native VLAN (untagged).</text>
 </svg>
 

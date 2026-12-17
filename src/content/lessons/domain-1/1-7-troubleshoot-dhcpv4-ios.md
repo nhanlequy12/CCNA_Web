@@ -52,12 +52,10 @@ Tuy nhiên doanh nghiệp không đặt mỗi tầng 1 máy chủ DHCP — họ 
   <text x="79" y="72" text-anchor="middle" class="dh-t">PC Client</text>
   <text x="79" y="90" text-anchor="middle" class="dh-s">Chưa có IP (0.0.0.0)</text>
   <text x="79" y="108" text-anchor="middle" class="dh-s">192.168.10.0/24</text>
-
   <!-- Arrow 1: Broadcast -->
   <line x1="150" y1="85" x2="264" y2="85" stroke="var(--status-warn)" stroke-width="2.5"/>
   <text x="207" y="66" text-anchor="middle" class="dh-s">1. DHCP Discover</text>
   <text x="207" y="79" text-anchor="middle" style="font: 700 10px 'JetBrains Mono', monospace; fill: var(--status-warn);">Broadcast .255</text>
-
   <!-- Router R1 -->
   <rect x="264" y="28" width="176" height="112" rx="10" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="2"/>
   <text x="352" y="52" text-anchor="middle" class="dh-t">Router R1 (Relay)</text>
@@ -65,18 +63,15 @@ Tuy nhiên doanh nghiệp không đặt mỗi tầng 1 máy chủ DHCP — họ 
   <text x="352" y="90" text-anchor="middle" class="dh-o">ip helper-address</text>
   <text x="352" y="106" text-anchor="middle" class="dh-o">10.0.99.10</text>
   <text x="352" y="126" text-anchor="middle" class="dh-s">giaddr = 192.168.10.1</text>
-
   <!-- Arrow 2: Unicast -->
   <line x1="440" y1="85" x2="564" y2="85" stroke="var(--status-ok)" stroke-width="2.5"/>
   <text x="502" y="66" text-anchor="middle" class="dh-s">2. Unicast tới</text>
   <text x="502" y="79" text-anchor="middle" class="dh-o">10.0.99.10</text>
-
   <!-- DHCP Server -->
   <rect x="564" y="48" width="148" height="74" rx="8" fill="var(--surface-panel)" stroke="var(--status-ok)"/>
   <text x="638" y="72" text-anchor="middle" class="dh-t">DHCP Server</text>
   <text x="638" y="90" text-anchor="middle" class="dh-m">10.0.99.10/24</text>
   <text x="638" y="108" text-anchor="middle" class="dh-s">Chọn pool theo giaddr</text>
-
   <text x="360" y="168" text-anchor="middle" class="dh-s">QUAN TRỌNG: ip helper-address PHẢI đặt trên cổng LAN tiếp nhận Broadcast của Client (G0/0)!</text>
 </svg>
 

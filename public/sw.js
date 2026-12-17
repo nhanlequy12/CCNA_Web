@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ccna-v2-hub-v4';
+const CACHE_NAME = 'ccna-v2-hub-v5';
 const ROUTE_PATHS = [
   '/',
   '/lessons',

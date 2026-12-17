@@ -69,7 +69,6 @@ Khác với IPv4 phải tính từng bit tiết kiệm host, IPv6 chia đôi c�
   <text x="16" y="24" class="e-t">Bước 0 — MAC 48-bit gốc:</text>
   <rect x="210" y="6" width="240" height="28" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="330" y="25" text-anchor="middle" class="e-m">00:0C:29 : 45:67:89</text>
-
   <text x="16" y="72" class="e-t">Bước 1 — Chèn FF:FE vào giữa:</text>
   <rect x="210" y="54" width="108" height="28" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="264" y="73" text-anchor="middle" class="e-m">00:0C:29</text>
@@ -77,11 +76,9 @@ Khác với IPv4 phải tính từng bit tiết kiệm host, IPv6 chia đôi c�
   <text x="366" y="73" text-anchor="middle" class="e-h">FF:FE</text>
   <rect x="414" y="54" width="108" height="28" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="468" y="73" text-anchor="middle" class="e-m">45:67:89</text>
-
   <text x="16" y="122" class="e-t">Bước 2 — Đảo bit thứ 7 (U/L):</text>
   <rect x="210" y="102" width="465" height="32" rx="6" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="442" y="123" text-anchor="middle" class="e-s">Byte đầu 0x00 = 0000 00<tspan fill="var(--status-err)" font-weight="700">0</tspan>0  →  đảo bit thứ 7  →  0000 00<tspan fill="var(--status-ok)" font-weight="700">1</tspan>0 = 0x02</text>
-
   <text x="16" y="168" class="e-t">Bước 3 — Ghép &amp; rút gọn:</text>
   <rect x="210" y="149" width="465" height="28" rx="6" fill="var(--status-ok-soft)" stroke="var(--status-ok)"/>
   <text x="442" y="168" text-anchor="middle" class="e-h">020c:29ff:fe45:6789  →  20c:29ff:fe45:6789</text>

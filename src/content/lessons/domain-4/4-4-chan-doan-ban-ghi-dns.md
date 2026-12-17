@@ -40,22 +40,18 @@ Có câu nói nổi tiếng trong giới kỹ sư hệ thống: *"It's always DN
   <text x="126" y="34" text-anchor="middle" class="d-m">NS (Name Server)</text>
   <text x="126" y="52" text-anchor="middle" class="d-t">Máy chủ ủy quyền miền</text>
   <text x="126" y="69" text-anchor="middle" class="d-s">example.com → ns1.example.com</text>
-
   <rect x="252" y="14" width="236" height="68" rx="9" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="370" y="34" text-anchor="middle" class="d-o">A &amp; AAAA (Host Address)</text>
   <text x="370" y="52" text-anchor="middle" class="d-t">Tên miền → IPv4 / IPv6</text>
   <text x="370" y="69" text-anchor="middle" class="d-s">A: 203.0.113.10 · AAAA: 2001:db8::10</text>
-
   <rect x="502" y="14" width="224" height="68" rx="9" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="614" y="34" text-anchor="middle" class="d-m">CNAME (Alias)</text>
   <text x="614" y="52" text-anchor="middle" class="d-t">Bí danh → Tên miền khác</text>
   <text x="614" y="69" text-anchor="middle" class="d-s">www.example.com → app.example.com</text>
-
   <rect x="74" y="100" width="284" height="68" rx="9" fill="var(--status-ok-soft)" stroke="var(--status-ok)"/>
   <text x="216" y="120" text-anchor="middle" class="d-o">MX (Mail Exchange)</text>
   <text x="216" y="138" text-anchor="middle" class="d-t">Định tuyến Email (Số nhỏ ưu tiên cao)</text>
   <text x="216" y="155" text-anchor="middle" class="d-s">10 mail1.example.com · 20 mail2</text>
-
   <rect x="382" y="100" width="284" height="68" rx="9" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="524" y="120" text-anchor="middle" class="d-m">PTR (Reverse DNS)</text>
   <text x="524" y="138" text-anchor="middle" class="d-t">Tra ngược IP → Tên miền</text>

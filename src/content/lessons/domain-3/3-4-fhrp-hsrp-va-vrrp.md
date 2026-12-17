@@ -39,22 +39,18 @@ Mỗi PC trong văn phòng chỉ được gán **duy nhất 1 Default Gateway** 
   <text x="157" y="34" text-anchor="middle" class="f-t">R1 (Active / Master)</text>
   <text x="157" y="52" text-anchor="middle" class="f-o">G0/0: 192.168.10.2 · Pri 110</text>
   <text x="157" y="66" text-anchor="middle" class="f-s">Đang giữ VIP .10.1</text>
-
   <!-- Virtual Router badge center -->
   <rect x="276" y="20" width="148" height="46" rx="8" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-dasharray="4 3"/>
   <text x="350" y="40" text-anchor="middle" class="f-t">Virtual Gateway</text>
   <text x="350" y="56" text-anchor="middle" class="f-m">VIP: 192.168.10.1</text>
-
   <!-- R2 Standby -->
   <rect x="450" y="12" width="186" height="62" rx="10" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="543" y="34" text-anchor="middle" class="f-t">R2 (Standby / Backup)</text>
   <text x="543" y="52" text-anchor="middle" class="f-s">G0/0: 192.168.10.3 · Pri 100</text>
   <text x="543" y="66" text-anchor="middle" class="f-s">Sẵn sàng tiếp quản .10.1</text>
-
   <!-- Lines down to Switch & PC -->
   <line x1="157" y1="74" x2="310" y2="122" stroke="var(--status-ok)" stroke-width="2.2"/>
   <line x1="543" y1="74" x2="390" y2="122" stroke="var(--border-line)" stroke-width="1.8" stroke-dasharray="5 4"/>
-
   <rect x="255" y="116" width="190" height="54" rx="10" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="350" y="138" text-anchor="middle" class="f-t">LAN Switch &amp; PC Clients</text>
   <text x="350" y="156" text-anchor="middle" class="f-m">Default GW = 192.168.10.1</text>

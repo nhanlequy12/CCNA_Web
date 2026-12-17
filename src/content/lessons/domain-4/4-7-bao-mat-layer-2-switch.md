@@ -44,21 +44,16 @@ Mục tiêu `4.7` trang bị đúng **5 lớp khiên bảo vệ** ngay trên Swi
   <rect x="180" y="10" width="340" height="46" rx="9" fill="var(--status-ok-soft)" stroke="var(--status-ok)" stroke-width="1.6"/>
   <text x="350" y="30" text-anchor="middle" class="k-t">Router / Core Switch / DHCP Server</text>
   <text x="350" y="46" text-anchor="middle" class="k-o">Uplink: Gi0/1 (TRUSTED · device-role router)</text>
-
   <line x1="350" y1="56" x2="350" y2="82" stroke="var(--status-ok)" stroke-width="2.2"/>
-
   <!-- Access Switch -->
   <rect x="50" y="82" width="600" height="58" rx="10" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="1.6"/>
   <text x="350" y="104" text-anchor="middle" class="k-t">Access Switch (SW1) — DHCP Snooping Binding Table (MAC ↔ IP ↔ VLAN ↔ Port)</text>
   <text x="350" y="124" text-anchor="middle" class="k-m">DHCP Snooping  ·  DAI  ·  Storm Control  ·  IPv6 RA Guard  ·  Port Security</text>
-
   <!-- Access Untrusted ports -->
   <line x1="180" y1="140" x2="180" y2="160" stroke="var(--status-warn)" stroke-width="2"/>
   <line x1="520" y1="140" x2="520" y2="160" stroke="var(--status-warn)" stroke-width="2"/>
-
   <rect x="16" y="160" width="326" height="36" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="179" y="182" text-anchor="middle" class="k-w">Fa0/1–24: UNTRUSTED (Chặn Rogue DHCP / ARP / RA)</text>
-
   <rect x="358" y="160" width="326" height="36" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="521" y="182" text-anchor="middle" class="k-s">Port Security (max MAC) + Storm Control (%)</text>
 </svg>

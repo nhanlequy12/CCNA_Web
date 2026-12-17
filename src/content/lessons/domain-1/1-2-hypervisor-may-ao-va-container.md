@@ -36,63 +36,49 @@ Với tư cách kỹ sư mạng CCNA, bạn sẽ liên tục cấu hình cổng 
     .v-m { font: 500 10.5px "JetBrains Mono", monospace; fill: var(--text-muted); }
     .v-a { font: 700 11px "JetBrains Mono", monospace; fill: var(--brand-accent); }
   </style>
-
   <!-- Column 1: Type 1 -->
   <text x="115" y="20" text-anchor="middle" class="v-h">Type 1 (Bare-Metal)</text>
   <rect x="20" y="34" width="90" height="32" rx="5" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="65" y="54" text-anchor="middle" class="v-s">App A</text>
   <rect x="120" y="34" width="90" height="32" rx="5" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="165" y="54" text-anchor="middle" class="v-s">App B</text>
-
   <rect x="20" y="70" width="90" height="36" rx="5" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="65" y="92" text-anchor="middle" class="v-a">Guest OS 1</text>
   <rect x="120" y="70" width="90" height="36" rx="5" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="165" y="92" text-anchor="middle" class="v-a">Guest OS 2</text>
-
   <rect x="20" y="114" width="190" height="62" rx="6" fill="var(--status-ok-soft)" stroke="var(--status-ok)"/>
   <text x="115" y="141" text-anchor="middle" class="v-h">Type 1 Hypervisor</text>
   <text x="115" y="159" text-anchor="middle" class="v-m">(ESXi, KVM, Hyper-V)</text>
-
   <rect x="20" y="184" width="190" height="44" rx="6" fill="var(--surface-subtle)" stroke="var(--border-line)"/>
   <text x="115" y="210" text-anchor="middle" class="v-h">Phần cứng máy chủ</text>
-
   <!-- Column 2: Type 2 -->
   <text x="350" y="20" text-anchor="middle" class="v-h">Type 2 (Hosted)</text>
   <rect x="255" y="34" width="90" height="28" rx="5" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="300" y="52" text-anchor="middle" class="v-s">App A</text>
   <rect x="355" y="34" width="90" height="28" rx="5" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="400" y="52" text-anchor="middle" class="v-s">App B</text>
-
   <rect x="255" y="66" width="90" height="30" rx="5" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="300" y="85" text-anchor="middle" class="v-a">Guest OS 1</text>
   <rect x="355" y="66" width="90" height="30" rx="5" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="400" y="85" text-anchor="middle" class="v-a">Guest OS 2</text>
-
   <rect x="255" y="102" width="190" height="34" rx="6" fill="var(--status-warn-soft)" stroke="var(--status-warn)"/>
   <text x="350" y="123" text-anchor="middle" class="v-s">Type 2 (VirtualBox / VMware)</text>
-
   <rect x="255" y="142" width="190" height="34" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="350" y="163" text-anchor="middle" class="v-s">Host OS (Windows / macOS)</text>
-
   <rect x="255" y="184" width="190" height="44" rx="6" fill="var(--surface-subtle)" stroke="var(--border-line)"/>
   <text x="350" y="210" text-anchor="middle" class="v-h">Phần cứng máy tính</text>
-
   <!-- Column 3: Containers -->
   <text x="585" y="20" text-anchor="middle" class="v-h">Containers</text>
   <rect x="490" y="34" width="90" height="62" rx="5" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="535" y="58" text-anchor="middle" class="v-s">App A</text>
   <text x="535" y="76" text-anchor="middle" class="v-m">+ Bins/Libs</text>
-
   <rect x="590" y="34" width="90" height="62" rx="5" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="635" y="58" text-anchor="middle" class="v-s">App B</text>
   <text x="635" y="76" text-anchor="middle" class="v-m">+ Bins/Libs</text>
-
   <rect x="490" y="102" width="190" height="34" rx="6" fill="var(--status-ok-soft)" stroke="var(--status-ok)"/>
   <text x="585" y="123" text-anchor="middle" class="v-s">Container Engine (Docker/containerd)</text>
-
   <rect x="490" y="142" width="190" height="34" rx="6" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="585" y="163" text-anchor="middle" class="v-s">Host OS Kernel (Dùng chung)</text>
-
   <rect x="490" y="184" width="190" height="44" rx="6" fill="var(--surface-subtle)" stroke="var(--border-line)"/>
   <text x="585" y="210" text-anchor="middle" class="v-h">Phần cứng (hoặc VM)</text>
 </svg>

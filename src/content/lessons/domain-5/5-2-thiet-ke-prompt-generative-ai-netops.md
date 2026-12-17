@@ -43,17 +43,14 @@ Mục tiêu `5.2` rèn cho bạn phản xạ chọn **prompt vừa AN TOÀN về
   <text x="177" y="37" text-anchor="middle" class="p-w">1. Data Classification (Ưu tiên số 1!)</text>
   <text x="177" y="56" text-anchor="middle" class="p-t">Phân loại &amp; Ẩn danh dữ liệu nhạy cảm</text>
   <text x="177" y="74" text-anchor="middle" class="p-s">Xóa key/password/PII · Đổi IP thật → RFC 5737</text>
-
   <rect x="362" y="16" width="322" height="72" rx="10" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)"/>
   <text x="523" y="37" text-anchor="middle" class="p-m">2. Persona (Vai trò chuyên môn)</text>
   <text x="523" y="56" text-anchor="middle" class="p-t">Định hình góc nhìn &amp; nền tảng hệ thống</text>
   <text x="523" y="74" text-anchor="middle" class="p-s">"Đóng vai kỹ sư CCNP chuyên Cisco IOS XE 17"</text>
-
   <rect x="16" y="102" width="322" height="72" rx="10" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="177" y="123" text-anchor="middle" class="p-m">3. Instructions &amp; Context (Chỉ dẫn)</text>
   <text x="177" y="142" text-anchor="middle" class="p-t">Nêu rõ mục tiêu, bối cảnh &amp; ràng buộc</text>
   <text x="177" y="160" text-anchor="middle" class="p-s">Nền tảng, giao thức, không dùng lệnh cũ/đứt mạng</text>
-
   <rect x="362" y="102" width="322" height="72" rx="10" fill="var(--status-ok-soft)" stroke="var(--status-ok)"/>
   <text x="523" y="123" text-anchor="middle" class="p-o">4. Output Format (Định dạng đầu ra)</text>
   <text x="523" y="142" text-anchor="middle" class="p-t">Chỉ định cấu trúc trả lời để dùng ngay</text>

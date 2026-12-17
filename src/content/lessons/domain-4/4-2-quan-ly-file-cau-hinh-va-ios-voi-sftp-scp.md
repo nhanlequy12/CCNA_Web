@@ -40,20 +40,16 @@ File `running-config` của một Router lõi chứa toàn bộ cấu trúc mạ
   <text x="110" y="67" text-anchor="middle" class="s-m">192.168.100.50</text>
   <text x="110" y="85" text-anchor="middle" class="s-s">OpenSSH (SCP / SFTP)</text>
   <text x="110" y="99" text-anchor="middle" class="s-s">c9300-iosxe-17.9.bin</text>
-
   <rect x="224" y="42" width="252" height="46" rx="23" fill="var(--status-ok-soft)" stroke="var(--status-ok)" stroke-width="1.6"/>
   <text x="350" y="62" text-anchor="middle" class="s-o">Đường hầm mã hóa SSHv2 (TCP 22)</text>
   <text x="350" y="78" text-anchor="middle" class="s-s">SCP (chép thẳng) · SFTP (tương tác)</text>
-
   <line x1="200" y1="65" x2="224" y2="65" stroke="var(--status-ok)" stroke-width="2"/>
   <line x1="476" y1="65" x2="500" y2="65" stroke="var(--status-ok)" stroke-width="2"/>
-
   <rect x="500" y="24" width="180" height="82" rx="10" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="1.6"/>
   <text x="590" y="48" text-anchor="middle" class="s-t">Cisco IOS XE Device</text>
   <text x="590" y="67" text-anchor="middle" class="s-m">flash: / bootflash:</text>
   <text x="590" y="85" text-anchor="middle" class="s-s">1. copy scp:/sftp: flash:</text>
   <text x="590" y="99" text-anchor="middle" class="s-s">2. verify /sha512 → boot</text>
-
   <rect x="20" y="124" width="660" height="44" rx="8" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="350" y="142" text-anchor="middle" class="s-s">Chế độ Client: Router chủ động kéo/đẩy tệp tới Server bằng copy scp: hoặc copy sftp:</text>
   <text x="350" y="158" text-anchor="middle" class="s-s">Chế độ Server: bật ip scp server enable để PC dùng lệnh scp đẩy thẳng tệp vào flash Router</text>

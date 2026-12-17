@@ -60,16 +60,13 @@ Do đó quy tắc kinh điển khi **chưa có Auto-MDIX** là:
   <text x="70" y="72" text-anchor="middle" class="t1">PC / Router</text>
   <text x="70" y="92" text-anchor="middle" class="t2">1,2 TX →</text>
   <text x="70" y="110" text-anchor="middle" class="t3">3,6 RX ←</text>
-
   <rect x="236" y="50" width="84" height="74" rx="6" fill="var(--surface-subtle)" stroke="var(--border-line)"/>
   <text x="278" y="72" text-anchor="middle" class="t1">Switch</text>
   <text x="278" y="92" text-anchor="middle" class="t2">→ 1,2 RX</text>
   <text x="278" y="110" text-anchor="middle" class="t3">← 3,6 TX</text>
-
   <line x1="112" y1="88" x2="236" y2="88" stroke="var(--brand-accent)" stroke-width="2"/>
   <line x1="112" y1="106" x2="236" y2="106" stroke="var(--status-ok)" stroke-width="2"/>
   <text x="174" y="146" text-anchor="middle" class="t3">Dùng cho thiết bị KHÁC nhóm (PC–SW, Router–SW)</text>
-
   <!-- Right: Crossover -->
   <rect x="358" y="12" width="330" height="146" rx="10" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="523" y="34" text-anchor="middle" class="t1">Cáp chéo (Crossover: T568A – T568B)</text>
@@ -77,12 +74,10 @@ Do đó quy tắc kinh điển khi **chưa có Auto-MDIX** là:
   <text x="416" y="72" text-anchor="middle" class="t1">Switch A</text>
   <text x="416" y="92" text-anchor="middle" class="t3">1,2 RX ←</text>
   <text x="416" y="110" text-anchor="middle" class="t2">3,6 TX →</text>
-
   <rect x="588" y="50" width="84" height="74" rx="6" fill="var(--surface-subtle)" stroke="var(--border-line)"/>
   <text x="630" y="72" text-anchor="middle" class="t1">Switch B</text>
   <text x="630" y="92" text-anchor="middle" class="t2">→ 1,2 RX</text>
   <text x="630" y="110" text-anchor="middle" class="t3">← 3,6 TX</text>
-
   <line x1="458" y1="88" x2="588" y2="106" stroke="var(--status-ok)" stroke-width="2"/>
   <line x1="458" y1="106" x2="588" y2="88" stroke="var(--brand-accent)" stroke-width="2"/>
   <text x="523" y="146" text-anchor="middle" class="t3">Dùng cho thiết bị CÙNG nhóm (SW–SW, R–R, PC–R)</text>

@@ -1,26 +1,26 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PracticalLabsView from '@/components/PracticalLabsView';
+import LabsHub from '@/components/LabsHub';
 ---
 
 <BaseLayout
-  title="Thực hành thực tế (Optional)"
-  description="5 dự án thực hành thực tế không bắt buộc (Optional) kết hợp Wireshark, Packet Tracer, PuTTY và Ansible giúp bạn làm chủ kỹ năng triển khai và xử lý sự cố mạng doanh nghiệp."
+  title="Phòng Lab Đấu Dây & Thực Hành Thực Tế"
+  description="Thực hành gắn dây mạng trực quan kiểu Cisco Packet Tracer ngay trên trình duyệt (Straight-Through, Crossover, Fiber, Console, VLAN/Trunk, Ping mô phỏng) và 5 dự án doanh nghiệp Optional."
   activeNav="labs"
 >
-  <div class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16 space-y-10">
-    <header class="max-w-3xl space-y-3">
+  <div class="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12 space-y-8">
+    <header class="max-w-3xl space-y-2.5">
       <div class="inline-flex items-center gap-2 rounded-[8px] border border-blue-500/35 bg-[var(--accent-blue-soft)] px-2.5 py-1 font-mono text-xs font-medium text-[var(--accent-blue)]">
-        Optional · Dự án thực chiến doanh nghiệp
+        Interactive Packet Lab &amp; Optional Enterprise Projects
       </div>
-      <h1 class="text-[32px] sm:text-[46px] font-semibold leading-[1.06] tracking-[-0.04em] text-ink">
-        Bài thực hành thực tế
+      <h1 class="text-[30px] sm:text-[42px] font-semibold leading-[1.08] tracking-[-0.04em] text-ink">
+        Phòng Lab Thực Hành Mạng
       </h1>
-      <p class="text-[15px] sm:text-base leading-relaxed text-muted">
-        5 bài lab tổng hợp liên môn hoàn toàn <strong>tự chọn (optional)</strong>, thiết kế như các phiếu công việc (ticket) thật tại văn phòng doanh nghiệp — từ bắt gói Wireshark trên mạng thật đến dựng Campus 3 tầng, HSRP/OSPF, cứng hóa biên và chạy Ansible Playbook.
+      <p class="text-[14px] sm:text-[15px] leading-relaxed text-muted">
+        Tự tay gắn từng loại cáp thực tế (Straight-Through, Crossover, Fiber SFP, Console), bật cổng Router (<code class="font-mono text-xs text-ink">no shutdown</code>), chia VLAN/Trunk và xem gói tin Ping chạy qua hệ thống qua 18 kịch bản tương tác — kèm 15 dự án thực chiến Optional phủ kín từ GĐ 0 đến Domain 5.
       </p>
     </header>
 
-    <PracticalLabsView client:load />
+    <LabsHub client:load />
   </div>
 </BaseLayout>

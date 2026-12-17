@@ -55,7 +55,6 @@ Mỗi Switch phát bản tin **BPDU (Bridge Protocol Data Unit)** mặc định 
   <rect x="240" y="10" width="220" height="54" rx="10" fill="var(--brand-accent-soft)" stroke="var(--brand-accent)" stroke-width="2"/>
   <text x="350" y="32" text-anchor="middle" class="st-t">SW1 (ROOT BRIDGE — VLAN 10)</text>
   <text x="350" y="50" text-anchor="middle" class="st-m">Pri 24576+10 · MAC 0001.1111</text>
-
   <!-- Links from SW1 -->
   <line x1="275" y1="64" x2="145" y2="128" stroke="var(--status-ok)" stroke-width="2.2"/>
   <line x1="425" y1="64" x2="555" y2="128" stroke="var(--status-ok)" stroke-width="2.2"/>
@@ -65,17 +64,14 @@ Mỗi Switch phát bản tin **BPDU (Bridge Protocol Data Unit)** mặc định 
   <text x="488" y="118" class="st-m">RP (FWD)</text>
   <text x="180" y="96" class="st-s">1G (Cost 4)</text>
   <text x="515" y="96" class="st-s">1G (Cost 4)</text>
-
   <!-- SW2 -->
   <rect x="44" y="128" width="204" height="54" rx="10" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="146" y="150" text-anchor="middle" class="st-t">SW2 (Non-Root)</text>
   <text x="146" y="168" text-anchor="middle" class="st-s">Pri 32768+10 · MAC 0002.2222</text>
-
   <!-- SW3 -->
   <rect x="452" y="128" width="204" height="54" rx="10" fill="var(--surface-panel)" stroke="var(--border-line)"/>
   <text x="554" y="150" text-anchor="middle" class="st-t">SW3 (Non-Root)</text>
   <text x="554" y="168" text-anchor="middle" class="st-s">Pri 32768+10 · MAC 0003.3333</text>
-
   <!-- Bottom link SW2-SW3 -->
   <line x1="248" y1="155" x2="452" y2="155" stroke="var(--status-err)" stroke-width="2" stroke-dasharray="6 4"/>
   <text x="256" y="145" class="st-o">DP (FWD)</text>
