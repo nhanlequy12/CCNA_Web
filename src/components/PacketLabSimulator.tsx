@@ -110,6 +110,20 @@ export default function PacketLabSimulator() {
   const [cliLogs, setCliLogs] = useState<Record<string, string[]>>({});
   const [cliInput, setCliInput] = useState('');
   const [cliPortCtx, setCliPortCtx] = useState<Record<string, string | null>>({});
+  const [justLinkedId, setJustLinkedId] = useState<string | null>(null);
+  const snapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const triggerPortSnap = (linkId: string) => {
+    if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
+    setJustLinkedId(linkId);
+    snapTimerRef.current = setTimeout(() => setJustLinkedId(null), 580);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (snapTimerRef.current) clearTimeout(snapTimerRef.current);
+    };
+  }, []);
 
   const clearPingOverlay = () => {
     setPingResult(null);
@@ -271,6 +285,7 @@ export default function PacketLabSimulator() {
     setPendingWire(null);
     setPortPickerDeviceId(null);
     clearPingOverlay();
+    triggerPortSnap(newLink.id);
   };
 
   const handleRemoveLink = (linkId: string) => {
@@ -282,6 +297,7 @@ export default function PacketLabSimulator() {
   const handleSwapLinkCable = (linkId: string, cable: CableType) => {
     setLinks((prev) => prev.map((l) => (l.id === linkId ? { ...l, cable } : l)));
     clearPingOverlay();
+    triggerPortSnap(linkId);
   };
 
   const handleLinkClick = (linkId: string, e: React.MouseEvent) => {
@@ -517,7 +533,7 @@ export default function PacketLabSimulator() {
                   {scenario.title}
                 </h2>
                 {allGoalsPassed && (
-                  <span className="inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-[var(--status-ok-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-ok)]">
+                  <span className="ccna-badge-pop inline-flex items-center gap-1 rounded-md border border-emerald-500/40 bg-[var(--status-ok-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--status-ok)]">
                     <CheckCircle2 className="h-3.5 w-3.5" /> Hoàn thành kịch bản!
                   </span>
                 )}
@@ -780,6 +796,34 @@ export default function PacketLabSimulator() {
                         strokeDasharray={meta.dashed ? '7 5' : undefined}
                         strokeLinecap="round"
                       />
+                      {ev.status === 'up' && (
+                        <path
+                          d={pathD}
+                          fill="none"
+                          stroke={lnk.cable === 'fiber' ? '#22d3ee' : '#34d399'}
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                          className="ccna-cable-pulse"
+                          opacity="0.88"
+                        />
+                      )}
+                      {ev.status === 'duplex-warn' && (
+                        <path
+                          d={pathD}
+                          fill="none"
+                          stroke="#fbbf24"
+                          strokeWidth="2.4"
+                          strokeLinecap="round"
+                          className="ccna-cable-pulse--warn"
+                          opacity="0.95"
+                        />
+                      )}
+                      {justLinkedId === lnk.id && (
+                        <>
+                          <circle cx={ledA.x} cy={ledA.y} r="7" fill="none" stroke={ledColor} strokeWidth="2" className="ccna-port-snap-ring" />
+                          <circle cx={ledB.x} cy={ledB.y} r="7" fill="none" stroke={ledColor} strokeWidth="2" className="ccna-port-snap-ring" />
+                        </>
+                      )}
                       <circle cx={ledA.x} cy={ledA.y} r="5.5" fill={ledColor} stroke="var(--bg)" strokeWidth="1.5" />
                       <circle cx={ledB.x} cy={ledB.y} r="5.5" fill={ledColor} stroke="var(--bg)" strokeWidth="1.5" />
                       <text

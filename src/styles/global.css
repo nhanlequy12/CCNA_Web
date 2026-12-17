@@ -345,6 +345,145 @@
   transform: rotateY(180deg);
 }
 
+/* 3. Optical Fiber Scroll Telemetry Beam */
+.ccna-scroll-beam {
+  position: fixed;
+  top: 104px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 180ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.ccna-scroll-beam[data-visible='true'] {
+  opacity: 1;
+}
+
+.ccna-scroll-beam__fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #2563eb 0%, #38bdf8 65%, #34d399 100%);
+}
+
+.ccna-scroll-beam__photon {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 28px;
+  height: 6px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 80% 50%, #38bdf8 0%, rgba(56, 189, 248, 0) 75%);
+  transform: translate3d(-32px, 0, 0);
+  pointer-events: none;
+}
+
+/* Staggered Domain Rack Entrance (fires once on viewport intersect) */
+.ccna-rack-card {
+  opacity: 0.99;
+}
+
+.ccna-rack-grid[data-revealed='false'] .ccna-rack-card {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.985);
+}
+
+.ccna-rack-grid[data-revealed='true'] .ccna-rack-card {
+  animation: ccna-rack-in 420ms var(--ease-out) both;
+  animation-delay: calc(var(--rack-i, 0) * 55ms);
+}
+
+@keyframes ccna-rack-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* 4. Live Cable Signal Flow + Port Snap-In Ring + Scenario Clear Sheen */
+@keyframes ccna-cable-flow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.ccna-cable-pulse {
+  stroke-dasharray: 5 31;
+  animation: ccna-cable-flow 1.45s linear infinite;
+  pointer-events: none;
+}
+
+.ccna-cable-pulse--warn {
+  stroke-dasharray: 4 14;
+  animation: ccna-cable-flow 0.65s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes ccna-port-snap {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.1);
+    opacity: 0;
+  }
+}
+
+.ccna-port-snap-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ccna-port-snap 520ms var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+@keyframes ccna-badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.ccna-badge-pop {
+  position: relative;
+  overflow: hidden;
+  animation: ccna-badge-pop 280ms var(--ease-out) both;
+}
+
+.ccna-badge-pop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 25%, rgba(255, 255, 255, 0.45) 50%, transparent 75%);
+  transform: translateX(-120%);
+  animation: ccna-sheen 700ms var(--ease-out) 160ms forwards;
+  pointer-events: none;
+}
+
+@keyframes ccna-sheen {
+  to {
+    transform: translateX(120%);
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .rbp-btn-primary:hover {
     opacity: 0.88;
@@ -391,6 +530,20 @@
   .ccna-fc-flight[data-flight='right'],
   .ccna-fc-flight[data-entering='true'] {
     animation: none;
+    transform: none;
+  }
+  .ccna-scroll-beam__photon,
+  .ccna-cable-pulse,
+  .ccna-cable-pulse--warn,
+  .ccna-port-snap-ring {
+    display: none;
+  }
+  .ccna-rack-grid[data-revealed='false'] .ccna-rack-card,
+  .ccna-rack-grid[data-revealed='true'] .ccna-rack-card,
+  .ccna-badge-pop,
+  .ccna-badge-pop::after {
+    animation: none;
+    opacity: 1;
     transform: none;
   }
 }

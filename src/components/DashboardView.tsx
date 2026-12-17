@@ -79,7 +79,30 @@ export default function DashboardView() {
   const [openWeek, setOpenWeek] = useState<number>(1);
   const [showAllWeeks, setShowAllWeeks] = useState(false);
   const [ribbonSpeed, setRibbonSpeed] = useState(0.55);
+  const [rackRevealed, setRackRevealed] = useState(true);
+  const rackRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const el = rackRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.top > window.innerHeight * 0.92) {
+      setRackRevealed(false);
+      const obs = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            setRackRevealed(true);
+            obs.disconnect();
+          }
+        },
+        { threshold: 0.12 }
+      );
+      obs.observe(el);
+      return () => obs.disconnect();
+    }
+  }, []);
 
   useEffect(() => {
     setProgress(loadProgress());
@@ -259,8 +282,12 @@ export default function DashboardView() {
               </a>
             </div>
 
-            <div className="grid gap-6 pt-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-              {stats.domainStats.map(({ domain, totalObjectives, authoredCount, completedCount, pct }) => {
+            <div
+              ref={rackRef}
+              data-revealed={rackRevealed ? 'true' : 'false'}
+              className="ccna-rack-grid grid gap-6 pt-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+            >
+              {stats.domainStats.map(({ domain, totalObjectives, authoredCount, completedCount, pct }, rackIdx) => {
                 const preview = DOMAIN_MINI_PREVIEW[domain.id];
                 const isReady = authoredCount > 0;
                 const targetHref = withBase(isReady ? '/lessons' : '/blueprint');
@@ -268,7 +295,8 @@ export default function DashboardView() {
                   <a
                     key={domain.id}
                     href={targetHref}
-                    className="group flex flex-col justify-between gap-5"
+                    style={{ '--rack-i': rackIdx } as React.CSSProperties}
+                    className="ccna-rack-card group flex flex-col justify-between gap-5"
                   >
                     {/* Stacked-Deck Top Silhouette Preview */}
                     <div className="rbp-deck-card">
