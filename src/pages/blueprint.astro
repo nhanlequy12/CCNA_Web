@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import BlueprintMapView from '@/components/BlueprintMapView';
+---
+
+<BaseLayout
+  title="Bản đồ Blueprint CCNA 200-301 v2.0"
+  description="Bảng đối chiếu đầy đủ 6 bài Giai đoạn 0 và 29 mục tiêu chính thức của đề thi Cisco CCNA 200-301 v2.0."
+  activeNav="blueprint"
+>
+  <div class="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 space-y-8">
+    <header class="max-w-3xl space-y-3">
+      <h1 class="text-[32px] sm:text-[46px] font-semibold leading-[1.06] tracking-[-0.04em] text-ink">
+        Bản đồ Blueprint CCNA 200-301 v2.0
+      </h1>
+      <p class="text-[15px] sm:text-base leading-relaxed text-muted">
+        Đối chiếu trực tiếp từng mục tiêu trong tài liệu chính thức <em class="text-ink">Implementing and Administering Cisco Solutions (200-301 CCNA) v2.0 Exam Topics</em> với bài học, bài lab thực hành, bài tập và flashcard.
+      </p>
+    </header>
+
+    <BlueprintMapView client:load />
+  </div>
+</BaseLayout>

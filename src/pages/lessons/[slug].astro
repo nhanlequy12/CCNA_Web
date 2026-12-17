@@ -1,0 +1,174 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import LessonPracticePanel from '@/components/LessonPracticePanel';
+import { BLUEPRINT_OBJECTIVES, getDomainById } from '@/data/blueprint';
+import { getPracticeForLesson } from '@/data/exercises';
+
+export async function getStaticPaths() {
+  const lessons = await getCollection('lessons');
+  return lessons.map((entry) => {
+    const slug = entry.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+    return {
+      params: { slug },
+      props: { entry, slug },
+    };
+  });
+}
+
+const { entry, slug } = Astro.props;
+const { Content, headings } = await render(entry);
+const domain = getDomainById(entry.data.domainId);
+const practice = getPracticeForLesson(slug);
+
+const authoredObjectives = BLUEPRINT_OBJECTIVES.filter((o) => o.lessonSlug !== null);
+const currentIndex = authoredObjectives.findIndex((o) => o.lessonSlug === slug);
+const prevObj = currentIndex > 0 ? authoredObjectives[currentIndex - 1] : null;
+const nextObj =
+  currentIndex >= 0 && currentIndex < authoredObjectives.length - 1
+    ? authoredObjectives[currentIndex + 1]
+    : null;
+
+const tocHeadings = headings.filter((h) => h.depth === 2);
+---
+
+<BaseLayout
+  title={`${entry.data.objectiveCode} ${entry.data.title}`}
+  description={entry.data.summary}
+  activeNav="lessons"
+>
+  <div class="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12">
+    <!-- Breadcrumb -->
+    <nav class="mb-6 flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="Đường dẫn">
+      <a href="/" class="hover:text-ink transition-colors">Tổng quan</a>
+      <span>/</span>
+      <a href="/lessons" class="hover:text-ink transition-colors">Bài học</a>
+      <span>/</span>
+      <span class="text-ink font-medium">{domain.code} · {domain.titleVi}</span>
+    </nav>
+
+    <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_270px] lg:items-start">
+      <!-- Main Article Column inside React Bits Pro Shell -->
+      <div class="rbp-shell-lg min-w-0">
+        <article class="rbp-inner-lg p-6 sm:p-10 lg:p-12">
+          <header class="border-b border-[var(--hairline)] pb-7 space-y-4">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+              <span class="rounded-[7px] border border-blue-500/40 bg-[var(--accent-blue-soft)] px-2.5 py-0.5 font-semibold text-[var(--accent-blue)]">
+                Mục tiêu {entry.data.objectiveCode}
+              </span>
+              <span class="rounded-[7px] border border-[var(--hairline)] bg-[var(--control-soft)] px-2.5 py-0.5 text-muted">
+                {domain.titleVi}
+              </span>
+              <span class="text-muted tabular-nums">~{entry.data.estimatedMinutes} phút</span>
+            </div>
+
+            <h1 class="text-[28px] sm:text-[38px] font-semibold leading-[1.1] tracking-[-0.038em] text-ink">
+              {entry.data.title}
+            </h1>
+
+            <p class="text-xs sm:text-sm text-muted">
+              <strong class="text-ink font-medium">Cisco Blueprint:</strong> {entry.data.objectiveTitleEn}
+            </p>
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              {entry.data.labTools.map((tool) => (
+                <span class="rounded-[7px] border border-[var(--hairline)] bg-[var(--control-soft)] px-2.5 py-0.5 text-xs font-medium text-ink">
+                  Lab: {tool}
+                </span>
+              ))}
+              {entry.data.keyTerms.map((term) => (
+                <span class="rounded-[7px] border border-[var(--hairline)] bg-[var(--shell-bg)] px-2 py-0.5 font-mono text-[11px] text-muted">
+                  {term}
+                </span>
+              ))}
+            </div>
+
+            {entry.data.needsCheck && (
+              <div class="rounded-[12px] border border-amber-500/30 bg-[var(--status-warn-soft)] px-4 py-3 text-xs text-[var(--status-warn)]">
+                <strong>⚠ Cần kiểm tra:</strong> {entry.data.needsCheckNote || 'Có nội dung đang chờ xác minh thêm với tài liệu Cisco.'}
+              </div>
+            )}
+          </header>
+
+          <!-- Markdown Body -->
+          <div class="lesson-prose mt-7">
+            <Content />
+          </div>
+
+          <!-- Interactive Practice, Troubleshooting, CLI Drills, Flashcards -->
+          <LessonPracticePanel
+            client:load
+            lessonSlug={slug}
+            objectiveCode={entry.data.objectiveCode}
+            quizzes={practice.quizzes}
+            troubleshoot={practice.troubleshoot}
+            cliDrills={practice.cliDrills}
+            flashcards={practice.flashcards}
+          />
+
+          <!-- Prev / Next Navigation -->
+          <nav class="mt-12 grid gap-3 border-t border-[var(--hairline)] pt-7 sm:grid-cols-2" aria-label="Chuyển bài học">
+            {prevObj ? (
+              <a
+                href={`/lessons/${prevObj.lessonSlug}`}
+                class="rounded-[16px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-4 transition-colors hover:bg-[var(--shell-hover)]"
+              >
+                <div class="text-xs text-muted">← Bài trước</div>
+                <div class="mt-1 font-medium text-sm text-ink">
+                  <span class="font-mono text-[var(--accent-blue)] mr-1.5">{prevObj.code}</span>
+                  {prevObj.lessonTitle}
+                </div>
+              </a>
+            ) : (
+              <div />
+            )}
+
+            {nextObj && (
+              <a
+                href={`/lessons/${nextObj.lessonSlug}`}
+                class="rounded-[16px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-4 text-right transition-colors hover:bg-[var(--shell-hover)]"
+              >
+                <div class="text-xs text-muted">Bài tiếp theo →</div>
+                <div class="mt-1 font-medium text-sm text-ink">
+                  <span class="font-mono text-[var(--accent-blue)] mr-1.5">{nextObj.code}</span>
+                  {nextObj.lessonTitle}
+                </div>
+              </a>
+            )}
+          </nav>
+        </article>
+      </div>
+
+      <!-- Sticky Right Sidebar TOC -->
+      <aside class="hidden lg:block sticky top-[125px]">
+        <div class="rbp-shell">
+          <div class="rbp-inner p-4">
+            <h2 class="px-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
+              Mục lục bài học
+            </h2>
+            <ul class="mt-3 space-y-0.5 text-xs">
+              {tocHeadings.map((h) => (
+                <li>
+                  <a
+                    href={`#${h.slug}`}
+                    class="block rounded-[8px] px-2.5 py-1.5 text-muted transition-colors hover:bg-[var(--control-bg)] hover:text-ink"
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+              <li class="pt-2 mt-2 border-t border-[var(--hairline)]">
+                <a
+                  href="#bai-tap"
+                  class="block rounded-[8px] px-2.5 py-1.5 font-medium text-[var(--accent-blue)] hover:bg-[var(--accent-blue-soft)]"
+                >
+                  Bài tập tương tác &amp; Flashcard
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,26 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PracticalLabsView from '@/components/PracticalLabsView';
+---
+
+<BaseLayout
+  title="Thực hành thực tế (Optional)"
+  description="5 dự án thực hành thực tế không bắt buộc (Optional) kết hợp Wireshark, Packet Tracer, PuTTY và Ansible giúp bạn làm chủ kỹ năng triển khai và xử lý sự cố mạng doanh nghiệp."
+  activeNav="labs"
+>
+  <div class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16 space-y-10">
+    <header class="max-w-3xl space-y-3">
+      <div class="inline-flex items-center gap-2 rounded-[8px] border border-blue-500/35 bg-[var(--accent-blue-soft)] px-2.5 py-1 font-mono text-xs font-medium text-[var(--accent-blue)]">
+        Optional · Dự án thực chiến doanh nghiệp
+      </div>
+      <h1 class="text-[32px] sm:text-[46px] font-semibold leading-[1.06] tracking-[-0.04em] text-ink">
+        Bài thực hành thực tế
+      </h1>
+      <p class="text-[15px] sm:text-base leading-relaxed text-muted">
+        5 bài lab tổng hợp liên môn hoàn toàn <strong>tự chọn (optional)</strong>, thiết kế như các phiếu công việc (ticket) thật tại văn phòng doanh nghiệp — từ bắt gói Wireshark trên mạng thật đến dựng Campus 3 tầng, HSRP/OSPF, cứng hóa biên và chạy Ansible Playbook.
+      </p>
+    </header>
+
+    <PracticalLabsView client:load />
+  </div>
+</BaseLayout>

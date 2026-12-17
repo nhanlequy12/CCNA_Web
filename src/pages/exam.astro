@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ExamSimulator from '@/components/ExamSimulator';
+---
+
+<BaseLayout
+  title="Đề thi thử CCNA 200-301 v2.0"
+  description="Phòng thi thử CCNA 200-301 v2.0 có bấm giờ, gắn cờ xem lại và phân tích điểm theo từng Domain."
+  activeNav="exam"
+>
+  <div class="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16 space-y-8">
+    <header class="space-y-3">
+      <h1 class="text-[32px] sm:text-[46px] font-semibold leading-[1.06] tracking-[-0.04em] text-ink">
+        Phòng thi thử CCNA 200-301 v2.0
+      </h1>
+      <p class="text-[15px] sm:text-base leading-relaxed text-muted">
+        Đánh giá độ sẵn sàng trước kỳ thi chính thức với câu hỏi biên soạn mới 100% bám sát blueprint Cisco — tuyệt đối không dùng đề dump.
+      </p>
+    </header>
+
+    <ExamSimulator client:load />
+  </div>
+</BaseLayout>

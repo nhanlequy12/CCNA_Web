@@ -1,0 +1,244 @@
+---
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/500.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
+import '@/styles/global.css';
+import HeaderNav from '@/components/rbp/HeaderNav';
+import ThemeSwitcher from '@/components/rbp/ThemeSwitcher';
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: 'home' | 'blueprint' | 'lessons' | 'setup' | 'subnetting' | 'flashcards' | 'exam' | 'glossary';
+}
+
+const {
+  title,
+  description = 'Website tự học CCNA 200-301 v2.0 từ con số 0 (áp dụng 03/02/2027), giao diện React Bits Pro, chạy offline hoàn toàn.',
+  activeNav = 'home',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="vi" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | CCNA Bits v2.0</title>
+    <meta name="description" content={description} />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <script is:inline>
+      (function () {
+        try {
+          var saved = localStorage.getItem('ccna_theme_v2');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var shouldDark = saved === 'light' ? false : saved === 'system' ? prefersDark : true;
+          document.documentElement.classList.toggle('dark', shouldDark);
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen bg-[var(--bg)] text-ink flex flex-col">
+    <HeaderNav client:load activeNav={activeNav} />
+
+    <main class="flex-1 pt-[105px]">
+      <slot />
+    </main>
+
+    <!-- Exact React Bits Pro Nested Footer (rounded-[28px] p-1.5 -> rounded-[22px] inner) -->
+    <footer class="mx-auto w-full max-w-[1440px] px-5 pb-8 pt-20 sm:px-8">
+      <div class="rbp-shell-lg">
+        <div class="rbp-inner-lg px-6 py-12 sm:px-10 sm:py-14">
+          <div class="grid gap-10 lg:grid-cols-12">
+            <!-- Brand column -->
+            <div class="lg:col-span-4 space-y-4">
+              <a href="/" class="inline-flex items-center gap-2.5 text-ink">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <ellipse cx="12" cy="12" rx="10" ry="4.2" stroke="currentColor" stroke-width="1.5" />
+                  <ellipse cx="12" cy="12" rx="10" ry="4.2" stroke="currentColor" stroke-width="1.5" transform="rotate(60 12 12)" />
+                  <ellipse cx="12" cy="12" rx="10" ry="4.2" stroke="currentColor" stroke-width="1.5" transform="rotate(120 12 12)" />
+                  <circle cx="12" cy="12" r="2" fill="currentColor" />
+                </svg>
+                <span class="text-[15px] font-semibold tracking-[-0.02em]">CCNA Bits</span>
+                <span class="rounded-[6px] border border-[var(--hairline-strong)] px-1.5 py-0.5 font-mono text-[10px] text-muted">
+                  v2.0
+                </span>
+              </a>
+              <p class="max-w-xs text-[14px] leading-relaxed text-muted">
+                Hệ thống tự học Cisco CCNA 200-301 v2.0 từ con số 0. Không đăng nhập, không backend, tiến độ lưu cục bộ và chạy 100% offline.
+              </p>
+            </div>
+
+            <!-- 4 structured link columns mirroring pro.reactbits.dev footer -->
+            <div class="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8 text-[14px]">
+              <div class="space-y-3">
+                <div class="font-semibold text-ink">Học tập</div>
+                <ul class="space-y-2.5 text-muted">
+                  <li><a href="/" class="hover:text-ink transition-colors">Tổng quan</a></li>
+                  <li><a href="/lessons" class="hover:text-ink transition-colors">Danh sách bài học</a></li>
+                  <li><a href="/blueprint" class="hover:text-ink transition-colors">Bản đồ Blueprint</a></li>
+                  <li><a href="/glossary" class="hover:text-ink transition-colors">Từ điển thuật ngữ</a></li>
+                </ul>
+              </div>
+
+              <div class="space-y-3">
+                <div class="font-semibold text-ink">Thực hành</div>
+                <ul class="space-y-2.5 text-muted">
+                  <li><a href="/labs" class="hover:text-ink transition-colors">Thực hành thực tế (Opt)</a></li>
+                  <li><a href="/setup" class="hover:text-ink transition-colors">Cài đặt Lab</a></li>
+                  <li><a href="/subnetting" class="hover:text-ink transition-colors">Luyện Subnetting</a></li>
+                  <li><a href="/flashcards" class="hover:text-ink transition-colors">Flashcard SM-2</a></li>
+                  <li><a href="/exam" class="hover:text-ink transition-colors">Thi thử 120 phút</a></li>
+                </ul>
+              </div>
+
+              <div class="space-y-3">
+                <div class="font-semibold text-ink">5 Domain chính</div>
+                <ul class="space-y-2.5 text-muted">
+                  <li><a href="/lessons/1-3-troubleshoot-ipv4-va-subnetting" class="hover:text-ink transition-colors">D1 · IPv4 &amp; VLSM</a></li>
+                  <li><a href="/lessons/2-5-rapid-pvst-spanning-tree-va-bao-ve" class="hover:text-ink transition-colors">D2 · Rapid PVST+</a></li>
+                  <li><a href="/lessons/3-3-cau-hinh-single-area-ospfv2-va-ospfv3" class="hover:text-ink transition-colors">D3 · OSPFv2 / v3</a></li>
+                  <li><a href="/lessons/4-6-cau-hinh-ipv4-acl-standard-extended" class="hover:text-ink transition-colors">D4 · IPv4 ACL &amp; L2</a></li>
+                  <li><a href="/lessons/5-5-tu-dong-hoa-mang-voi-ansible" class="hover:text-ink transition-colors">D5 · Ansible &amp; AI</a></li>
+                </ul>
+              </div>
+
+              <div class="space-y-3">
+                <div class="font-semibold text-ink">Chuẩn gốc</div>
+                <ul class="space-y-2.5 text-muted">
+                  <li><a href="https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301_CCNA_v2.0_Exam_Topics_PDF.pdf" target="_blank" rel="noreferrer" class="hover:text-ink transition-colors">Cisco v2.0 PDF</a></li>
+                  <li><a href="https://learningnetwork.cisco.com/s/ccna-exam-topics" target="_blank" rel="noreferrer" class="hover:text-ink transition-colors">Cisco Learning</a></li>
+                  <li><a href="https://www.netacad.com/cisco-packet-tracer" target="_blank" rel="noreferrer" class="hover:text-ink transition-colors">Packet Tracer</a></li>
+                  <li><a href="https://www.wireshark.org/" target="_blank" rel="noreferrer" class="hover:text-ink transition-colors">Wireshark Docs</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-12 flex flex-col gap-4 border-t border-[var(--hairline)] pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-xs text-muted">
+              CCNA 200-301 v2.0 Personal Study Hub · Áp dụng đề thi từ 03/02/2027 · Offline-first.
+            </p>
+            <ThemeSwitcher client:load />
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script is:inline>
+      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
+
+    <script>
+      import {
+        detectCiscoMode,
+        extractCopyableCommands,
+        highlightCiscoIos,
+      } from '@/lib/ciscoHighlight';
+
+      function enhanceCodeBlocks() {
+        const pres = document.querySelectorAll('.lesson-prose pre, .enhance-code pre');
+        pres.forEach((pre) => {
+          if (pre.closest('.cisco-code-wrap')) return;
+          const lang = (pre.getAttribute('data-language') || '').toLowerCase();
+          const codeEl = pre.querySelector('code');
+          const rawText = codeEl ? codeEl.textContent || '' : pre.textContent || '';
+
+          const isCisco =
+            lang === 'cisco' ||
+            lang === 'ios' ||
+            lang === 'ios-output' ||
+            lang === 'cli' ||
+            lang === 'plaintext' ||
+            lang === 'text';
+
+          const hasIosPrompt = /^[A-Za-z0-9._-]+(?:\([a-zA-Z0-9-]+\))?[#>]\s/m.test(rawText);
+          const isOutputLike =
+            lang === 'ios-output' ||
+            (!hasIosPrompt &&
+              /(FastEthernet|GigabitEthernet|Mac Address Table|Protocol\s+Address|Tx Power|Pool\s+\S+|IPv6 is enabled|line protocol|Internet address is|Cisco IOS Software)/i.test(
+                rawText
+              ));
+
+          let badgeLabel = lang ? lang.toUpperCase() : 'OUTPUT';
+          if (isOutputLike) {
+            badgeLabel = 'Cisco IOS Output';
+          } else if (hasIosPrompt || lang === 'cisco' || lang === 'ios' || lang === 'cli') {
+            badgeLabel = `Cisco IOS · ${detectCiscoMode(rawText)}`;
+          } else if (lang === 'powershell' || lang === 'ps1' || lang === 'cmd') {
+            badgeLabel = 'Windows CLI';
+          } else if (lang === 'bash' || lang === 'sh' || lang === 'shell') {
+            badgeLabel = 'Linux / macOS Terminal';
+          } else if (lang === 'yaml') {
+            badgeLabel = 'Ansible YAML';
+          } else if (lang === 'plaintext' || lang === 'text') {
+            badgeLabel = 'Terminal Output';
+          }
+
+          const wrap = document.createElement('div');
+          wrap.className = 'cisco-code-wrap';
+
+          const inner = document.createElement('div');
+          inner.className = 'cisco-code-inner';
+
+          const bar = document.createElement('div');
+          bar.className = 'cisco-code-bar';
+
+          const leftGroup = document.createElement('div');
+          leftGroup.className = 'flex items-center gap-2.5 min-w-0';
+          leftGroup.innerHTML =
+            '<span class="flex items-center gap-1.5 shrink-0" aria-hidden="true"><span class="h-2.5 w-2.5 rounded-full bg-white/15"></span><span class="h-2.5 w-2.5 rounded-full bg-white/15"></span><span class="h-2.5 w-2.5 rounded-full bg-white/15"></span></span>';
+
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'truncate font-mono font-medium';
+          labelSpan.textContent = badgeLabel;
+          leftGroup.appendChild(labelSpan);
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className =
+            'shrink-0 rounded-md border border-white/10 bg-white/[0.06] px-2.5 py-1 font-sans text-[11px] font-medium text-white/80 transition-colors hover:bg-white/[0.12] hover:text-white cursor-pointer';
+          copyBtn.textContent = 'Copy';
+
+          const textToCopy = isCisco ? extractCopyableCommands(rawText) : rawText.trimEnd();
+          copyBtn.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(textToCopy);
+              copyBtn.textContent = 'Đã copy';
+              setTimeout(() => {
+                copyBtn.textContent = 'Copy';
+              }, 1600);
+            } catch {
+              copyBtn.textContent = 'Lỗi copy';
+            }
+          });
+
+          bar.appendChild(leftGroup);
+          bar.appendChild(copyBtn);
+
+          if (isCisco && codeEl) {
+            codeEl.innerHTML = highlightCiscoIos(rawText);
+          }
+
+          pre.classList.add('cisco-code-pre');
+          pre.parentNode?.insertBefore(wrap, pre);
+          inner.appendChild(bar);
+          inner.appendChild(pre);
+          wrap.appendChild(inner);
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', enhanceCodeBlocks);
+      enhanceCodeBlocks();
+    </script>
+  </body>
+</html>

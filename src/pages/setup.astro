@@ -1,0 +1,247 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Cài đặt môi trường thực hành Lab"
+  description="Hướng dẫn tải, cài đặt, cấu hình và xử lý lỗi thường gặp cho Cisco Packet Tracer, Wireshark, PuTTY/Tera Term, công cụ OS CLI, Ansible, CML và GNS3."
+  activeNav="setup"
+>
+  <div class="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16 space-y-8 enhance-code">
+    <header class="max-w-3xl space-y-3">
+      <h1 class="text-[32px] sm:text-[46px] font-semibold leading-[1.06] tracking-[-0.04em] text-ink">
+        Cài đặt môi trường thực hành CCNA
+      </h1>
+      <p class="text-[15px] sm:text-base leading-relaxed text-muted">
+        Hướng dẫn tải, cài đặt, cấu hình ban đầu và xử lý các lỗi thường gặp nhất cho toàn bộ bộ công cụ thực hành xuyên suốt khóa học (từ Giai đoạn 0 đến Domain 5).
+      </p>
+    </header>
+
+    <!-- Quick Jump Pills -->
+    <nav class="rbp-shell" aria-label="Danh sách công cụ">
+      <div class="rbp-inner p-3 flex flex-wrap gap-2 text-xs font-medium">
+        <a href="#packet-tracer" class="rbp-btn-secondary h-8 rounded-[9px] px-3">1. Cisco Packet Tracer</a>
+        <a href="#wireshark" class="rbp-btn-secondary h-8 rounded-[9px] px-3">2. Wireshark</a>
+        <a href="#putty-teraterm" class="rbp-btn-secondary h-8 rounded-[9px] px-3">3. PuTTY / Tera Term</a>
+        <a href="#os-cli" class="rbp-btn-secondary h-8 rounded-[9px] px-3">4. Công cụ mạng OS (1.6)</a>
+        <a href="#ansible" class="rbp-btn-secondary h-8 rounded-[9px] px-3">5. Ansible (5.5)</a>
+        <a href="#cml-gns3" class="rbp-btn-secondary h-8 rounded-[9px] px-3">6. CML Free &amp; GNS3</a>
+      </div>
+    </nav>
+
+    <!-- 1. Cisco Packet Tracer -->
+    <section id="packet-tracer" class="scroll-mt-32 rbp-shell">
+      <div class="rbp-inner p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-ink">1. Cisco Packet Tracer — Công cụ Lab chính</h2>
+          <span class="rounded-[7px] border border-emerald-500/30 bg-[var(--status-ok-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--status-ok)]">Miễn phí · Nhẹ trên mọi máy</span>
+        </div>
+        <p class="text-sm leading-relaxed text-muted">
+          <strong class="text-ink">Packet Tracer</strong> là phần mềm mô phỏng mạng chính thức của Cisco, rất nhẹ (chạy tốt trên laptop RAM 8 GB), có chế độ <em>Simulation Mode</em> cho phép xem gói tin ARP, ICMP, DHCP, OSPF di chuyển qua từng tầng OSI.
+        </p>
+
+        <div class="space-y-2 text-sm">
+          <h3 class="font-semibold text-ink">Bước tải và cài đặt</h3>
+          <ol class="list-decimal pl-5 space-y-1.5 text-muted">
+            <li>Tạo tài khoản miễn phí tại <a href="https://www.netacad.com/cisco-packet-tracer" target="_blank" rel="noreferrer" class="text-[var(--accent-blue)] underline underline-offset-4">Cisco Networking Academy (netacad.com)</a>.</li>
+            <li>Ghi danh khóa miễn phí <em>Getting Started with Cisco Packet Tracer</em> để mở mục <strong class="text-ink">Resources → Download Packet Tracer</strong> (Windows 64-bit, macOS hoặc Ubuntu Linux mới nhất — dòng 8.2.x trở lên).</li>
+            <li>Chạy bộ cài giữ mặc định. Lần đầu mở, chọn đăng nhập <strong class="text-ink">Skills For All / Cisco Networking Academy</strong> và bật <em>Keep me logged in</em> để các lần sau mở offline nhanh.</li>
+          </ol>
+        </div>
+
+        <div class="space-y-2 text-sm">
+          <h3 class="font-semibold text-ink">Cấu hình nên bật ngay lần đầu mở</h3>
+          <ul class="list-disc pl-5 space-y-1.5 text-muted">
+            <li><strong class="text-ink">Options → Preferences → Interface:</strong> bật <strong class="text-ink">Always Show Port Labels in Logical Workspace</strong> để luôn thấy rõ cổng <code>Fa0/1</code>, <code>Gig0/0</code>.</li>
+            <li><strong class="text-ink">Options → Preferences → Font:</strong> tăng cỡ chữ cửa sổ CLI lên <code>11–12 pt</code>, nền tối chữ sáng (<em>White on Black</em>).</li>
+            <li><strong class="text-ink">Khuyên dùng cho lab CCNA:</strong> Router <code>2911</code>/<code>4321</code> và Switch <code>2960</code> (L2) / <code>3650</code> (L3 — nhớ kéo cục nguồn <code>AC-POWER-SUPPLY</code> vào khe trống trong tab Physical!).</li>
+          </ul>
+        </div>
+
+        <div class="rounded-[14px] border border-amber-500/25 bg-[var(--status-warn-soft)] p-4 text-xs sm:text-sm space-y-1.5">
+          <p class="font-semibold text-[var(--status-warn)]">Lỗi thường gặp &amp; cách xử lý</p>
+          <ul class="list-disc pl-5 space-y-1 text-ink/85">
+            <li><strong>Màn hình đăng nhập trắng xóa trên Windows:</strong> Tắt tạm VPN/Proxy, kiểm tra giờ hệ thống đúng múi giờ rồi mở lại.</li>
+            <li><strong>Switch 3650 báo "Device must be powered on":</strong> Sang tab <strong>Physical</strong>, kéo cục nguồn <code>AC-POWER-SUPPLY</code> thả vào khe trống phía sau switch.</li>
+            <li><strong>Lệnh IOS XE nâng cao chưa có trên Packet Tracer:</strong> Các lệnh như <code>ipv6 nd raguard</code> sẽ được ghi chú rõ và có phương án chạy trên CML Free.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Wireshark -->
+    <section id="wireshark" class="scroll-mt-32 rbp-shell">
+      <div class="rbp-inner p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-ink">2. Wireshark — Công cụ bắt và giải mã gói tin</h2>
+          <span class="rounded-[7px] border border-emerald-500/30 bg-[var(--status-ok-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--status-ok)]">Mã nguồn mở · Miễn phí</span>
+        </div>
+        <p class="text-sm leading-relaxed text-muted">
+          <strong class="text-ink">Wireshark</strong> giải mã từng byte gói tin thật trên card mạng: Ethernet header, ARP, IPv4/IPv6, TCP 3-way handshake, DHCP DORA, DNS và OSPF Hello (phục vụ trực tiếp mục tiêu 2.4).
+        </p>
+
+        <ul class="list-disc pl-5 space-y-1.5 text-sm text-muted">
+          <li><strong class="text-ink">Windows:</strong> Tải tại <a href="https://www.wireshark.org/download.html" target="_blank" rel="noreferrer" class="text-[var(--accent-blue)] underline underline-offset-4">wireshark.org</a> — bắt buộc giữ tích cài <strong class="text-ink">Npcap</strong>.</li>
+          <li><strong class="text-ink">macOS:</strong> Tải <code>.dmg</code> và chạy thêm gói <strong class="text-ink">Install ChmodBPF.pkg</strong> để đọc card mạng không cần root.</li>
+          <li><strong class="text-ink">Ubuntu / Debian Linux:</strong> Cài và thêm user vào nhóm <code>wireshark</code> (chọn Yes khi hỏi cấp quyền non-superusers, rồi đăng xuất/vào lại):</li>
+        </ul>
+
+        <pre data-language="bash"><code>sudo apt update
+sudo apt install -y wireshark
+sudo usermod -aG wireshark $USER</code></pre>
+
+        <div class="overflow-x-auto rounded-[14px] border border-[var(--hairline)]">
+          <table class="w-full border-collapse text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-[var(--hairline)] bg-[var(--shell-bg)] text-muted">
+                <th class="px-3.5 py-2.5">Display Filter</th>
+                <th class="px-3.5 py-2.5">Tác dụng lọc gói tin</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--hairline)]">
+              <tr><td class="px-3.5 py-2.5 font-mono text-[var(--accent-blue)]">arp</td><td class="px-3.5 py-2.5 text-muted">Lọc ARP Request &amp; ARP Reply (Bài 0.3)</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-mono text-[var(--accent-blue)]">icmp || icmpv6</td><td class="px-3.5 py-2.5 text-muted">Ping IPv4/IPv6 và Router Advertisement (Bài 0.4, 1.4, 1.6)</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-mono text-[var(--accent-blue)]">dhcp</td><td class="px-3.5 py-2.5 text-muted">Bắt trọn quy trình DHCPv4 DORA (Bài 1.7)</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-mono text-[var(--accent-blue)]">dns</td><td class="px-3.5 py-2.5 text-muted">Bản ghi DNS A, AAAA, CNAME, MX, PTR (Bài 4.4)</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-mono text-[var(--accent-blue)]">tcp.flags.syn == 1</td><td class="px-3.5 py-2.5 text-muted">Bắt tay 3 bước TCP SYN / SYN-ACK (Bài 0.2)</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-mono text-[var(--accent-blue)]">ospf</td><td class="px-3.5 py-2.5 text-muted">Gói OSPF Hello, DBD, LSR, LSU, LSAck (Bài 3.3)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rounded-[14px] border border-amber-500/25 bg-[var(--status-warn-soft)] p-4 text-xs sm:text-sm space-y-1">
+          <p class="font-semibold text-[var(--status-warn)]">Lỗi thường gặp</p>
+          <p class="text-ink/85"><strong>Không thấy card mạng trên Windows:</strong> Chạy <code>sc start npcap</code> (Admin) hoặc cài lại <a href="https://npcap.com/" target="_blank" rel="noreferrer" class="underline">Npcap</a>. <strong>Linux báo Permission denied:</strong> Chạy <code>sudo dpkg-reconfigure wireshark-common</code> → Yes → <code>usermod -aG wireshark $USER</code> rồi đăng xuất/đăng nhập lại.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PuTTY / Tera Term -->
+    <section id="putty-teraterm" class="scroll-mt-32 rbp-shell">
+      <div class="rbp-inner p-6 sm:p-8 space-y-5">
+        <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-ink">3. PuTTY &amp; Tera Term — Kết nối Console vật lý và SSH</h2>
+        <p class="text-sm text-muted">
+          Kết nối thiết bị Cisco thật qua cổng Console hoặc phiên SSH bằng <a href="https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html" target="_blank" rel="noreferrer" class="text-[var(--accent-blue)] underline underline-offset-4">PuTTY</a> hoặc <a href="https://teratermproject.github.io/index-en.html" target="_blank" rel="noreferrer" class="text-[var(--accent-blue)] underline underline-offset-4">Tera Term</a>.
+        </p>
+
+        <div class="grid gap-4 md:grid-cols-2 text-sm">
+          <div class="rounded-[14px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-4 space-y-2">
+            <h3 class="font-semibold text-ink">Thông số chuẩn cổng Console Cisco</h3>
+            <ul class="space-y-1 font-mono text-xs text-muted">
+              <li>Speed (Baud rate): <strong class="text-ink">9600</strong> bps</li>
+              <li>Data bits: <strong class="text-ink">8</strong> · Stop bits: <strong class="text-ink">1</strong></li>
+              <li>Parity: <strong class="text-ink">None</strong> · Flow control: <strong class="text-ink">None</strong></li>
+            </ul>
+            <p class="text-xs text-muted pt-1">Mẹo nhớ: <strong class="text-ink">9600-8-N-1, Flow Control = None</strong>. Kiểm tra số cổng <code>COMx</code> trong <em>Device Manager → Ports</em>.</p>
+          </div>
+
+          <div class="rounded-[14px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-4 space-y-2">
+            <h3 class="font-semibold text-ink">Kết nối SSH tích hợp trên Windows/macOS/Linux</h3>
+            <pre data-language="bash"><code>ssh admin@192.168.1.1</code></pre>
+            <p class="text-xs text-muted">Với IOS cũ, có thể thêm <code>-o KexAlgorithms=+diffie-hellman-group14-sha1</code>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. OS Host CLI Tools -->
+    <section id="os-cli" class="scroll-mt-32 rbp-shell">
+      <div class="rbp-inner p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-ink">4. Bộ lệnh mạng tích hợp trên Windows, macOS &amp; Linux</h2>
+          <span class="rounded-[7px] border border-blue-500/30 bg-[var(--accent-blue-soft)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--accent-blue)]">Mục tiêu 1.6</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-[14px] border border-[var(--hairline)]">
+          <table class="w-full border-collapse text-left text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-[var(--hairline)] bg-[var(--shell-bg)] text-muted">
+                <th class="px-3.5 py-2.5">Mục đích chẩn đoán</th>
+                <th class="px-3.5 py-2.5">Windows</th>
+                <th class="px-3.5 py-2.5">macOS</th>
+                <th class="px-3.5 py-2.5">Linux</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--hairline)] font-mono text-xs text-muted">
+              <tr><td class="px-3.5 py-2.5 font-sans font-medium text-ink">IP, Mask, Gateway, DNS</td><td class="px-3.5 py-2.5">ipconfig /all</td><td class="px-3.5 py-2.5">ifconfig / networksetup -getinfo Wi-Fi</td><td class="px-3.5 py-2.5">ip addr / ip route</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-sans font-medium text-ink">Xin cấp lại DHCP</td><td class="px-3.5 py-2.5">ipconfig /release &amp; /renew</td><td class="px-3.5 py-2.5">sudo ipconfig set en0 DHCP</td><td class="px-3.5 py-2.5">sudo dhclient -r &amp;&amp; dhclient</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-sans font-medium text-ink">Kiểm tra thông mạch</td><td class="px-3.5 py-2.5">ping 8.8.8.8</td><td class="px-3.5 py-2.5">ping -c 4 8.8.8.8</td><td class="px-3.5 py-2.5">ping -c 4 8.8.8.8</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-sans font-medium text-ink">Dò đường từng hop</td><td class="px-3.5 py-2.5">tracert 8.8.8.8</td><td class="px-3.5 py-2.5">traceroute 8.8.8.8</td><td class="px-3.5 py-2.5">traceroute 8.8.8.8</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-sans font-medium text-ink">Kiểm tra DNS</td><td class="px-3.5 py-2.5">nslookup cisco.com</td><td class="px-3.5 py-2.5">dig / nslookup cisco.com</td><td class="px-3.5 py-2.5">dig / nslookup cisco.com</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-sans font-medium text-ink">Bảng ARP &amp; Route</td><td class="px-3.5 py-2.5">arp -a / route print</td><td class="px-3.5 py-2.5">arp -a / netstat -rn</td><td class="px-3.5 py-2.5">ip neigh / ip route</td></tr>
+              <tr><td class="px-3.5 py-2.5 font-sans font-medium text-ink">Thông số Wi-Fi</td><td class="px-3.5 py-2.5">netsh wlan show interfaces</td><td class="px-3.5 py-2.5">system_profiler SPAirPortDataType</td><td class="px-3.5 py-2.5">nmcli dev wifi list</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Ansible -->
+    <section id="ansible" class="scroll-mt-32 rbp-shell">
+      <div class="rbp-inner p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-ink">5. Ansible — Tự động hóa lệnh Cisco IOS</h2>
+          <span class="rounded-[7px] border border-blue-500/30 bg-[var(--accent-blue-soft)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--accent-blue)]">Mục tiêu 5.5</span>
+        </div>
+        <p class="text-sm text-muted">
+          <strong class="text-ink">Ansible Control Node</strong> không chạy trực tiếp trên Windows gốc — cài <strong class="text-ink">WSL2 (Ubuntu)</strong> rồi cài Ansible + collection <code>cisco.ios</code> bên trong Ubuntu:
+        </p>
+
+        <pre data-language="powershell"><code># Bước 1 (Windows PowerShell quyền Administrator): cài WSL2 + Ubuntu
+wsl --install -d Ubuntu</code></pre>
+
+        <pre data-language="bash"><code># Bước 2 (Bên trong Ubuntu / macOS / Linux): cài Ansible + collection cisco.ios
+sudo apt update &amp;&amp; sudo apt install -y python3-pip python3-venv sshpass
+python3 -m venv ~/ansible-env
+source ~/ansible-env/bin/activate
+pip install ansible-core paramiko ansible-pylibssh
+ansible-galaxy collection install cisco.ios
+ansible --version</code></pre>
+      </div>
+    </section>
+
+    <!-- 6. CML & GNS3 -->
+    <section id="cml-gns3" class="scroll-mt-32 rbp-shell">
+      <div class="rbp-inner p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.03em] text-ink">6. Tùy chọn nâng cao: Cisco Modeling Labs (CML Free) &amp; GNS3</h2>
+          <span class="rounded-[7px] border border-[var(--hairline)] bg-[var(--control-soft)] px-2.5 py-0.5 text-xs font-medium text-muted">Tùy chọn Domain 2–5</span>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2 text-sm">
+          <div class="rounded-[14px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-5 space-y-2">
+            <h3 class="font-semibold text-ink">Cisco Modeling Labs – Free Tier (Khuyên dùng)</h3>
+            <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-muted">
+              <li>Miễn phí tối đa <strong class="text-ink">5 node đồng thời</strong>, tích hợp sẵn image IOSv, IOSvL2, Ubuntu hợp pháp.</li>
+              <li>Yêu cầu máy RAM 16 GB, CPU bật Intel VT-x / AMD-V + VMware Workstation Pro / VirtualBox.</li>
+              <li>Tải tại <a href="https://developer.cisco.com/modeling-labs/" target="_blank" rel="noreferrer" class="text-[var(--accent-blue)] underline underline-offset-4">developer.cisco.com/modeling-labs</a>.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-[14px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-5 space-y-2">
+            <h3 class="font-semibold text-ink">GNS3 (Graphical Network Simulator-3)</h3>
+            <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-muted">
+              <li>Mã nguồn mở, không giới hạn node, mạnh cho lab đa hãng &amp; Docker.</li>
+              <li>Không đi kèm sẵn image Cisco IOS — cần tự sở hữu bản quyền image hợp lệ.</li>
+              <li>Tải tại <a href="https://www.gns3.com/" target="_blank" rel="noreferrer" class="text-[var(--accent-blue)] underline underline-offset-4">gns3.com</a>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sources -->
+    <section class="rbp-shell">
+      <div class="rbp-inner p-5 text-xs text-muted space-y-2">
+        <h2 class="font-semibold text-ink text-sm">Nguồn tham khảo chính thức</h2>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Cisco Networking Academy — <a href="https://www.netacad.com/cisco-packet-tracer" target="_blank" rel="noreferrer" class="text-[var(--accent-blue)] underline">Cisco Packet Tracer Official Page</a></li>
+          <li>Wireshark Foundation — <a href="https://www.wireshark.org/docs/wsug_html_chunked/" target="_blank" rel="noreferrer" class="text-[var(--accent-blue)] underline">Wireshark User's Guide</a></li>
+          <li>Cisco — <a href="https://www.cisco.com/c/en/us/support/docs/dial-access/asynchronous-connections/9321-terminal-settings.html" target="_blank" rel="noreferrer" class="text-[var(--accent-blue)] underline">Applying Correct Terminal Emulator Settings for Console Connections (9600-8-N-1)</a></li>
+          <li>Ansible Documentation — <a href="https://docs.ansible.com/projects/ansible/latest/network/getting_started/index.html" target="_blank" rel="noreferrer" class="text-[var(--accent-blue)] underline">Getting Started with Ansible for Network Automation (cisco.ios)</a></li>
+          <li>Cisco DevNet — <a href="https://developer.cisco.com/modeling-labs/" target="_blank" rel="noreferrer" class="text-[var(--accent-blue)] underline">Cisco Modeling Labs (CML) Free Tier</a></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

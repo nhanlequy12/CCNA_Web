@@ -1,0 +1,8 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DashboardView from '@/components/DashboardView';
+---
+
+<BaseLayout title="Tổng quan học tập" activeNav="home">
+  <DashboardView client:load />
+</BaseLayout>

@@ -1,0 +1,63 @@
+import type { APIRoute } from 'astro';
+import { getCollection } from 'astro:content';
+import { BLUEPRINT_OBJECTIVES } from '@/data/blueprint';
+import { GLOSSARY } from '@/data/glossary';
+import { PRACTICAL_LABS } from '@/data/practicalLabs';
+
+export const GET: APIRoute = async () => {
+  const lessons = await getCollection('lessons');
+
+  const docs = [
+    ...lessons.map((l) => {
+      const slug = l.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+      return {
+        id: `lesson-${slug}`,
+        type: 'lesson',
+        code: l.data.objectiveCode,
+        title: l.data.title,
+        url: `/lessons/${slug}`,
+        excerpt: l.data.summary,
+        keywords: `${l.data.objectiveTitleEn} ${l.data.keyTerms.join(' ')} ${l.data.labTools.join(' ')} ${(l.body ?? '').slice(0, 1200)}`,
+      };
+    }),
+    ...BLUEPRINT_OBJECTIVES.map((b) => ({
+      id: `bp-${b.code}`,
+      type: 'blueprint',
+      code: b.code,
+      title: b.vi,
+      url: b.lessonSlug ? `/lessons/${b.lessonSlug}` : '/blueprint',
+      excerpt: b.en,
+      keywords: `${b.lessonTitle} ${b.labSummary} ${(b.subItems ?? []).map((s) => `${s.code} ${s.en} ${s.vi}`).join(' ')}`,
+    })),
+    ...GLOSSARY.map((g, i) => ({
+      id: `gloss-${i}`,
+      type: 'glossary',
+      code: g.objectiveCode,
+      title: `${g.term} — ${g.viMeaning}`,
+      url: '/glossary',
+      excerpt: g.explanation,
+      keywords: `${g.term} ${g.viMeaning} ${g.category}`,
+    })),
+    ...PRACTICAL_LABS.map((lab) => ({
+      id: `lab-${lab.id}`,
+      type: 'setup',
+      code: lab.code,
+      title: `[Optional] ${lab.title}`,
+      url: '/labs',
+      excerpt: lab.scenario,
+      keywords: `${lab.objectiveCodes.join(' ')} ${lab.tools.join(' ')} ${lab.difficulty}`,
+    })),
+    {
+      id: 'setup-pt',
+      type: 'setup',
+      title: 'Cài đặt Cisco Packet Tracer, Wireshark, PuTTY, Ansible, CML/GNS3',
+      url: '/setup',
+      excerpt: 'Hướng dẫn tải, cấu hình và xử lý lỗi thường gặp cho toàn bộ bộ công cụ lab CCNA.',
+      keywords: 'packet tracer wireshark npcap putty tera term 9600 console ssh ansible wsl2 cml gns3 ipconfig ping tracert dig',
+    },
+  ];
+
+  return new Response(JSON.stringify(docs), {
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+  });
+};

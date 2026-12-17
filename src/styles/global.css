@@ -1,0 +1,487 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-canvas: var(--bg);
+  --color-panel: var(--bg);
+  --color-shell: var(--shell-bg);
+  --color-subtle: var(--control-bg);
+  --color-ink: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-line: var(--hairline);
+  --color-accent: var(--accent-blue);
+  --color-accent-soft: var(--accent-blue-soft);
+  --color-ok: var(--status-ok);
+  --color-ok-soft: var(--status-ok-soft);
+  --color-warn: var(--status-warn);
+  --color-warn-soft: var(--status-warn-soft);
+  --color-err: var(--status-err);
+  --color-err-soft: var(--status-err-soft);
+}
+
+/* Light Mode — React Bits Pro Light Token Mirror */
+:root {
+  color-scheme: light;
+  --nav-height: 105px;
+  --bg: #ffffff;
+  --fg: #0a0a0a;
+  --fg-muted: rgba(10, 10, 10, 0.56);
+  --fg-subtle: rgba(10, 10, 10, 0.38);
+  --shell-bg: color-mix(in oklab, #ffffff, #0a0a0a 3.2%);
+  --shell-hover: color-mix(in oklab, #ffffff, #0a0a0a 5.8%);
+  --control-bg: rgba(10, 10, 10, 0.055);
+  --control-hover: rgba(10, 10, 10, 0.095);
+  --control-soft: rgba(10, 10, 10, 0.045);
+  --hairline: rgba(10, 10, 10, 0.085);
+  --hairline-strong: rgba(10, 10, 10, 0.16);
+  --accent-blue: #1d4ed8;
+  --accent-blue-soft: rgba(29, 78, 216, 0.1);
+  --status-ok: #059669;
+  --status-ok-soft: rgba(5, 150, 105, 0.1);
+  --status-warn: #d97706;
+  --status-warn-soft: rgba(217, 119, 6, 0.11);
+  --status-err: #e11d48;
+  --status-err-soft: rgba(225, 29, 72, 0.1);
+  --cli-bg: #0c0c0d;
+  --cli-header: #141416;
+  --cli-border: rgba(255, 255, 255, 0.08);
+  --sale-gradient: linear-gradient(90deg, #1d4ed8, #2563eb, #38bdf8, #1d4ed8);
+}
+
+/* Dark Mode — Default React Bits Pro Obsidian (#0A0A0A) */
+.dark {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --fg: #fafafa;
+  --fg-muted: rgba(250, 250, 250, 0.54);
+  --fg-subtle: rgba(250, 250, 250, 0.36);
+  --shell-bg: color-mix(in oklab, #0a0a0a, #fafafa 4%);
+  --shell-hover: color-mix(in oklab, #0a0a0a, #fafafa 6.5%);
+  --control-bg: rgba(250, 250, 250, 0.06);
+  --control-hover: rgba(250, 250, 250, 0.105);
+  --control-soft: rgba(250, 250, 250, 0.045);
+  --hairline: rgba(250, 250, 250, 0.075);
+  --hairline-strong: rgba(250, 250, 250, 0.16);
+  --accent-blue: #93c5fd;
+  --accent-blue-soft: rgba(59, 130, 246, 0.14);
+  --status-ok: #34d399;
+  --status-ok-soft: rgba(52, 211, 153, 0.12);
+  --status-warn: #fbbf24;
+  --status-warn-soft: rgba(251, 191, 36, 0.12);
+  --status-err: #fb7185;
+  --status-err-soft: rgba(251, 113, 133, 0.12);
+  --cli-bg: #0c0c0d;
+  --cli-header: #131315;
+  --cli-border: rgba(255, 255, 255, 0.08);
+  --sale-gradient: linear-gradient(90deg, #3b82f6, #93c5fd, #bae6fd, #3b82f6);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+    color: var(--fg);
+  }
+
+  ::selection {
+    background-color: rgba(59, 130, 246, 0.28);
+    color: var(--fg);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+  }
+
+  code, pre, kbd, samp {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================================
+   React Bits Pro Signature Primitives
+   ========================================================= */
+
+/* 1. Concentric Double-Shell Nested Surface (24px -> 18px, 28px -> 22px) */
+.rbp-shell {
+  border-radius: 24px;
+  padding: 6px;
+  background-color: var(--shell-bg);
+  transition: background-color 200ms ease;
+}
+
+.rbp-shell-lg {
+  border-radius: 28px;
+  padding: 6px;
+  background-color: var(--shell-bg);
+}
+
+.rbp-shell-interactive:hover {
+  background-color: var(--shell-hover);
+}
+
+.rbp-inner {
+  border-radius: 18px;
+  background-color: var(--bg);
+  border: 1px solid var(--hairline);
+}
+
+.rbp-inner-lg {
+  border-radius: 22px;
+  background-color: var(--bg);
+  border: 1px solid var(--hairline);
+}
+
+/* 2. React Bits Pro Primary & Secondary Buttons */
+.rbp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--fg);
+  color: var(--bg);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  transition: opacity 180ms ease, transform 160ms ease, background-color 180ms ease;
+  cursor: pointer;
+}
+
+.rbp-btn-primary:hover {
+  opacity: 0.88;
+}
+
+.rbp-btn-primary:active {
+  transform: scale(0.98);
+}
+
+.rbp-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: var(--control-bg);
+  color: var(--fg);
+  border: 1px solid var(--hairline);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  transition: background-color 180ms ease, border-color 180ms ease, transform 160ms ease;
+  cursor: pointer;
+}
+
+.rbp-btn-secondary:hover {
+  background-color: var(--control-hover);
+  border-color: var(--hairline-strong);
+}
+
+.rbp-btn-secondary:active {
+  transform: scale(0.98);
+}
+
+/* 3. Announcement Animated Blue Shimmer Text */
+@keyframes rbp-shimmer {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.rbp-sale-text {
+  background-image: var(--sale-gradient);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rbp-shimmer 6s linear infinite;
+}
+
+/* 4. Subtle Settle Entrance (always visible from first frame, smooth settle) */
+@keyframes rbp-rise {
+  0% {
+    opacity: 0.82;
+    transform: translateY(8px);
+    filter: blur(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.rbp-animate-rise {
+  animation: rbp-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rbp-delay-1 { animation-delay: 80ms; }
+.rbp-delay-2 { animation-delay: 160ms; }
+.rbp-delay-3 { animation-delay: 240ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rbp-animate-rise {
+    animation: none;
+    filter: none;
+    transform: none;
+  }
+  .rbp-sale-text {
+    animation: none;
+  }
+}
+
+/* 5. Stacked-Deck Card Silhouette (exact pro.reactbits.dev 5-column shelves) */
+.rbp-deck-card {
+  position: relative;
+}
+
+.rbp-deck-card::before,
+.rbp-deck-card::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 14px 14px 0 0;
+  border: 1px solid var(--hairline);
+  border-bottom: none;
+  pointer-events: none;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease;
+}
+
+.rbp-deck-card::before {
+  top: -7px;
+  width: calc(100% - 18px);
+  height: 12px;
+  background: var(--shell-bg);
+  opacity: 0.85;
+}
+
+.rbp-deck-card::after {
+  top: -13px;
+  width: calc(100% - 36px);
+  height: 10px;
+  background: var(--shell-bg);
+  opacity: 0.45;
+}
+
+.rbp-deck-card:hover::before {
+  transform: translateX(-50%) translateY(-2px);
+}
+
+.rbp-deck-card:hover::after {
+  transform: translateX(-50%) translateY(-4px);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--hairline-strong);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--fg-muted);
+}
+
+/* Editorial Lesson Prose in React Bits Pro Aesthetic */
+.lesson-prose {
+  max-width: 72ch;
+  color: var(--fg);
+}
+
+.lesson-prose h2 {
+  margin-top: 2.75rem;
+  margin-bottom: 0.9rem;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--hairline);
+  scroll-margin-top: 7.5rem;
+}
+
+.lesson-prose h3 {
+  margin-top: 1.85rem;
+  margin-bottom: 0.6rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  scroll-margin-top: 7.5rem;
+}
+
+.lesson-prose p {
+  margin-top: 0.85rem;
+  margin-bottom: 0.85rem;
+  color: color-mix(in oklab, var(--fg) 84%, transparent);
+}
+
+.lesson-prose strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.lesson-prose ul,
+.lesson-prose ol {
+  margin-top: 0.75rem;
+  margin-bottom: 1rem;
+  padding-left: 1.4rem;
+  color: color-mix(in oklab, var(--fg) 82%, transparent);
+}
+
+.lesson-prose li {
+  margin-top: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.lesson-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  margin: 1.35rem 0;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.lesson-prose th {
+  background: var(--shell-bg);
+  text-align: left;
+  font-weight: 600;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--fg);
+}
+
+.lesson-prose td {
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: top;
+}
+
+.lesson-prose tr:last-child td {
+  border-bottom: none;
+}
+
+.lesson-prose :not(pre) > code {
+  background: var(--control-bg);
+  border: 1px solid var(--hairline);
+  padding: 0.12rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.85em;
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.lesson-prose a {
+  color: var(--accent-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lesson-prose blockquote {
+  background: var(--shell-bg);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  padding: 0.9rem 1.15rem;
+  margin: 1.25rem 0;
+  font-style: normal;
+}
+
+/* Inline SVGs inside Markdown — clean React Bits Pro token mapping */
+.lesson-prose svg {
+  --surface-canvas: var(--bg);
+  --surface-panel: var(--bg);
+  --surface-subtle: var(--shell-bg);
+  --text-ink: var(--fg);
+  --text-muted: var(--fg-muted);
+  --border-line: var(--hairline-strong);
+  --brand-accent: var(--accent-blue);
+  --brand-accent-soft: var(--accent-blue-soft);
+  border-radius: 18px !important;
+  border-color: var(--hairline) !important;
+  background: var(--shell-bg) !important;
+}
+
+/* Cisco CLI / macOS-style Code Block (matching pro.reactbits.dev code windows) */
+.cisco-code-wrap {
+  margin: 1.35rem 0;
+  border-radius: 18px;
+  padding: 5px;
+  background: var(--shell-bg);
+}
+
+.cisco-code-inner {
+  border-radius: 13px;
+  overflow: hidden;
+  border: 1px solid var(--cli-border);
+  background: var(--cli-bg);
+  color: #e6edf3;
+}
+
+.cisco-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.95rem;
+  background: var(--cli-header);
+  border-bottom: 1px solid var(--cli-border);
+  font-size: 0.76rem;
+  color: rgba(250, 250, 250, 0.52);
+}
+
+.cisco-code-pre {
+  margin: 0 !important;
+  padding: 1rem 1.1rem !important;
+  background: var(--cli-bg) !important;
+  color: #e6edf3 !important;
+  overflow-x: auto;
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.cisco-code-pre code {
+  color: #e6edf3 !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+/* Token colors for Cisco IOS CLI */
+.ios-prompt { color: #93c5fd; font-weight: 600; }
+.ios-cmd { color: #c4b5fd; font-weight: 500; }
+.ios-ip { color: #6ee7b7; }
+.ios-comment { color: rgba(250, 250, 250, 0.42); font-style: italic; }
+.ios-err { color: #fb7185; font-weight: 600; }
+.ios-ok { color: #34d399; font-weight: 600; }
+.ios-warn { color: #fbbf24; font-weight: 600; }
+.ios-kw { color: #fdba74; }

@@ -1,0 +1,9 @@
+{
+  "name": "CCNA 200-301 v2.0 — Sổ Tay Tự Học Từ Con Số 0",
+  "short_name": "CCNA v2.0 Hub",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f7f4",
+  "theme_color": "#0b57d0",
+  "description": "Website tự học Cisco CCNA 200-301 v2.0 (áp dụng từ 03/02/2027) chạy offline hoàn toàn."
+}

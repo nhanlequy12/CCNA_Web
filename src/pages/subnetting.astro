@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SubnettingTrainer from '@/components/SubnettingTrainer';
+---
+
+<BaseLayout
+  title="Luyện Subnetting IPv4 & IPv6 không giới hạn"
+  description="Công cụ sinh đề ngẫu nhiên không giới hạn luyện chia mạng con IPv4, CIDR, Public/Private, rút gọn IPv6 RFC 5952 và tính Modified EUI-64."
+  activeNav="subnetting"
+>
+  <div class="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16 space-y-8">
+    <header class="space-y-3">
+      <h1 class="text-[32px] sm:text-[46px] font-semibold leading-[1.06] tracking-[-0.04em] text-ink">
+        Luyện Subnetting IPv4 &amp; IPv6
+      </h1>
+      <p class="text-[15px] sm:text-base leading-relaxed text-muted">
+        Phục vụ trực tiếp mục tiêu <strong class="text-ink font-medium">1.3</strong> và <strong class="text-ink font-medium">1.4</strong>. Luyện phản xạ tính nhẩm Network ID, Broadcast, Subnet Mask, RFC 5952 và Modified EUI-64 không giới hạn đề.
+      </p>
+    </header>
+
+    <SubnettingTrainer client:load />
+  </div>
+</BaseLayout>

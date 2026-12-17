@@ -1,0 +1,104 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { BLUEPRINT_OBJECTIVES, DOMAINS } from '@/data/blueprint';
+import { getExerciseCountsByObjective } from '@/data/exercises';
+---
+
+<BaseLayout
+  title="Danh sách bài học"
+  description="Toàn bộ chương trình học CCNA 200-301 v2.0 từ Giai đoạn 0 đến 5 Domain chính thức."
+  activeNav="lessons"
+>
+  <div class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16 space-y-10">
+    <header class="max-w-3xl space-y-3">
+      <h1 class="text-[32px] sm:text-[46px] font-semibold leading-[1.06] tracking-[-0.04em] text-ink">
+        Chương trình học CCNA 200-301 v2.0
+      </h1>
+      <p class="text-[15px] sm:text-base leading-relaxed text-muted">
+        Mỗi bài học bám theo cấu trúc 9 phần thống nhất: Mục tiêu → Vì sao cần → Giải thích kèm sơ đồ → Câu lệnh &amp; output mẫu → Lab thực hành → Lỗi hay gặp → Bài tập tương tác → Tóm tắt 5 dòng + Flashcard → Nguồn tham khảo.
+      </p>
+    </header>
+
+    <div class="space-y-6">
+      {DOMAINS.map((domain) => {
+        const items = BLUEPRINT_OBJECTIVES.filter((o) => o.domainId === domain.id);
+        return (
+          <section class="rbp-shell-lg">
+            <div class="rbp-inner-lg overflow-hidden">
+              <div class="border-b border-[var(--hairline)] bg-[var(--shell-bg)] px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="rounded-[7px] border border-blue-500/35 bg-[var(--accent-blue-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--accent-blue)]">
+                      {domain.code}
+                    </span>
+                    <h2 class="text-lg sm:text-xl font-semibold tracking-[-0.025em] text-ink">
+                      {domain.titleVi}
+                    </h2>
+                    {domain.weight > 0 && (
+                      <span class="font-mono text-xs text-muted">({domain.weight}% đề thi)</span>
+                    )}
+                  </div>
+                  <p class="text-xs sm:text-sm text-muted max-w-3xl">{domain.description}</p>
+                </div>
+                <span class="rounded-[8px] border border-emerald-500/30 bg-[var(--status-ok-soft)] px-3 py-1 text-xs font-medium text-[var(--status-ok)]">
+                  Đã mở học ({items.length}/{items.length})
+                </span>
+              </div>
+
+              <div class="divide-y divide-[var(--hairline)]">
+                {items.map((obj) => {
+                  const counts = getExerciseCountsByObjective(obj.code);
+                  return (
+                    <div class="px-6 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between hover:bg-[var(--control-soft)] transition-colors">
+                      <div class="space-y-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                          <span class="rounded-[6px] bg-[var(--control-bg)] border border-[var(--hairline)] px-2 py-0.5 font-mono text-xs font-semibold text-ink">
+                            {obj.code}
+                          </span>
+                          {obj.lessonSlug ? (
+                            <a
+                              href={`/lessons/${obj.lessonSlug}`}
+                              class="text-[15px] font-medium text-ink hover:text-[var(--accent-blue)] transition-colors"
+                            >
+                              {obj.lessonTitle}
+                            </a>
+                          ) : (
+                            <span class="text-[15px] font-medium text-muted">{obj.lessonTitle}</span>
+                          )}
+                        </div>
+                        <p class="text-xs text-muted">{obj.vi}</p>
+                        <div class="flex flex-wrap items-center gap-2 pt-0.5 text-[11px] text-muted font-mono">
+                          <span>Lab: {obj.labTools.join(' + ')}</span>
+                          {obj.status === 'done' && (
+                            <span>
+                              · {counts.quizzes} trắc nghiệm · {counts.troubleshoot} troubleshoot · {counts.cliDrills} CLI · {counts.flashcards} thẻ
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <div class="shrink-0">
+                        {obj.lessonSlug ? (
+                          <a
+                            href={`/lessons/${obj.lessonSlug}`}
+                            class="rbp-btn-primary h-9 rounded-[10px] px-4 text-xs"
+                          >
+                            Vào học →
+                          </a>
+                        ) : (
+                          <span class="inline-flex h-9 items-center rounded-[10px] border border-[var(--hairline)] bg-[var(--control-soft)] px-3.5 text-xs text-muted">
+                            Chờ Bước 3
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>

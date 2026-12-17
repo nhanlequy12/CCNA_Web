@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import FlashcardDeck from '@/components/FlashcardDeck';
+---
+
+<BaseLayout
+  title="Flashcard lặp lại ngắt quãng (SM-2)"
+  description="Ôn tập khái niệm, con số mặc định, port, timer và câu lệnh Cisco IOS bằng thuật toán lặp lại ngắt quãng SM-2."
+  activeNav="flashcards"
+>
+  <div class="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16 space-y-8">
+    <header class="space-y-3">
+      <h1 class="text-[32px] sm:text-[46px] font-semibold leading-[1.06] tracking-[-0.04em] text-ink">
+        Flashcard lặp lại ngắt quãng
+      </h1>
+      <p class="text-[15px] sm:text-base leading-relaxed text-muted">
+        Ôn các thông số dễ quên nhất khi thi CCNA: cổng UDP/TCP, chuẩn cáp, dải IPv4/IPv6, thông số RF Wi-Fi và câu lệnh Cisco IOS theo thuật toán SM-2 lưu cục bộ trên trình duyệt.
+      </p>
+    </header>
+
+    <FlashcardDeck client:load />
+  </div>
+</BaseLayout>
