@@ -18,6 +18,7 @@ import {
   type SimLink,
 } from '../src/lib/packetEngine.ts';
 import { executeDeviceCli } from '../src/lib/packetCli.ts';
+import { searchDocuments, type SearchableDoc } from '../src/lib/fuzzySearch.ts';
 import {
   importProgressJson,
   loadProgress,
@@ -282,4 +283,37 @@ test('Cisco IOS CLI toggles no shutdown & switchport mode trunk cleanly', () => 
 
   const r3 = executeDeviceCli('switchport mode trunk', r2.nextDevices![0], r2.nextDevices!, [], true, 'fa0/24');
   assert.equal(r3.nextDevices?.[0].ports[0].mode, 'trunk');
+});
+
+/* ================================================================
+   4. Typo-Tolerant Fuzzy Search ("Bitwwise" -> "Bitwise")
+   ================================================================ */
+test('fuzzy search resolves double-letter typos, transpositions, and Vietnamese diacritics', () => {
+  const sampleDocs: SearchableDoc[] = [
+    {
+      id: 'lesson-0-4',
+      type: 'lesson',
+      code: '0.4',
+      title: 'Địa chỉ IPv4 & Default Gateway',
+      url: '/lessons/0-4-dia-chi-ip-va-default-gateway',
+      excerpt: 'Cấu trúc IPv4 và cổng mặc định.',
+      keywords: 'Phép toán Bitwise AND tìm Network ID subnet mask 255.255.255.0',
+    },
+    {
+      id: 'lesson-2-1',
+      type: 'lesson',
+      code: '2.1',
+      title: 'VLAN, Trunking 802.1Q và EtherChannel LACP',
+      url: '/lessons/2-1',
+      excerpt: 'Cấu hình switchport mode trunk.',
+      keywords: 'vlan trunk native dot1q lacp channel-group',
+    },
+  ];
+
+  // Exact & typo ("Bitwwise", "bitwsie", "bitwse") all match lesson 0.4
+  assert.equal(searchDocuments(sampleDocs, 'Bitwise')[0]?.id, 'lesson-0-4');
+  assert.equal(searchDocuments(sampleDocs, 'Bitwwise')[0]?.id, 'lesson-0-4');
+  assert.equal(searchDocuments(sampleDocs, 'bitwsie')[0]?.id, 'lesson-0-4');
+  assert.equal(searchDocuments(sampleDocs, 'defult gatewy')[0]?.id, 'lesson-0-4');
+  assert.equal(searchDocuments(sampleDocs, 'vllan trnk')[0]?.id, 'lesson-2-1');
 });

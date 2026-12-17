@@ -13,7 +13,7 @@ import {
   Target,
 } from 'lucide-react';
 import { GLOSSARY } from '@/data/glossary';
-import { getSavedTheme, resolveIsDark, setThemeWithWave, THEME_EVENT } from '@/lib/theme';
+import { getSavedTheme, resolveIsDark, THEME_EVENT, toggleThemeWithWave } from '@/lib/theme';
 import { withBase } from '@/lib/url';
 
 interface SelectionHudState {
@@ -67,12 +67,15 @@ function normalizeTerm(str: string): string {
     .trim();
 }
 
-function isEditableOrPassthrough(el: Element | null): boolean {
+function isEditableOrLabCanvas(el: Element | null): boolean {
   if (!el) return false;
   if (el.closest('[data-cursor-passthrough="true"]')) return true;
-  if (el.closest('[data-tactical-hud="true"]')) return true;
   if (el.closest('input, textarea, select, [contenteditable="true"]')) return true;
   return false;
+}
+
+function isModalDialogOpen(): boolean {
+  return Boolean(document.querySelector('[role="dialog"][aria-modal="true"]'));
 }
 
 function emitFxPulse(x: number, y: number, label: string, kind: 'ok' | 'info' | 'storm' = 'ok') {
@@ -95,10 +98,17 @@ function analyzeSelection(rawText: string): {
   if (ipv4Match) {
     const octets = [1, 2, 3, 4].map((i) => Number(ipv4Match[i]));
     const prefix = ipv4Match[5] !== undefined ? Number(ipv4Match[5]) : null;
-    if (octets.every((o) => o >= 0 && o <= 255) && (prefix === null || (prefix >= 0 && prefix <= 32))) {
+    if (
+      octets.every((o) => o >= 0 && o <= 255) &&
+      (prefix === null || (prefix >= 0 && prefix <= 32))
+    ) {
       const bin = octets.map((o) => o.toString(2).padStart(8, '0')).join('.');
       let scope = 'Public IPv4';
-      if (octets[0] === 10 || (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) || (octets[0] === 192 && octets[1] === 168)) {
+      if (
+        octets[0] === 10 ||
+        (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) ||
+        (octets[0] === 192 && octets[1] === 168)
+      ) {
         scope = 'Private RFC 1918';
       } else if (octets[0] === 127) {
         scope = 'Loopback';
@@ -143,7 +153,10 @@ function analyzeSelection(rawText: string): {
       const portName = WELL_KNOWN_PORTS[dec];
       return {
         badge: portName ? `PORT · ${portName}` : 'DEC → BIN',
-        headline: `${dec}₁₀ = ${dec.toString(2).padStart(bits, '0')}₂ · 0x${dec.toString(16).toUpperCase().padStart(2, '0')}`,
+        headline: `${dec}₁₀ = ${dec.toString(2).padStart(bits, '0')}₂ · 0x${dec
+          .toString(16)
+          .toUpperCase()
+          .padStart(2, '0')}`,
       };
     }
   }
@@ -179,8 +192,8 @@ function analyzeSelection(rawText: string): {
 
 /**
  * Interactive Tactical HUD Overlay:
- * 1) Text Selection (`bôi đen`) CCNA X-Ray Pill — decodes IPv4/Binary/Hex/Ports & looks up CCNA Glossary inline
- * 2) Right-Click (`chuột phải`) Cisco Tactical Radial Command Wheel — 6 orbital actions with live SVG radar sector
+ * 1) High-contrast Text Selection (`bôi đen`) CCNA X-Ray Pill — decodes IPv4/Binary/Hex/Ports & Glossary inline
+ * 2) Right-Click (`chuột phải`) Cisco Tactical Radial Command Wheel — 6 orbital actions + full pie-slice click zone
  *    (Shift + Right-Click always preserves the native browser context menu)
  */
 export default function TacticalHudOverlay() {
@@ -193,15 +206,30 @@ export default function TacticalHudOverlay() {
   wheelRef.current = wheel;
 
   useEffect(() => {
-    const syncTheme = () => setIsDark(resolveIsDark(getSavedTheme()));
+    const syncTheme = () => {
+      const domDark = document.documentElement.classList.contains('dark');
+      setIsDark(domDark || resolveIsDark(getSavedTheme()));
+    };
+    const syncFromDom = () => {
+      setIsDark(document.documentElement.classList.contains('dark'));
+    };
     syncTheme();
-    window.addEventListener(THEME_EVENT, syncTheme);
-    return () => window.removeEventListener(THEME_EVENT, syncTheme);
+    window.addEventListener(THEME_EVENT, syncFromDom);
+    const observer = new MutationObserver(syncFromDom);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => {
+      window.removeEventListener(THEME_EVENT, syncFromDom);
+      observer.disconnect();
+    };
   }, []);
 
-  // Text selection listener (bôi đen -> X-Ray Pill)
+  // Text selection listener (bôi đen -> high-contrast X-Ray Pill)
   useEffect(() => {
     const updateSelectionHud = () => {
+      if (isModalDialogOpen()) {
+        setSelectionHud(null);
+        return;
+      }
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
         setSelectionHud(null);
@@ -214,7 +242,10 @@ export default function TacticalHudOverlay() {
       }
       const anchorEl =
         sel.anchorNode instanceof Element ? sel.anchorNode : sel.anchorNode?.parentElement;
-      if (isEditableOrPassthrough(anchorEl ?? null)) {
+      if (
+        isEditableOrLabCanvas(anchorEl ?? null) ||
+        anchorEl?.closest('[data-tactical-hud="true"]')
+      ) {
         setSelectionHud(null);
         return;
       }
@@ -225,9 +256,9 @@ export default function TacticalHudOverlay() {
         return;
       }
 
-      const centerX = Math.max(175, Math.min(window.innerWidth - 175, rect.left + rect.width / 2));
-      const flipBelow = rect.top < 165;
-      const y = flipBelow ? rect.bottom + 12 : rect.top - 12;
+      const centerX = Math.max(190, Math.min(window.innerWidth - 190, rect.left + rect.width / 2));
+      const flipBelow = rect.top < 175;
+      const y = flipBelow ? rect.bottom + 14 : rect.top - 14;
       const bytes = new TextEncoder().encode(text).length;
       const info = analyzeSelection(text);
 
@@ -245,7 +276,10 @@ export default function TacticalHudOverlay() {
     };
 
     let timer = 0;
-    const scheduleCheck = () => {
+    const scheduleCheck = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest('[data-tactical-hud="true"]')) {
+        return;
+      }
       window.clearTimeout(timer);
       timer = window.setTimeout(updateSelectionHud, 18);
     };
@@ -257,21 +291,30 @@ export default function TacticalHudOverlay() {
       }
     };
 
+    const onOpenSearch = () => {
+      setSelectionHud(null);
+      setWheel(null);
+      setActiveWedge(null);
+    };
+
     const onScrollOrKey = (e: Event) => {
       if (e.type === 'keydown' && (e as KeyboardEvent).key === 'Escape') {
         setSelectionHud(null);
         setWheel(null);
+        setActiveWedge(null);
         return;
       }
       if (e.type === 'scroll') {
         setSelectionHud(null);
         setWheel(null);
+        setActiveWedge(null);
       }
     };
 
     document.addEventListener('mouseup', scheduleCheck);
     document.addEventListener('keyup', scheduleCheck);
     document.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('ccna-open-search', onOpenSearch);
     window.addEventListener('scroll', onScrollOrKey, { passive: true });
     window.addEventListener('keydown', onScrollOrKey);
 
@@ -280,6 +323,7 @@ export default function TacticalHudOverlay() {
       document.removeEventListener('mouseup', scheduleCheck);
       document.removeEventListener('keyup', scheduleCheck);
       document.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('ccna-open-search', onOpenSearch);
       window.removeEventListener('scroll', onScrollOrKey);
       window.removeEventListener('keydown', onScrollOrKey);
     };
@@ -292,7 +336,8 @@ export default function TacticalHudOverlay() {
 
     const onContextMenu = (e: MouseEvent) => {
       if (e.shiftKey) return; // Escape hatch for native browser menu
-      if (e.target instanceof Element && isEditableOrPassthrough(e.target)) return;
+      if (isModalDialogOpen()) return;
+      if (e.target instanceof Element && isEditableOrLabCanvas(e.target)) return;
 
       e.preventDefault();
       const pad = 128;
@@ -300,6 +345,7 @@ export default function TacticalHudOverlay() {
       const cy = Math.max(pad, Math.min(window.innerHeight - pad, e.clientY));
       const selText = window.getSelection()?.toString().trim() ?? '';
 
+      setIsDark(document.documentElement.classList.contains('dark'));
       setSelectionHud(null);
       setActiveWedge(null);
       setWheel({
@@ -322,7 +368,6 @@ export default function TacticalHudOverlay() {
         setActiveWedge(null);
         return;
       }
-      // Angle with 0deg at top (12 o'clock), clockwise 0..360
       const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 90 + 360) % 360;
       const idx = Math.floor(((deg + 30) % 360) / 60);
       setActiveWedge(idx);
@@ -369,7 +414,7 @@ export default function TacticalHudOverlay() {
         short: 'Theme',
         icon: isDark ? Sun : Moon,
         run: () => {
-          const nextDark = setThemeWithWave(isDark ? 'light' : 'dark', {
+          const nextDark = toggleThemeWithWave({
             x: wheel.x,
             y: wheel.y,
           });
@@ -424,6 +469,7 @@ export default function TacticalHudOverlay() {
   }, [wheel, isDark]);
 
   const handleCopySelection = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
     if (!selectionHud) return;
     const rect = e.currentTarget.getBoundingClientRect();
     navigator.clipboard?.writeText(selectionHud.text).catch(() => {});
@@ -434,20 +480,24 @@ export default function TacticalHudOverlay() {
       `COPIED · ${selectionHud.bytes}B`,
       'ok'
     );
+    window.getSelection()?.removeAllRanges();
     window.setTimeout(() => {
       setSelectionHud(null);
       setCopiedSel(false);
     }, 620);
   };
 
-  const handleSearchSelection = () => {
+  const handleSearchSelection = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
     if (!selectionHud) return;
     const q = selectionHud.text.slice(0, 48);
+    window.getSelection()?.removeAllRanges();
     setSelectionHud(null);
     window.dispatchEvent(new CustomEvent('ccna-open-search', { detail: { query: q } }));
   };
 
   const executeWheelItem = (idx: number, e?: React.MouseEvent) => {
+    e?.stopPropagation();
     const item = wheelItems[idx];
     if (!item || !wheel) return;
     const bx = e ? e.clientX : wheel.x;
@@ -458,13 +508,29 @@ export default function TacticalHudOverlay() {
     item.run();
   };
 
+  const handleRadarSurfaceClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!wheel) return;
+    const dx = e.clientX - wheel.x;
+    const dy = e.clientY - wheel.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 42 || dist > 118) {
+      setWheel(null);
+      setActiveWedge(null);
+      return;
+    }
+    const deg = ((Math.atan2(dy, dx) * 180) / Math.PI + 90 + 360) % 360;
+    const idx = Math.floor(((deg + 30) % 360) / 60);
+    executeWheelItem(idx, e);
+  };
+
   return (
     <>
-      {/* 1. Text-Selection (`bôi đen`) CCNA X-Ray Pill */}
+      {/* 1. High-Contrast Inverted Text-Selection (`bôi đen`) CCNA X-Ray Pill */}
       {selectionHud && (
         <div
           data-tactical-hud="true"
           data-selection-hud="true"
+          data-flip={selectionHud.flipBelow ? 'below' : 'above'}
           className="ccna-sel-hud"
           style={{
             left: `${selectionHud.x}px`,
@@ -476,33 +542,33 @@ export default function TacticalHudOverlay() {
         >
           <div className="ccna-sel-hud__inner">
             <div className="flex items-start gap-2.5 min-w-0">
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-sky-400/35 bg-sky-500/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-sky-600 dark:text-sky-300">
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-sky-400/50 bg-sky-400/20 px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wide text-sky-300">
                 <Sparkles className="h-2.5 w-2.5" />
                 {selectionHud.badge}
               </span>
               <div className="min-w-0 space-y-0.5">
-                <div className="truncate font-mono text-[11px] font-semibold text-ink">
+                <div className="truncate font-mono text-[12px] font-semibold text-white">
                   {selectionHud.headline}
                 </div>
                 {selectionHud.subline && (
-                  <div className="max-w-[270px] truncate text-[11px] text-muted">
+                  <div className="max-w-[285px] truncate font-mono text-[11px] text-sky-200/85">
                     {selectionHud.subline}
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1 border-l border-[var(--hairline)] pl-2">
+            <div className="flex shrink-0 items-center gap-1.5 border-l border-white/15 pl-2.5">
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleCopySelection}
-                className="inline-flex h-7 items-center gap-1 rounded-[7px] bg-[var(--control-bg)] px-2 text-[11px] font-medium text-ink transition-colors hover:bg-[var(--control-hover)] cursor-pointer"
+                className="inline-flex h-7 items-center gap-1 rounded-[7px] border border-white/15 bg-white/10 px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-white/20 cursor-pointer"
               >
                 {copiedSel ? (
                   <>
-                    <Check className="h-3 w-3 text-[var(--status-ok)]" />
-                    <span className="text-[var(--status-ok)]">Đã copy</span>
+                    <Check className="h-3 w-3 text-emerald-300" />
+                    <span className="text-emerald-300">Đã copy</span>
                   </>
                 ) : (
                   <>
@@ -515,13 +581,14 @@ export default function TacticalHudOverlay() {
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleSearchSelection}
-                className="inline-flex h-7 items-center gap-1 rounded-[7px] bg-[var(--accent-blue-soft)] px-2 text-[11px] font-medium text-[var(--accent-blue)] transition-opacity hover:opacity-85 cursor-pointer"
+                className="inline-flex h-7 items-center gap-1 rounded-[7px] bg-sky-500 px-2.5 text-[11px] font-semibold text-slate-950 transition-colors hover:bg-sky-400 cursor-pointer"
               >
                 <Search className="h-3 w-3" />
                 <span>Tìm</span>
               </button>
             </div>
           </div>
+          <span className="ccna-sel-hud__arrow" aria-hidden="true" />
         </div>
       )}
 
@@ -535,52 +602,58 @@ export default function TacticalHudOverlay() {
           role="menu"
           aria-label="Vòng lệnh nhanh CCNA"
         >
-          {/* SVG Radar Ring + Live Rotating Aim Sector */}
-          <svg
-            width="236"
-            height="236"
-            viewBox="-118 -118 236 236"
-            className="pointer-events-none absolute -left-[118px] -top-[118px] overflow-visible"
+          {/* Clickable 236x236 circular radar pie-slice surface so clicking anywhere in the glowing slice fires */}
+          <div
+            onClick={handleRadarSurfaceClick}
+            className="absolute -left-[118px] -top-[118px] h-[236px] w-[236px] rounded-full cursor-pointer"
             aria-hidden="true"
           >
-            <circle
-              cx="0"
-              cy="0"
-              r="96"
-              fill="var(--bg)"
-              fillOpacity="0.82"
-              stroke="var(--hairline-strong)"
-              strokeWidth="1"
-            />
-            <circle
-              cx="0"
-              cy="0"
-              r="60"
-              fill="none"
-              stroke="var(--hairline)"
-              strokeDasharray="3 4"
-              strokeWidth="1"
-            />
-            {activeWedge !== null && (
-              <path
-                d="M 0 0 L -46 -80 A 92 92 0 0 1 46 -80 Z"
-                fill="var(--accent-blue)"
-                fillOpacity="0.16"
-                stroke="var(--accent-blue)"
-                strokeOpacity="0.55"
+            <svg
+              width="236"
+              height="236"
+              viewBox="-118 -118 236 236"
+              className="pointer-events-none overflow-visible"
+            >
+              <circle
+                cx="0"
+                cy="0"
+                r="98"
+                fill="var(--bg)"
+                fillOpacity="0.86"
+                stroke="var(--hairline-strong)"
                 strokeWidth="1.2"
-                style={{
-                  transform: `rotate(${activeWedge * 60}deg)`,
-                  transition: 'transform 150ms cubic-bezier(0.23, 1, 0.32, 1)',
-                }}
               />
-            )}
-          </svg>
+              <circle
+                cx="0"
+                cy="0"
+                r="60"
+                fill="none"
+                stroke="var(--hairline)"
+                strokeDasharray="3 4"
+                strokeWidth="1"
+              />
+              {activeWedge !== null && (
+                <path
+                  d="M 0 0 L -47 -82 A 95 95 0 0 1 47 -82 Z"
+                  fill="var(--accent-blue)"
+                  fillOpacity="0.2"
+                  stroke="var(--accent-blue)"
+                  strokeOpacity="0.6"
+                  strokeWidth="1.3"
+                  style={{
+                    transform: `rotate(${activeWedge * 60}deg)`,
+                    transition: 'transform 150ms cubic-bezier(0.23, 1, 0.32, 1)',
+                  }}
+                />
+              )}
+            </svg>
+          </div>
 
           {/* Center Tactical Hub */}
           <button
             type="button"
-            onClick={() => {
+            onClick={(e) => {
+              e.stopPropagation();
               setWheel(null);
               setActiveWedge(null);
             }}

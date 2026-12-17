@@ -19,7 +19,7 @@ import {
 import SearchModal from '@/components/SearchModal';
 import { BLUEPRINT_OBJECTIVES } from '@/data/blueprint';
 import { loadProgress } from '@/lib/storage';
-import { getSavedTheme, resolveIsDark, setThemeWithWave, THEME_EVENT } from '@/lib/theme';
+import { getSavedTheme, resolveIsDark, THEME_EVENT, toggleThemeWithWave } from '@/lib/theme';
 import { withBase } from '@/lib/url';
 
 interface Props {
@@ -54,7 +54,7 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
       x: rect.left + rect.width / 2,
       y: rect.top + rect.height / 2,
     };
-    const nextDark = setThemeWithWave(isDark ? 'light' : 'dark', origin);
+    const nextDark = toggleThemeWithWave(origin);
     setIsDark(nextDark);
   };
 

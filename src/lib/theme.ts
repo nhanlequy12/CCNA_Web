@@ -3,6 +3,13 @@ export type ThemePref = 'light' | 'dark' | 'system';
 export const THEME_STORAGE_KEY = 'ccna_theme_v2';
 export const THEME_EVENT = 'ccna-theme-updated';
 
+interface ViewTransitionHandle {
+  finished?: Promise<void>;
+  skipTransition?: () => void;
+}
+
+let activeViewTransition: ViewTransitionHandle | null = null;
+
 export function getSavedTheme(): ThemePref {
   if (typeof window === 'undefined') return 'light';
   try {
@@ -50,8 +57,8 @@ export function setThemePref(pref: ThemePref): boolean {
 
 /**
  * Triggers a GPU-composited radial View Transition ripple expanding straight
- * from the clicked toggle coordinates, falling back cleanly when unsupported
- * or when prefers-reduced-motion is enabled.
+ * from the clicked toggle coordinates. Safely skips any in-flight transition so
+ * rapid repeated toggles always succeed cleanly without locking or dropping clicks.
  */
 export function setThemeWithWave(
   pref: ThemePref,
@@ -63,11 +70,20 @@ export function setThemeWithWave(
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const docWithVT = document as Document & {
-    startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    startViewTransition?: (cb: () => void) => ViewTransitionHandle;
   };
 
   if (reduce || typeof docWithVT.startViewTransition !== 'function') {
     return setThemePref(pref);
+  }
+
+  if (activeViewTransition) {
+    try {
+      activeViewTransition.skipTransition?.();
+    } catch {
+      // ignore abort race
+    }
+    activeViewTransition = null;
   }
 
   const x = origin?.x ?? window.innerWidth / 2;
@@ -82,13 +98,28 @@ export function setThemeWithWave(
   root.style.setProperty('--theme-y', `${Math.round(y)}px`);
   root.style.setProperty('--theme-r', `${Math.ceil(maxR)}px`);
 
-  let result = resolveIsDark(pref);
+  const expectedDark = resolveIsDark(pref);
   try {
-    docWithVT.startViewTransition(() => {
-      result = setThemePref(pref);
+    const vt = docWithVT.startViewTransition(() => {
+      setThemePref(pref);
+    });
+    activeViewTransition = vt;
+    vt.finished?.catch(() => {}).finally(() => {
+      if (activeViewTransition === vt) {
+        activeViewTransition = null;
+      }
     });
   } catch {
-    result = setThemePref(pref);
+    setThemePref(pref);
   }
-  return result;
+  return expectedDark;
+}
+
+/**
+ * Always reads live DOM theme state (never stale React closures) and toggles with radial wave.
+ */
+export function toggleThemeWithWave(origin?: { x: number; y: number }): boolean {
+  const currentlyDark =
+    typeof document !== 'undefined' && document.documentElement.classList.contains('dark');
+  return setThemeWithWave(currentlyDark ? 'light' : 'dark', origin);
 }

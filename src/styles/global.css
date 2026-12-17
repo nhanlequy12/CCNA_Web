@@ -207,6 +207,14 @@
    ========================================================= */
 
 /* 1. Radial Theme Wave via View Transitions API */
+::view-transition,
+::view-transition-group(root),
+::view-transition-image-pair(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  pointer-events: none;
+}
+
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
@@ -514,16 +522,65 @@
 }
 
 .ccna-sel-hud__inner {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  border-radius: 13px;
-  border: 1px solid var(--hairline-strong);
-  background-color: color-mix(in oklab, var(--bg) 94%, transparent);
-  backdrop-filter: blur(12px);
-  padding: 0.45rem 0.55rem 0.45rem 0.65rem;
-  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(56, 189, 248, 0.14);
+  gap: 0.7rem;
+  border-radius: 14px;
+  border: 1.5px solid rgba(56, 189, 248, 0.7);
+  background: linear-gradient(180deg, #0f172a 0%, #0b1220 100%);
+  color: #f8fafc;
+  backdrop-filter: blur(14px);
+  padding: 0.55rem 0.65rem 0.55rem 0.75rem;
+  box-shadow:
+    0 18px 42px -10px rgba(2, 6, 23, 0.62),
+    0 0 0 1px rgba(56, 189, 248, 0.25),
+    0 0 28px -6px rgba(14, 165, 233, 0.45);
   animation: ccna-hud-pop 190ms var(--ease-out) both;
+}
+
+.ccna-sel-hud__inner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #3b82f6 0%, #22d3ee 55%, #34d399 100%);
+}
+
+.dark .ccna-sel-hud__inner {
+  background: linear-gradient(180deg, #1b2538 0%, #121a29 100%);
+  border-color: rgba(56, 189, 248, 0.78);
+  box-shadow:
+    0 20px 48px -10px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(56, 189, 248, 0.35),
+    0 0 32px -4px rgba(34, 211, 238, 0.45);
+}
+
+.ccna-sel-hud__arrow {
+  position: absolute;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  background: #0b1220;
+  border-right: 1.5px solid rgba(56, 189, 248, 0.7);
+  border-bottom: 1.5px solid rgba(56, 189, 248, 0.7);
+  transform: translateX(-50%) rotate(45deg);
+  bottom: -6px;
+  pointer-events: none;
+}
+
+.dark .ccna-sel-hud__arrow {
+  background: #121a29;
+  border-color: rgba(56, 189, 248, 0.78);
+}
+
+.ccna-sel-hud[data-flip='below'] .ccna-sel-hud__arrow {
+  bottom: auto;
+  top: -6px;
+  transform: translateX(-50%) rotate(225deg);
 }
 
 /* 7. Right-Click (`chuột phải`) Tactical Radial Command Wheel */
