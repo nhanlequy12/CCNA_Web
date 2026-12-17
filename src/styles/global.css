@@ -484,6 +484,22 @@
   }
 }
 
+/* 5. Optical Packet-Probe & Switch-ASIC Cursor FX Layer */
+.ccna-cursor-fx {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 70;
+  pointer-events: none;
+}
+
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .ccna-cursor-fx {
+    display: none;
+  }
+}
+
 @media (hover: hover) and (pointer: fine) {
   .rbp-btn-primary:hover {
     opacity: 0.88;

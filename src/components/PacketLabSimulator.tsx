@@ -703,6 +703,7 @@ export default function PacketLabSimulator() {
             {/* Interactive Dot-Grid Topology Canvas */}
             <div
               ref={canvasRef}
+              data-cursor-passthrough="true"
               onPointerMove={handleCanvasPointerMove}
               onPointerUp={handleCanvasPointerUp}
               onClick={() => {
