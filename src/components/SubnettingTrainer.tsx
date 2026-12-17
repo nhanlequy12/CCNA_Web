@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, RefreshCw, Sparkles, XCircle } from 'lucide-react';
+import {
+  cidrToMaskInt,
+  compressIpv6,
+  computeModifiedEui64,
+  intToIp,
+  ipToInt,
+} from '@/lib/ipv4';
 import { loadProgress, recordSubnetAnswer, type SubnetStats } from '@/lib/storage';
 
 type TrainerMode =
@@ -23,54 +30,6 @@ interface Problem {
 
 function randInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-function ipToInt(octets: number[]): number {
-  return (
-    ((octets[0] << 24) >>> 0) +
-    ((octets[1] << 16) >>> 0) +
-    ((octets[2] << 8) >>> 0) +
-    (octets[3] >>> 0)
-  );
-}
-
-function intToIp(num: number): string {
-  return [
-    (num >>> 24) & 255,
-    (num >>> 16) & 255,
-    (num >>> 8) & 255,
-    num & 255,
-  ].join('.');
-}
-
-function cidrToMaskInt(cidr: number): number {
-  return cidr === 0 ? 0 : (0xffffffff << (32 - cidr)) >>> 0;
-}
-
-function compressIpv6(groups: number[]): string {
-  const hex = groups.map((g) => g.toString(16));
-  // RFC 5952: find longest run of consecutive 0s with length > 1
-  let bestStart = -1;
-  let bestLen = 0;
-  let curStart = -1;
-  let curLen = 0;
-  for (let i = 0; i < 8; i++) {
-    if (groups[i] === 0) {
-      if (curStart === -1) curStart = i;
-      curLen++;
-      if (curLen > bestLen) {
-        bestStart = curStart;
-        bestLen = curLen;
-      }
-    } else {
-      curStart = -1;
-      curLen = 0;
-    }
-  }
-  if (bestLen < 2) return hex.join(':');
-  const left = hex.slice(0, bestStart).join(':');
-  const right = hex.slice(bestStart + bestLen).join(':');
-  return `${left}::${right}`;
 }
 
 function generateProblem(mode: TrainerMode): Problem {
@@ -300,13 +259,7 @@ function generateProblem(mode: TrainerMode): Problem {
       randInt(0, 255),
     ];
     const macStr = macBytes.map((b) => b.toString(16).padStart(2, '0')).join(':');
-    const flippedFirst = macBytes[0] ^ 0x02;
-    const g5 = (flippedFirst << 8) | macBytes[1];
-    const g6 = (macBytes[2] << 8) | 0xff;
-    const g7 = (0xfe << 8) | macBytes[3];
-    const g8 = (macBytes[4] << 8) | macBytes[5];
-    const iidFull = [g5, g6, g7, g8].map((g) => g.toString(16)).join(':');
-    const iidPadded = [g5, g6, g7, g8].map((g) => g.toString(16).padStart(4, '0')).join(':');
+    const { flippedFirst, iidFull, iidPadded } = computeModifiedEui64(macBytes);
 
     return {
       mode,

@@ -1,6 +1,5 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
-import mdx from '@astrojs/mdx';
 import tailwindcss from '@tailwindcss/vite';
 
 const isGitHubPages = process.env.GITHUB_ACTIONS === 'true' || Boolean(process.env.SITE_BASE);
@@ -116,7 +115,7 @@ export default defineConfig({
   site: isGitHubPages ? 'https://nhanlequy12.github.io' : 'http://localhost:4321',
   base: rawBase,
   output: 'static',
-  integrations: [react(), mdx()],
+  integrations: [react()],
   vite: {
     plugins: [tailwindcss()],
   },

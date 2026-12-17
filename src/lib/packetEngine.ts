@@ -1,3 +1,7 @@
+import { isValidIpv4, maskToPrefix, sameSubnet } from './ipv4.ts';
+
+export { isValidIpv4, maskToPrefix, sameSubnet };
+
 export type DeviceKind = 'pc' | 'laptop' | 'server' | 'switch' | 'router' | 'ap';
 export type PortMedia = 'rj45' | 'sfp' | 'console' | 'rs232';
 export type CableType = 'straight' | 'crossover' | 'fiber' | 'console';
@@ -17,7 +21,6 @@ export interface SimPort {
   natRole?: 'inside' | 'outside';
   aclDenySubnet?: string;
   portSecurity?: boolean;
-  lagGroup?: number;
 }
 
 export interface SimDevice {
@@ -126,35 +129,6 @@ export function createDefaultPorts(kind: DeviceKind): SimPort[] {
   }
 }
 
-export function isValidIpv4(ip?: string): boolean {
-  if (!ip) return false;
-  const parts = ip.trim().split('.');
-  if (parts.length !== 4) return false;
-  return parts.every((p) => /^\d+$/.test(p) && Number(p) >= 0 && Number(p) <= 255);
-}
-
-export function ipToInt(ip: string): number {
-  const parts = ip.trim().split('.').map(Number);
-  return (((parts[0] << 24) >>> 0) + (parts[1] << 16) + (parts[2] << 8) + parts[3]) >>> 0;
-}
-
-export function sameSubnet(ipA: string, maskA: string, ipB: string): boolean {
-  if (!isValidIpv4(ipA) || !isValidIpv4(maskA) || !isValidIpv4(ipB)) return false;
-  const m = ipToInt(maskA);
-  return (ipToInt(ipA) & m) === (ipToInt(ipB) & m);
-}
-
-export function maskToPrefix(mask?: string): number {
-  if (!isValidIpv4(mask)) return 24;
-  const m = ipToInt(mask!);
-  let bits = 0;
-  for (let i = 31; i >= 0; i--) {
-    if ((m >>> i) & 1) bits++;
-    else break;
-  }
-  return bits;
-}
-
 function isMdixDevice(kind: DeviceKind): boolean {
   return kind === 'switch';
 }
@@ -175,7 +149,6 @@ export function evaluateLink(
     return { status: 'cable-error', reasonVi: 'Không tìm thấy cổng vật lý.' };
   }
 
-  // Console Rollover checks
   if (link.cable === 'console') {
     const validPair =
       (portA.media === 'rs232' && portB.media === 'console') ||
@@ -263,13 +236,10 @@ export function evaluateLink(
     };
   }
 
-  // Duplex Mismatch check (Objective 1.1!)
   const dA = portA.duplex ?? 'auto';
   const dB = portB.duplex ?? 'auto';
   const isDuplexMismatch =
-    (dA === 'full' && (dB === 'half' || dB === 'auto')) ||
-    (dB === 'full' && (dA === 'half' || dA === 'auto')) ||
-    (dA === 'half' && dB === 'full');
+    (dA === 'full' && dB !== 'full') || (dB === 'full' && dA !== 'full');
 
   if (isDuplexMismatch) {
     return {
@@ -334,7 +304,7 @@ function findL2Paths(
   const firstPeer = devices.find((d) => d.id === firstPeerId);
   if (!firstPeer) return { reached };
 
-  // Check Port Security violation on first switch port if rogue device connected
+  // Port Security check on ingress from a rogue host into a Switch
   const startDev = devices.find((d) => d.id === startDeviceId);
   if (firstPeer.kind === 'switch') {
     const swPort = firstPeer.ports.find((p) => p.id === firstPeerPortId);
@@ -408,6 +378,12 @@ function findL2Paths(
       const nextDev = devices.find((d) => d.id === nextDevId);
       if (!outPort || !nextDev) continue;
 
+      // Port Security check on egress toward a locked rogue host (blocks return / reverse ping too)
+      if (dev.kind === 'switch' && outPort.portSecurity && nextDev.roleTag === 'rogue') {
+        dropReason = `Port Security (Mục tiêu 4.7) trên ${dev.name} (${outPort.name}) đã khóa cổng nối với thiết bị lạ ${nextDev.name} (err-disabled)!`;
+        continue;
+      }
+
       let nextVlan = cur.vlan;
       if (dev.kind === 'switch') {
         const frameVlan = cur.vlan ?? 1;
@@ -451,18 +427,14 @@ function findL2Paths(
   return { reached, dropReason };
 }
 
-function checkAclBlock(router: SimDevice, srcIp: string): string | null {
-  for (const p of router.ports) {
-    if (p.aclDenySubnet && srcIp.startsWith(p.aclDenySubnet)) {
-      return `Extended ACL trên ${router.name} (${p.name}) khớp luật "deny ip ${p.aclDenySubnet}0 0.0.0.255" → chặn gói tin từ ${srcIp}!`;
-    }
+function checkAclBlock(router: SimDevice, inPortId: string, srcIp: string): string | null {
+  const inPort = router.ports.find((p) => p.id === inPortId);
+  if (inPort?.aclDenySubnet && srcIp.startsWith(inPort.aclDenySubnet)) {
+    return `Extended ACL gắn chiều IN trên ${router.name} (${inPort.name}) khớp luật "deny ip ${inPort.aclDenySubnet}0 0.0.0.255" → chặn gói tin từ ${srcIp}!`;
   }
   return null;
 }
 
-/**
- * Multi-router BFS from an entry router to find a route to targetIp.
- */
 function routeAcrossRouters(
   entryRouterId: string,
   entryPortId: string,
@@ -505,8 +477,8 @@ function routeAcrossRouters(
     const router = devices.find((d) => d.id === cur.routerId);
     if (!router) continue;
 
-    // Check ACL on this router
-    const aclMsg = checkAclBlock(router, srcIp);
+    // Inbound ACL check strictly on the ingress port where the packet entered
+    const aclMsg = checkAclBlock(router, cur.inPortId, srcIp);
     if (aclMsg) {
       return {
         ok: false,
@@ -516,7 +488,6 @@ function routeAcrossRouters(
       };
     }
 
-    // 1) Check if any port on this router directly owns targetIp's subnet
     for (const p of router.ports) {
       if (p.id === cur.inPortId || !isValidIpv4(p.ip) || !isValidIpv4(p.mask)) continue;
       if (sameSubnet(p.ip!, p.mask!, targetIp)) {
@@ -550,7 +521,6 @@ function routeAcrossRouters(
       }
     }
 
-    // 2) Otherwise forward to neighbor routers over UP transit links
     for (const p of router.ports) {
       if (p.id === cur.inPortId || !p.adminUp || !isValidIpv4(p.ip) || !isValidIpv4(p.mask)) continue;
       const l2 = findL2Paths(router.id, p.id, devices, links, autoMdix);
@@ -671,7 +641,6 @@ export function simulatePing(
   const l2FromSrc = findL2Paths(srcDev.id, srcPort.id, devices, links, autoMdix);
 
   const findIpOrVipInL2 = (reached: Map<string, L2Path>, ip: string) => {
-    // Prefer higher HSRP priority if multiple routers own hsrpVip
     const candidates: { dev: SimDevice; port: SimPort; path: L2Path; priority: number }[] = [];
     for (const [key, path] of reached.entries()) {
       const [dId, pId] = key.split(':');
@@ -733,7 +702,6 @@ export function simulatePing(
     };
   }
 
-  // Different subnet -> Default Gateway -> Multi-Router L3
   trace.push({
     step: 1,
     device: srcDev.name,
@@ -824,7 +792,6 @@ export function simulatePing(
     });
   }
 
-  // Verify return gateway on destination host
   if (routed.dstDev.kind !== 'router') {
     const returnGw = routed.dstDev.gateway?.trim();
     const validReturn =
@@ -849,7 +816,10 @@ export function simulatePing(
     }
   }
 
-  const hopCount = Math.max(1, routed.hopDevs.filter((id) => devices.find((d) => d.id === id)?.kind === 'router').length);
+  const hopCount = Math.max(
+    1,
+    routed.hopDevs.filter((id) => devices.find((d) => d.id === id)?.kind === 'router').length
+  );
   trace.push({
     step: 4,
     device: routed.dstDev.name,
@@ -864,293 +834,4 @@ export function simulatePing(
     trace,
     summary: `Reply from ${targetIp}: bytes=32 time=${hopCount * 2}ms TTL=${128 - hopCount} (4/4 thành công)`,
   };
-}
-
-export interface CliExecResult {
-  output: string[];
-  nextDevices?: SimDevice[];
-  pingTriggered?: PingResult;
-  nextContextPortId?: string | null;
-}
-
-export function executeDeviceCli(
-  rawCmd: string,
-  device: SimDevice,
-  devices: SimDevice[],
-  links: SimLink[],
-  autoMdix: boolean,
-  selectedPortId: string | null
-): CliExecResult {
-  const cmd = rawCmd.trim();
-  const lower = cmd.toLowerCase();
-  if (!cmd) return { output: [] };
-
-  if (device.kind === 'pc' || device.kind === 'laptop' || device.kind === 'server') {
-    if (lower === 'help' || lower === '?') {
-      return {
-        output: [
-          'Lệnh hỗ trợ trên Host:',
-          '  ipconfig            Xem IPv4, Subnet Mask, Default Gateway',
-          '  ping <ip>           Gửi ICMP Ping kiểm tra kết nối trực quan',
-          '  tracert <ip>        Dò từng hop mạng tới đích',
-          '  clear               Xóa màn hình terminal',
-        ],
-      };
-    }
-
-    if (lower === 'ipconfig' || lower === 'ip addr') {
-      const p = getHostPrimaryPort(device);
-      return {
-        output: [
-          `Ethernet adapter ${p?.name ?? 'Fa0'}:`,
-          `   IPv4 Address . . . . : ${p?.ip || '(chưa đặt)'}`,
-          `   Subnet Mask  . . . . : ${p?.mask || '(chưa đặt)'}`,
-          `   Default Gateway. . . : ${device.gateway || '(chưa đặt)'}`,
-        ],
-      };
-    }
-
-    if (lower.startsWith('ping ') || lower.startsWith('tracert ')) {
-      const target = cmd.split(/\s+/)[1] || '';
-      const res = simulatePing(device.id, target, devices, links, autoMdix);
-      const lines = [
-        lower.startsWith('tracert ')
-          ? `Tracing route to ${target}:`
-          : `Pinging ${target} with 32 bytes of data:`,
-        ...res.trace.map((t) => `  [${t.step}] ${t.device}: ${t.message}`),
-        `=> ${res.summary}`,
-      ];
-      return { output: lines, pingTriggered: res };
-    }
-
-    return { output: [`Không nhận diện lệnh "${cmd}". Gõ "help" để xem các lệnh hỗ trợ.`] };
-  }
-
-  if (lower === 'help' || lower === '?') {
-    return {
-      output: [
-        'Lệnh Cisco IOS hỗ trợ:',
-        '  show ip interface brief     Xem IP & trạng thái từng cổng',
-        '  show vlan brief             Xem VLAN & cổng Access (Switch)',
-        '  show interfaces trunk       Xem cổng 802.1Q Trunk (Switch)',
-        '  show standby brief          Xem trạng thái HSRP (Router)',
-        '  int <tên-cổng>              Vào cổng (vd: int gi0/0, int fa0/24)',
-        '  no shutdown / shutdown      Bật / tắt cổng đang chọn',
-        '  duplex auto|full|half       Đặt chế độ Duplex cho cổng',
-        '  ip address <ip> <mask>      Gán IP cho cổng Router',
-        '  switchport mode trunk       Chuyển cổng Switch sang Trunk 802.1Q',
-        '  switchport access vlan <n>  Gán cổng Switch vào VLAN n',
-        '  switchport port-security    Bật bảo vệ Port Security trên cổng',
-        '  exit                        Thoát interface',
-      ],
-    };
-  }
-
-  if (lower === 'enable' || lower === 'en' || lower === 'conf t' || lower === 'configure terminal') {
-    return { output: ['Đã ở chế độ cấu hình — gõ thẳng "int <cổng>" hoặc "show ...".'] };
-  }
-
-  if (lower === 'exit' || lower === 'end') {
-    return { output: ['Đã thoát chế độ interface.'], nextContextPortId: null };
-  }
-
-  if (lower.startsWith('show ip int') || lower === 'sh ip int br') {
-    const header = 'Interface          IP-Address       Admin      Link-Status';
-    const rows = device.ports
-      .filter((p) => p.media === 'rj45' || p.media === 'sfp')
-      .map((p) => {
-        const lnk = links.find(
-          (l) =>
-            (l.fromDeviceId === device.id && l.fromPortId === p.id) ||
-            (l.toDeviceId === device.id && l.toPortId === p.id)
-        );
-        const ev = lnk ? evaluateLink(lnk, devices, autoMdix) : null;
-        const st = !p.adminUp
-          ? 'admin down'
-          : ev?.status === 'up'
-            ? 'up/up'
-            : ev?.status === 'duplex-warn'
-              ? 'up/up (DUPLEX!)'
-              : 'down/down';
-        return `${p.name.padEnd(18)} ${(p.ip || 'unassigned').padEnd(16)} ${(p.adminUp ? 'up' : 'down').padEnd(10)} ${st}`;
-      });
-    return { output: [header, ...rows] };
-  }
-
-  if (lower.startsWith('show standby')) {
-    const hsrpPorts = device.ports.filter((p) => p.hsrpVip);
-    if (!hsrpPorts.length) return { output: ['Chưa cấu hình HSRP trên thiết bị này.'] };
-    return {
-      output: [
-        'Interface   Grp  Pri  Virtual IP',
-        ...hsrpPorts.map(
-          (p) => `${p.name.padEnd(11)} 10   ${String(p.hsrpPriority ?? 100).padEnd(4)} ${p.hsrpVip}`
-        ),
-      ],
-    };
-  }
-
-  if (lower.startsWith('show vlan') || lower === 'sh vlan br') {
-    if (device.kind !== 'switch') return { output: ['Lệnh show vlan brief chỉ dùng trên Switch.'] };
-    const vlanMap = new Map<number, string[]>();
-    device.ports
-      .filter((p) => (p.media === 'rj45' || p.media === 'sfp') && p.mode === 'access')
-      .forEach((p) => {
-        const v = p.vlan ?? 1;
-        vlanMap.set(v, [...(vlanMap.get(v) ?? []), p.name]);
-      });
-    const rows = Array.from(vlanMap.entries())
-      .sort((a, b) => a[0] - b[0])
-      .map(([v, ps]) => `VLAN ${String(v).padEnd(5)} active   ${ps.join(', ')}`);
-    return { output: ['VLAN      Status   Ports (Access)', ...(rows.length ? rows : ['(trống)'])] };
-  }
-
-  if (lower.startsWith('show int') && lower.includes('trunk')) {
-    const trunks = device.ports.filter((p) => p.mode === 'trunk');
-    if (!trunks.length) return { output: ['Chưa có cổng nào ở chế độ Trunk 802.1Q.'] };
-    return {
-      output: [
-        'Port          Mode     Encapsulation  Status',
-        ...trunks.map((p) => `${p.name.padEnd(13)} on       802.1q         trunking`),
-      ],
-    };
-  }
-
-  const intMatch = lower.match(/^(?:int|interface)\s+(.+)$/);
-  if (intMatch) {
-    const query = intMatch[1]
-      .replace(/\s+/g, '')
-      .replace('gigabitethernet', 'gi')
-      .replace('fastethernet', 'fa')
-      .replace(/^g(\d)/, 'gi$1')
-      .replace(/^f(\d)/, 'fa$1');
-    const found = device.ports.find(
-      (p) =>
-        p.id.toLowerCase() === query ||
-        p.name.toLowerCase().replace(/\s*\([^)]+\)/g, '') === query
-    );
-    if (!found) {
-      return {
-        output: [
-          `% Invalid interface "${intMatch[1]}". Cổng có sẵn: ${device.ports.map((p) => p.id).join(', ')}`,
-        ],
-      };
-    }
-    return {
-      output: [`Đã chọn ${device.name}(config-if:${found.name})#`],
-      nextContextPortId: found.id,
-    };
-  }
-
-  if (lower === 'no shutdown' || lower === 'no shut') {
-    if (!selectedPortId) return { output: ['% Hãy vào interface trước (vd: int gi0/0).'] };
-    const nextDevices = devices.map((d) =>
-      d.id !== device.id
-        ? d
-        : { ...d, ports: d.ports.map((p) => (p.id === selectedPortId ? { ...p, adminUp: true } : p)) }
-    );
-    return { output: [`%LINK-3-UPDOWN: Interface ${selectedPortId}, changed state to up`], nextDevices };
-  }
-
-  if (lower === 'shutdown' || lower === 'shut') {
-    if (!selectedPortId) return { output: ['% Hãy vào interface trước (vd: int gi0/0).'] };
-    const nextDevices = devices.map((d) =>
-      d.id !== device.id
-        ? d
-        : { ...d, ports: d.ports.map((p) => (p.id === selectedPortId ? { ...p, adminUp: false } : p)) }
-    );
-    return {
-      output: [`%LINK-5-CHANGED: Interface ${selectedPortId}, changed state to administratively down`],
-      nextDevices,
-    };
-  }
-
-  const duplexMatch = lower.match(/^duplex\s+(auto|full|half)$/);
-  if (duplexMatch) {
-    if (!selectedPortId) return { output: ['% Hãy vào interface trước.'] };
-    const val = duplexMatch[1] as 'auto' | 'full' | 'half';
-    const nextDevices = devices.map((d) =>
-      d.id !== device.id
-        ? d
-        : { ...d, ports: d.ports.map((p) => (p.id === selectedPortId ? { ...p, duplex: val } : p)) }
-    );
-    return { output: [`Đã đặt duplex ${val} trên ${selectedPortId}.`], nextDevices };
-  }
-
-  const ipMatch = lower.match(/^ip\s+add(?:ress)?\s+(\S+)\s+(\S+)$/);
-  if (ipMatch) {
-    if (!selectedPortId) return { output: ['% Hãy vào interface trước (vd: int gi0/0).'] };
-    const [, ip, mask] = ipMatch;
-    if (!isValidIpv4(ip) || !isValidIpv4(mask)) {
-      return { output: ['% IP hoặc Subnet Mask không hợp lệ.'] };
-    }
-    const nextDevices = devices.map((d) =>
-      d.id !== device.id
-        ? d
-        : { ...d, ports: d.ports.map((p) => (p.id === selectedPortId ? { ...p, ip, mask } : p)) }
-    );
-    return { output: [`Đã gán ${ip} ${mask} cho ${selectedPortId}.`], nextDevices };
-  }
-
-  if (lower === 'switchport mode trunk' || lower === 'sw mode trunk') {
-    if (device.kind !== 'switch' || !selectedPortId) {
-      return { output: ['% Lệnh này dùng trong interface của Switch.'] };
-    }
-    const nextDevices = devices.map((d) =>
-      d.id !== device.id
-        ? d
-        : { ...d, ports: d.ports.map((p) => (p.id === selectedPortId ? { ...p, mode: 'trunk' } : p)) }
-    );
-    return { output: [`Cổng ${selectedPortId} đã chuyển sang 802.1Q Trunk.`], nextDevices };
-  }
-
-  const vlanMatch = lower.match(/^(?:switchport|sw)\s+access\s+vlan\s+(\d+)$/);
-  if (vlanMatch) {
-    if (device.kind !== 'switch' || !selectedPortId) {
-      return { output: ['% Lệnh này dùng trong interface của Switch.'] };
-    }
-    const vlan = Number(vlanMatch[1]);
-    const nextDevices = devices.map((d) =>
-      d.id !== device.id
-        ? d
-        : {
-            ...d,
-            ports: d.ports.map((p) =>
-              p.id === selectedPortId ? { ...p, mode: 'access', vlan } : p
-            ),
-          }
-    );
-    return { output: [`Đã gán cổng ${selectedPortId} vào Access VLAN ${vlan}.`], nextDevices };
-  }
-
-  if (lower === 'switchport port-security') {
-    if (device.kind !== 'switch' || !selectedPortId) {
-      return { output: ['% Lệnh này dùng trong interface của Switch.'] };
-    }
-    const nextDevices = devices.map((d) =>
-      d.id !== device.id
-        ? d
-        : {
-            ...d,
-            ports: d.ports.map((p) =>
-              p.id === selectedPortId ? { ...p, portSecurity: true } : p
-            ),
-          }
-    );
-    return { output: [`Đã bật Port Security trên cổng ${selectedPortId}.`], nextDevices };
-  }
-
-  if (lower === 'switchport mode access' || lower === 'sw mode access') {
-    if (device.kind !== 'switch' || !selectedPortId) {
-      return { output: ['% Lệnh này dùng trong interface của Switch.'] };
-    }
-    const nextDevices = devices.map((d) =>
-      d.id !== device.id
-        ? d
-        : { ...d, ports: d.ports.map((p) => (p.id === selectedPortId ? { ...p, mode: 'access' } : p)) }
-    );
-    return { output: [`Cổng ${selectedPortId} đã chuyển về Access.`], nextDevices };
-  }
-
-  return { output: [`% Invalid input "${cmd}". Gõ "help" để xem lệnh hỗ trợ.`] };
 }

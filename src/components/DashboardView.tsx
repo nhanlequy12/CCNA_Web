@@ -23,6 +23,7 @@ import {
 } from '@/data/blueprint';
 import { ALL_FLASHCARDS, ALL_QUIZZES, ALL_TROUBLESHOOT } from '@/data/exercises';
 import {
+  createEmptyProgress,
   exportProgressJson,
   importProgressJson,
   loadProgress,
@@ -88,17 +89,7 @@ export default function DashboardView() {
   }, []);
 
   const stats = useMemo(() => {
-    const p = progress ?? {
-      completedLessons: [],
-      completedLabs: [],
-      quizAttempts: {},
-      cliDrillsDone: [],
-      troubleshootDone: [],
-      flashcards: {},
-      notes: {},
-      subnetStats: { totalAnswered: 0, totalCorrect: 0, currentStreak: 0, bestStreak: 0 },
-      examHistory: [],
-    };
+    const p = progress ?? createEmptyProgress();
     const today = todayIso();
 
     const domainStats = DOMAINS.map((domain) => {
@@ -293,7 +284,7 @@ export default function DashboardView() {
                                 : 'bg-white/[0.06] text-white/45'
                             }`}
                           >
-                            {isReady ? 'Đã mở' : 'Bước 3'}
+                            {isReady ? 'Đã mở' : 'Chưa mở'}
                           </span>
                         </div>
                         <div className="space-y-1 font-mono text-[10.5px] leading-tight text-white/75">

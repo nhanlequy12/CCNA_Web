@@ -1,14 +1,14 @@
-const CACHE_NAME = 'ccna-v2-hub-v5';
+const CACHE_NAME = 'ccna-v2-hub-v6';
 const ROUTE_PATHS = [
   '/',
-  '/lessons',
-  '/blueprint',
-  '/labs',
-  '/setup',
-  '/subnetting',
-  '/flashcards',
-  '/exam',
-  '/glossary',
+  '/lessons/',
+  '/blueprint/',
+  '/labs/',
+  '/setup/',
+  '/subnetting/',
+  '/flashcards/',
+  '/exam/',
+  '/glossary/',
   '/search-index.json',
 ];
 
@@ -18,6 +18,30 @@ function getScopeBase() {
   } catch {
     return '';
   }
+}
+
+async function matchWithSlashFallback(request) {
+  const exact = await caches.match(request, { ignoreSearch: true });
+  if (exact) return exact;
+
+  const url = new URL(request.url);
+  if (!url.pathname.endsWith('.json') && !url.pathname.endsWith('.html')) {
+    const altPath = url.pathname.endsWith('/')
+      ? url.pathname.slice(0, -1) || '/'
+      : `${url.pathname}/`;
+    const altUrl = `${url.origin}${altPath}`;
+    const altMatch = await caches.match(altUrl, { ignoreSearch: true });
+    if (altMatch) return altMatch;
+  }
+
+  const base = getScopeBase();
+  const homeCached = await caches.match(`${base}/`, { ignoreSearch: true });
+  if (homeCached && request.mode === 'navigate') return homeCached;
+
+  return new Response(
+    '<!doctype html><html lang="vi"><meta charset="utf-8"><title>Đang ngoại tuyến</title><body style="font-family:system-ui,sans-serif;max-width:520px;margin:4rem auto;padding:0 1rem"><h1>Trang này chưa được lưu offline</h1><p>Bạn hãy kết nối lại mạng và mở trang này một lần để trình duyệt lưu vào bộ nhớ đệm.</p></body></html>',
+    { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+  );
 }
 
 self.addEventListener('install', (event) => {
@@ -43,7 +67,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first for HTML & JSON so rebuilds load fresh chunks; cache-first for hashed static assets
   const isHtmlOrJson =
     event.request.mode === 'navigate' ||
     url.pathname.endsWith('.json') ||
@@ -59,7 +82,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => matchWithSlashFallback(event.request))
     );
     return;
   }
@@ -67,13 +90,15 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (response && response.status === 200) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      });
+      return fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => new Response('', { status: 503, statusText: 'Offline' }));
     })
   );
 });

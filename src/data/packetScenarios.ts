@@ -621,8 +621,8 @@ export const PACKET_SCENARIOS: PacketScenario[] = [
         y: 215,
         ports: [
           { id: 'fa0/1', name: 'Fa0/1', media: 'rj45', adminUp: true, mode: 'access', vlan: 10, duplex: 'auto' },
-          { id: 'fa0/23', name: 'Fa0/23 (Po1)', media: 'rj45', adminUp: true, mode: 'trunk', vlan: 1, duplex: 'auto', lagGroup: 1 },
-          { id: 'fa0/24', name: 'Fa0/24 (Po1)', media: 'rj45', adminUp: true, mode: 'trunk', vlan: 1, duplex: 'auto', lagGroup: 1 },
+          { id: 'fa0/23', name: 'Fa0/23 (Po1)', media: 'rj45', adminUp: true, mode: 'trunk', vlan: 1, duplex: 'auto' },
+          { id: 'fa0/24', name: 'Fa0/24 (Po1)', media: 'rj45', adminUp: true, mode: 'trunk', vlan: 1, duplex: 'auto' },
         ],
       },
       {
@@ -633,8 +633,8 @@ export const PACKET_SCENARIOS: PacketScenario[] = [
         y: 215,
         ports: [
           { id: 'fa0/1', name: 'Fa0/1', media: 'rj45', adminUp: true, mode: 'access', vlan: 10, duplex: 'auto' },
-          { id: 'fa0/23', name: 'Fa0/23 (Po1)', media: 'rj45', adminUp: true, mode: 'trunk', vlan: 1, duplex: 'auto', lagGroup: 1 },
-          { id: 'fa0/24', name: 'Fa0/24 (Po1)', media: 'rj45', adminUp: true, mode: 'trunk', vlan: 1, duplex: 'auto', lagGroup: 1 },
+          { id: 'fa0/23', name: 'Fa0/23 (Po1)', media: 'rj45', adminUp: true, mode: 'trunk', vlan: 1, duplex: 'auto' },
+          { id: 'fa0/24', name: 'Fa0/24 (Po1)', media: 'rj45', adminUp: true, mode: 'trunk', vlan: 1, duplex: 'auto' },
         ],
       },
       { id: 'pc2', name: 'PC-2', kind: 'pc', x: 715, y: 215, ports: [{ id: 'fa0', name: 'Fa0', media: 'rj45', adminUp: true, ip: '10.10.10.20', mask: '255.255.255.0', duplex: 'auto' }] },

@@ -1,22 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Cable,
   CheckCircle2,
   Circle,
   HelpCircle,
-  Laptop,
-  Monitor,
   MousePointer2,
   Play,
   Plus,
   RotateCcw,
-  Router as RouterIcon,
   Scissors,
-  Server,
-  Sliders,
-  Terminal,
-  Trash2,
-  Wifi,
   X,
   XCircle,
 } from 'lucide-react';
@@ -24,7 +15,6 @@ import {
   CABLE_META,
   createDefaultPorts,
   evaluateLink,
-  executeDeviceCli,
   getHostPrimaryPort,
   simulatePing,
   type CableType,
@@ -33,8 +23,10 @@ import {
   type SimDevice,
   type SimLink,
 } from '@/lib/packetEngine';
+import { executeDeviceCli } from '@/lib/packetCli';
 import { PACKET_SCENARIOS, type PacketScenario } from '@/data/packetScenarios';
 import type { DomainId } from '@/data/blueprint';
+import PacketInspector, { DeviceGlyph } from './PacketInspector';
 
 type ToolMode = 'select' | CableType | 'delete';
 type ScenarioFilter = 'all' | DomainId | 'sandbox';
@@ -53,26 +45,20 @@ function cloneScenario(s: PacketScenario) {
   };
 }
 
-function DeviceGlyph({ kind, className = 'h-6 w-6' }: { kind: DeviceKind; className?: string }) {
-  switch (kind) {
-    case 'pc':
-      return <Monitor className={className} />;
-    case 'laptop':
-      return <Laptop className={className} />;
-    case 'server':
-      return <Server className={className} />;
-    case 'router':
-      return <RouterIcon className={className} />;
-    case 'ap':
-      return <Wifi className={className} />;
-    case 'switch':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className={className}>
-          <rect x="2" y="6" width="20" height="12" rx="2.5" />
-          <path d="M6 10h6m-2-2 2 2-2 2M18 14h-6m2-2-2 2 2 2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      );
-  }
+function quadPoint(
+  ax: number,
+  ay: number,
+  cx: number,
+  cy: number,
+  bx: number,
+  by: number,
+  t: number
+) {
+  const u = 1 - t;
+  return {
+    x: u * u * ax + 2 * u * t * cx + t * t * bx,
+    y: u * u * ay + 2 * u * t * cy + t * t * by,
+  };
 }
 
 export default function PacketLabSimulator() {
@@ -101,7 +87,6 @@ export default function PacketLabSimulator() {
   const [inspectorTab, setInspectorTab] = useState<'gui' | 'cli'>('gui');
   const [showHint, setShowHint] = useState(false);
 
-  // Port-to-port wiring state
   const [portPickerDeviceId, setPortPickerDeviceId] = useState<string | null>(null);
   const [pendingWire, setPendingWire] = useState<{
     fromDeviceId: string;
@@ -110,11 +95,9 @@ export default function PacketLabSimulator() {
   } | null>(null);
   const [cursorPos, setCursorPos] = useState<{ x: number; y: number } | null>(null);
 
-  // Drag state
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
 
-  // Ping & packet animation state
   const [pingFromId, setPingFromId] = useState<string>(PACKET_SCENARIOS[0].defaultPing?.fromDeviceId ?? '');
   const [pingTargetIp, setPingTargetIp] = useState<string>(PACKET_SCENARIOS[0].defaultPing?.targetIp ?? '');
   const [pingResult, setPingResult] = useState<PingResult | null>(null);
@@ -124,12 +107,15 @@ export default function PacketLabSimulator() {
     progress: number;
   } | null>(null);
 
-  // Mini CLI state per device
   const [cliLogs, setCliLogs] = useState<Record<string, string[]>>({});
   const [cliInput, setCliInput] = useState('');
   const [cliPortCtx, setCliPortCtx] = useState<Record<string, string | null>>({});
 
-  // Load scenario cleanly
+  const clearPingOverlay = () => {
+    setPingResult(null);
+    setPacketAnim(null);
+  };
+
   const loadScenario = (nextId: string) => {
     const found = PACKET_SCENARIOS.find((s) => s.id === nextId) ?? PACKET_SCENARIOS[0];
     const cloned = cloneScenario(found);
@@ -141,20 +127,21 @@ export default function PacketLabSimulator() {
     setSelectedLinkId(null);
     setPortPickerDeviceId(null);
     setPendingWire(null);
-    setPingResult(null);
-    setPacketAnim(null);
+    clearPingOverlay();
     setShowHint(false);
     setCliLogs({});
     setCliPortCtx({});
-    setPingFromId(found.defaultPing?.fromDeviceId ?? cloned.devices.find((d) => ['pc', 'laptop', 'server'].includes(d.kind))?.id ?? '');
+    setPingFromId(
+      found.defaultPing?.fromDeviceId ??
+        cloned.devices.find((d) => ['pc', 'laptop', 'server'].includes(d.kind))?.id ??
+        ''
+    );
     setPingTargetIp(found.defaultPing?.targetIp ?? '');
     setTool(found.id === 'sandbox' ? 'select' : 'straight');
   };
 
-  // Animate packet dot smoothly along hops
   useEffect(() => {
-    if (!packetAnim) return;
-    if (packetAnim.hops.length < 2) return;
+    if (!packetAnim || packetAnim.hops.length < 2) return;
     let raf = 0;
     let clearTimer: ReturnType<typeof setTimeout> | null = null;
     const totalSegments = packetAnim.hops.length - 1;
@@ -191,9 +178,7 @@ export default function PacketLabSimulator() {
 
   const handleCanvasPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const pos = toCanvasCoords(e.clientX, e.clientY);
-    if (pendingWire) {
-      setCursorPos(pos);
-    }
+    if (pendingWire) setCursorPos(pos);
     if (draggingId) {
       setDevices((prev) =>
         prev.map((d) => (d.id === draggingId ? { ...d, x: pos.x, y: pos.y } : d))
@@ -219,8 +204,20 @@ export default function PacketLabSimulator() {
       setDevices((prev) => prev.filter((d) => d.id !== dev.id));
       setLinks((prev) => prev.filter((l) => l.fromDeviceId !== dev.id && l.toDeviceId !== dev.id));
       if (selectedDeviceId === dev.id) setSelectedDeviceId(null);
+      if (pingFromId === dev.id) setPingFromId('');
+      setCliLogs((prev) => {
+        const next = { ...prev };
+        delete next[dev.id];
+        return next;
+      });
+      setCliPortCtx((prev) => {
+        const next = { ...prev };
+        delete next[dev.id];
+        return next;
+      });
       setPortPickerDeviceId(null);
       setPendingWire(null);
+      clearPingOverlay();
       return;
     }
 
@@ -231,7 +228,6 @@ export default function PacketLabSimulator() {
       return;
     }
 
-    // Cable tool active -> open port picker on clicked device
     if (pendingWire && pendingWire.fromDeviceId === dev.id) {
       setPendingWire(null);
       setPortPickerDeviceId(null);
@@ -255,7 +251,6 @@ export default function PacketLabSimulator() {
       return;
     }
 
-    // Connect pendingWire -> (deviceId, portId)
     if (pendingWire.fromDeviceId === deviceId) {
       setPendingWire(null);
       setPortPickerDeviceId(null);
@@ -275,13 +270,24 @@ export default function PacketLabSimulator() {
     setSelectedDeviceId(null);
     setPendingWire(null);
     setPortPickerDeviceId(null);
+    clearPingOverlay();
+  };
+
+  const handleRemoveLink = (linkId: string) => {
+    setLinks((prev) => prev.filter((l) => l.id !== linkId));
+    if (selectedLinkId === linkId) setSelectedLinkId(null);
+    clearPingOverlay();
+  };
+
+  const handleSwapLinkCable = (linkId: string, cable: CableType) => {
+    setLinks((prev) => prev.map((l) => (l.id === linkId ? { ...l, cable } : l)));
+    clearPingOverlay();
   };
 
   const handleLinkClick = (linkId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     if (tool === 'delete') {
-      setLinks((prev) => prev.filter((l) => l.id !== linkId));
-      if (selectedLinkId === linkId) setSelectedLinkId(null);
+      handleRemoveLink(linkId);
       return;
     }
     setSelectedLinkId(linkId);
@@ -323,7 +329,6 @@ export default function PacketLabSimulator() {
       .filter(Boolean)
       .map((d) => ({ x: d!.x, y: d!.y }));
     if (coords.length >= 2) {
-      // Forward then back if ok!
       const animPath = res.ok ? [...coords, ...coords.slice(0, -1).reverse()] : coords;
       setPacketAnim({ hops: animPath, ok: res.ok, progress: 0 });
     }
@@ -336,7 +341,12 @@ export default function PacketLabSimulator() {
 
   const updateDevice = (devId: string, updater: (d: SimDevice) => SimDevice) => {
     setDevices((prev) => prev.map((d) => (d.id === devId ? updater(d) : d)));
+    clearPingOverlay();
   };
+
+  const selectedDevice = devices.find((d) => d.id === selectedDeviceId) ?? null;
+  const selectedLink = links.find((l) => l.id === selectedLinkId) ?? null;
+  const selectedLinkEval = selectedLink ? evaluateLink(selectedLink, devices, autoMdix) : null;
 
   const handleRunCli = (e: React.FormEvent) => {
     e.preventDefault();
@@ -356,7 +366,10 @@ export default function PacketLabSimulator() {
         : `${selectedDevice.name}> `;
 
     const res = executeDeviceCli(raw, selectedDevice, devices, links, autoMdix, curPort);
-    if (res.nextDevices) setDevices(res.nextDevices);
+    if (res.nextDevices) {
+      setDevices(res.nextDevices);
+      clearPingOverlay();
+    }
     if (res.nextContextPortId !== undefined) {
       setCliPortCtx((prev) => ({ ...prev, [selectedDevice.id]: res.nextContextPortId! }));
     }
@@ -370,18 +383,12 @@ export default function PacketLabSimulator() {
     }));
   };
 
-  const selectedDevice = devices.find((d) => d.id === selectedDeviceId) ?? null;
-  const selectedLink = links.find((l) => l.id === selectedLinkId) ?? null;
-  const selectedLinkEval = selectedLink ? evaluateLink(selectedLink, devices, autoMdix) : null;
-
   const hostDevices = devices.filter((d) => ['pc', 'laptop', 'server'].includes(d.kind));
   const ipChoices = useMemo(() => {
     const list: { label: string; ip: string }[] = [];
     devices.forEach((d) => {
       d.ports.forEach((p) => {
-        if (p.ip && p.ip.trim()) {
-          list.push({ label: `${d.name} (${p.ip})`, ip: p.ip.trim() });
-        }
+        if (p.ip && p.ip.trim()) list.push({ label: `${d.name} (${p.ip})`, ip: p.ip.trim() });
       });
     });
     return list;
@@ -398,7 +405,19 @@ export default function PacketLabSimulator() {
 
   const allGoalsPassed = goalStates.length > 0 && goalStates.every((g) => g.passed);
 
-  // Compute animated packet x,y
+  // Group parallel links between the same pair of devices so multi-cable bundles (EtherChannel) never overlap
+  const parallelGroupMap = useMemo(() => {
+    const map = new Map<string, string[]>();
+    for (const lnk of links) {
+      const key =
+        lnk.fromDeviceId < lnk.toDeviceId
+          ? `${lnk.fromDeviceId}:${lnk.toDeviceId}`
+          : `${lnk.toDeviceId}:${lnk.fromDeviceId}`;
+      map.set(key, [...(map.get(key) ?? []), lnk.id]);
+    }
+    return map;
+  }, [links]);
+
   const packetDot = useMemo(() => {
     if (!packetAnim || packetAnim.hops.length < 2) return null;
     const segs = packetAnim.hops.length - 1;
@@ -558,7 +577,6 @@ export default function PacketLabSimulator() {
 
       {/* 2. Main Interactive Packet Tracer Workspace (Canvas + Inspector) */}
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_350px] xl:items-start">
-        {/* LEFT: Toolbar + Interactive SVG Topology Canvas + Device Dock + Ping Strip */}
         <div className="rbp-shell-lg min-w-0">
           <div className="rbp-inner-lg overflow-hidden">
             {/* Cable & Tool Toolbar */}
@@ -629,12 +647,14 @@ export default function PacketLabSimulator() {
                   </button>
                 </div>
 
-                {/* Auto-MDIX toggle */}
                 <label className="inline-flex items-center gap-2 text-xs text-muted cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={autoMdix}
-                    onChange={(e) => setAutoMdix(e.target.checked)}
+                    onChange={(e) => {
+                      setAutoMdix(e.target.checked);
+                      clearPingOverlay();
+                    }}
                     className="h-3.5 w-3.5 accent-[var(--accent-blue)] cursor-pointer"
                   />
                   <span>Auto-MDIX</span>
@@ -671,9 +691,7 @@ export default function PacketLabSimulator() {
               onPointerUp={handleCanvasPointerUp}
               onClick={() => {
                 setPortPickerDeviceId(null);
-                if (tool === 'select') {
-                  setSelectedLinkId(null);
-                }
+                if (tool === 'select') setSelectedLinkId(null);
               }}
               className="relative w-full aspect-[820/420] min-h-[340px] select-none overflow-hidden bg-[var(--bg)]"
               style={{
@@ -681,12 +699,7 @@ export default function PacketLabSimulator() {
                 backgroundSize: '22px 22px',
               }}
             >
-              {/* SVG Layer for Cables, Link LEDs, Preview Wire & Animated Ping Packet */}
-              <svg
-                viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`}
-                className="absolute inset-0 h-full w-full"
-              >
-                {/* Live Cables */}
+              <svg viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`} className="absolute inset-0 h-full w-full">
                 {links.map((lnk) => {
                   const devA = devices.find((d) => d.id === lnk.fromDeviceId);
                   const devB = devices.find((d) => d.id === lnk.toDeviceId);
@@ -696,15 +709,45 @@ export default function PacketLabSimulator() {
                   const isSelected = selectedLinkId === lnk.id;
                   const isPingHighlighted = pingResult?.linkIds.includes(lnk.id);
 
-                  // Endpoint LED positions (18% and 82% along the wire)
+                  const pairKey =
+                    lnk.fromDeviceId < lnk.toDeviceId
+                      ? `${lnk.fromDeviceId}:${lnk.toDeviceId}`
+                      : `${lnk.toDeviceId}:${lnk.fromDeviceId}`;
+                  const siblings = parallelGroupMap.get(pairKey) ?? [lnk.id];
+                  const idxInPair = siblings.indexOf(lnk.id);
+
                   const dx = devB.x - devA.x;
                   const dy = devB.y - devA.y;
-                  const ledAx = devA.x + dx * 0.22;
-                  const ledAy = devA.y + dy * 0.22;
-                  const ledBx = devA.x + dx * 0.78;
-                  const ledBy = devA.y + dy * 0.78;
+                  const dist = Math.hypot(dx, dy) || 1;
+                  const nx = -dy / dist;
+                  const ny = dx / dist;
                   const midX = (devA.x + devB.x) / 2;
                   const midY = (devA.y + devB.y) / 2;
+
+                  // Separate parallel cables (EtherChannel) symmetrically along normal vector
+                  let cx = midX;
+                  let cy = midY;
+                  if (siblings.length > 1) {
+                    const spread = (idxInPair - (siblings.length - 1) / 2) * 44;
+                    cx = midX + nx * spread;
+                    cy = midY + ny * spread;
+                  } else if (lnk.cable === 'console') {
+                    cy = midY - 38;
+                  }
+
+                  const isCurved = cx !== midX || cy !== midY;
+                  const pathD = isCurved
+                    ? `M ${devA.x} ${devA.y} Q ${cx} ${cy} ${devB.x} ${devB.y}`
+                    : `M ${devA.x} ${devA.y} L ${devB.x} ${devB.y}`;
+
+                  const ledA = isCurved
+                    ? quadPoint(devA.x, devA.y, cx, cy, devB.x, devB.y, 0.24)
+                    : { x: devA.x + dx * 0.22, y: devA.y + dy * 0.22 };
+                  const ledB = isCurved
+                    ? quadPoint(devA.x, devA.y, cx, cy, devB.x, devB.y, 0.76)
+                    : { x: devA.x + dx * 0.78, y: devA.y + dy * 0.78 };
+
+                  const labelOffsetY = siblings.length > 1 && idxInPair > 0 ? 15 : -9;
 
                   const ledColor =
                     ev.status === 'up'
@@ -726,22 +769,9 @@ export default function PacketLabSimulator() {
                             : '#ef4444'
                           : meta.color;
 
-                  // Curved path for console cable, straight line for others
-                  const pathD =
-                    lnk.cable === 'console'
-                      ? `M ${devA.x} ${devA.y} Q ${midX} ${midY - 38} ${devB.x} ${devB.y}`
-                      : `M ${devA.x} ${devA.y} L ${devB.x} ${devB.y}`;
-
                   return (
-                    <g
-                      key={lnk.id}
-                      onClick={(e) => handleLinkClick(lnk.id, e)}
-                      className="cursor-pointer"
-                    >
-                      {/* Invisible wide hit-area for easy clicking */}
+                    <g key={lnk.id} onClick={(e) => handleLinkClick(lnk.id, e)} className="cursor-pointer">
                       <path d={pathD} fill="none" stroke="transparent" strokeWidth="18" />
-
-                      {/* Visible cable */}
                       <path
                         d={pathD}
                         fill="none"
@@ -750,15 +780,11 @@ export default function PacketLabSimulator() {
                         strokeDasharray={meta.dashed ? '7 5' : undefined}
                         strokeLinecap="round"
                       />
-
-                      {/* Packet Tracer Link LED dots near both ports */}
-                      <circle cx={ledAx} cy={ledAy} r="5.5" fill={ledColor} stroke="var(--bg)" strokeWidth="1.5" />
-                      <circle cx={ledBx} cy={ledBy} r="5.5" fill={ledColor} stroke="var(--bg)" strokeWidth="1.5" />
-
-                      {/* Port labels on hover/selection */}
+                      <circle cx={ledA.x} cy={ledA.y} r="5.5" fill={ledColor} stroke="var(--bg)" strokeWidth="1.5" />
+                      <circle cx={ledB.x} cy={ledB.y} r="5.5" fill={ledColor} stroke="var(--bg)" strokeWidth="1.5" />
                       <text
-                        x={ledAx}
-                        y={ledAy - 9}
+                        x={ledA.x}
+                        y={ledA.y + labelOffsetY}
                         textAnchor="middle"
                         fontSize="9.5"
                         fontFamily="JetBrains Mono, monospace"
@@ -767,8 +793,8 @@ export default function PacketLabSimulator() {
                         {lnk.fromPortId}
                       </text>
                       <text
-                        x={ledBx}
-                        y={ledBy - 9}
+                        x={ledB.x}
+                        y={ledB.y + labelOffsetY}
                         textAnchor="middle"
                         fontSize="9.5"
                         fontFamily="JetBrains Mono, monospace"
@@ -780,7 +806,6 @@ export default function PacketLabSimulator() {
                   );
                 })}
 
-                {/* Active Dragging Preview Cable */}
                 {pendingWire && cursorPos && (() => {
                   const src = devices.find((d) => d.id === pendingWire.fromDeviceId);
                   if (!src) return null;
@@ -798,7 +823,6 @@ export default function PacketLabSimulator() {
                   );
                 })()}
 
-                {/* Animated Glowing Ping PDU Packet */}
                 {packetDot && (
                   <g>
                     <circle
@@ -866,9 +890,7 @@ export default function PacketLabSimulator() {
                           : 'hover:scale-[1.03]'
                       }`}
                     >
-                      <div
-                        className={`flex h-12 w-12 items-center justify-center rounded-[12px] border shadow-xs ${badgeBg}`}
-                      >
+                      <div className={`flex h-12 w-12 items-center justify-center rounded-[12px] border shadow-xs ${badgeBg}`}>
                         <DeviceGlyph kind={dev.kind} className="h-6 w-6" />
                       </div>
                       <span className="rounded-md bg-[var(--bg)]/92 px-1.5 py-0.5 text-[11px] font-semibold text-ink whitespace-nowrap border border-[var(--hairline)]">
@@ -886,7 +908,6 @@ export default function PacketLabSimulator() {
                       )}
                     </button>
 
-                    {/* Floating Port Picker Popover when wiring this device */}
                     {portPickerDeviceId === dev.id && (
                       <div
                         onClick={(e) => e.stopPropagation()}
@@ -947,7 +968,6 @@ export default function PacketLabSimulator() {
                 );
               })}
 
-              {/* Legend badge bottom-left */}
               <div className="pointer-events-none absolute bottom-2.5 left-3 flex flex-wrap items-center gap-3 rounded-lg border border-[var(--hairline)] bg-[var(--bg)]/88 px-2.5 py-1 text-[10px] text-muted backdrop-blur-sm">
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2 w-2 rounded-full bg-emerald-500" /> Link UP
@@ -966,36 +986,32 @@ export default function PacketLabSimulator() {
 
             {/* Bottom Device Dock + Quick Ping Bar */}
             <div className="border-t border-[var(--hairline)] bg-[var(--shell-bg)] px-4 py-3 space-y-3">
-              {/* Packet Tracer Device Spawn Dock */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted mr-1">
-                    Thêm thiết bị:
-                  </span>
-                  {(
-                    [
-                      { kind: 'pc', label: 'PC' },
-                      { kind: 'laptop', label: 'Laptop' },
-                      { kind: 'server', label: 'Server' },
-                      { kind: 'switch', label: 'Switch' },
-                      { kind: 'router', label: 'Router' },
-                      { kind: 'ap', label: 'AP Wi-Fi' },
-                    ] as { kind: DeviceKind; label: string }[]
-                  ).map((item) => (
-                    <button
-                      key={item.kind}
-                      type="button"
-                      onClick={() => addDevice(item.kind)}
-                      className="inline-flex h-7 items-center gap-1 rounded-[7px] border border-[var(--hairline)] bg-[var(--bg)] px-2 text-[11px] font-medium text-ink transition-colors hover:border-[var(--hairline-strong)] hover:bg-[var(--control-hover)] cursor-pointer"
-                    >
-                      <Plus className="h-3 w-3 text-[var(--accent-blue)]" />
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted mr-1">
+                  Thêm thiết bị:
+                </span>
+                {(
+                  [
+                    { kind: 'pc', label: 'PC' },
+                    { kind: 'laptop', label: 'Laptop' },
+                    { kind: 'server', label: 'Server' },
+                    { kind: 'switch', label: 'Switch' },
+                    { kind: 'router', label: 'Router' },
+                    { kind: 'ap', label: 'AP Wi-Fi' },
+                  ] as { kind: DeviceKind; label: string }[]
+                ).map((item) => (
+                  <button
+                    key={item.kind}
+                    type="button"
+                    onClick={() => addDevice(item.kind)}
+                    className="inline-flex h-7 items-center gap-1 rounded-[7px] border border-[var(--hairline)] bg-[var(--bg)] px-2 text-[11px] font-medium text-ink transition-colors hover:border-[var(--hairline-strong)] hover:bg-[var(--control-hover)] cursor-pointer"
+                  >
+                    <Plus className="h-3 w-3 text-[var(--accent-blue)]" />
+                    {item.label}
+                  </button>
+                ))}
               </div>
 
-              {/* Quick Animated Ping Strip */}
               <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-[var(--hairline)] bg-[var(--bg)] p-2.5">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink shrink-0">
                   <Play className="h-3.5 w-3.5 text-[var(--accent-blue)]" /> Ping thử:
@@ -1038,7 +1054,6 @@ export default function PacketLabSimulator() {
                 </button>
               </div>
 
-              {/* Live Ping Hop-by-Hop Trace Console */}
               {pingResult && (
                 <div
                   className={`rounded-[12px] border p-3 text-xs space-y-1.5 ${
@@ -1058,7 +1073,7 @@ export default function PacketLabSimulator() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => setPingResult(null)}
+                      onClick={clearPingOverlay}
                       className="text-muted hover:text-ink cursor-pointer"
                       aria-label="Đóng kết quả ping"
                     >
@@ -1081,422 +1096,25 @@ export default function PacketLabSimulator() {
           </div>
         </div>
 
-        {/* RIGHT: Inspector Panel (Selected Cable OR Selected Device GUI/CLI) */}
-        <div className="rbp-shell">
-          <div className="rbp-inner p-4 sm:p-5 space-y-4">
-            {selectedLink && selectedLinkEval ? (
-              /* CABLE DIAGNOSTIC INSPECTOR */
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Cable className="h-4 w-4 text-[var(--accent-blue)]" />
-                    <h3 className="text-sm font-semibold text-ink">Thông tin dây nối</h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLinks((prev) => prev.filter((l) => l.id !== selectedLink.id));
-                      setSelectedLinkId(null);
-                    }}
-                    className="inline-flex h-7 items-center gap-1 rounded-[7px] border border-rose-500/35 bg-[var(--status-err-soft)] px-2.5 text-[11px] font-medium text-[var(--status-err)] cursor-pointer"
-                  >
-                    <Trash2 className="h-3 w-3" /> Tháo dây
-                  </button>
-                </div>
-
-                <div className="rounded-[12px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-3 text-xs space-y-1.5 font-mono">
-                  <div className="text-ink font-semibold">
-                    {CABLE_META[selectedLink.cable].label}
-                  </div>
-                  <div className="text-muted">
-                    {devices.find((d) => d.id === selectedLink.fromDeviceId)?.name} ({selectedLink.fromPortId}) ↔{' '}
-                    {devices.find((d) => d.id === selectedLink.toDeviceId)?.name} ({selectedLink.toPortId})
-                  </div>
-                </div>
-
-                <div
-                  className={`rounded-[12px] border p-3 text-xs leading-relaxed ${
-                    selectedLinkEval.status === 'up' || selectedLinkEval.status === 'console-ok'
-                      ? 'border-emerald-500/35 bg-[var(--status-ok-soft)] text-ink'
-                      : selectedLinkEval.status === 'duplex-warn'
-                        ? 'border-amber-500/40 bg-[var(--status-warn-soft)] text-ink'
-                        : 'border-rose-500/35 bg-[var(--status-err-soft)] text-ink'
-                  }`}
-                >
-                  <strong className="block mb-1">
-                    Trạng thái:{' '}
-                    {selectedLinkEval.status === 'up'
-                      ? 'XANH (up/up)'
-                      : selectedLinkEval.status === 'duplex-warn'
-                        ? 'VÀNG (DUPLEX MISMATCH)'
-                        : selectedLinkEval.status === 'console-ok'
-                          ? 'CONSOLE SẴN SÀNG'
-                          : 'ĐỎ (DOWN)'}
-                  </strong>
-                  {selectedLinkEval.reasonVi}
-                </div>
-
-                {/* Quick cable swap buttons */}
-                <div className="space-y-1.5">
-                  <div className="text-[11px] font-medium text-muted">Đổi nhanh loại cáp đang cắm:</div>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {(['straight', 'crossover', 'fiber', 'console'] as CableType[]).map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() =>
-                          setLinks((prev) =>
-                            prev.map((l) => (l.id === selectedLink.id ? { ...l, cable: c } : l))
-                          )
-                        }
-                        className={`h-8 rounded-[8px] border px-2 text-[11px] font-medium cursor-pointer ${
-                          selectedLink.cable === c
-                            ? 'border-[var(--accent-blue)] bg-[var(--accent-blue-soft)] text-[var(--accent-blue)]'
-                            : 'border-[var(--hairline)] bg-[var(--shell-bg)] text-ink hover:bg-[var(--control-hover)]'
-                        }`}
-                      >
-                        {CABLE_META[c].shortLabel}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ) : selectedDevice ? (
-              /* DEVICE INSPECTOR (GUI + CLI) */
-              <div className="space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <DeviceGlyph kind={selectedDevice.kind} className="h-4 w-4 text-[var(--accent-blue)] shrink-0" />
-                    <h3 className="text-sm font-semibold text-ink truncate">{selectedDevice.name}</h3>
-                  </div>
-
-                  <div className="inline-flex rounded-[8px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-0.5 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={() => setInspectorTab('gui')}
-                      className={`inline-flex items-center gap-1 rounded-[6px] px-2 py-1 font-medium cursor-pointer ${
-                        inspectorTab === 'gui' ? 'bg-[var(--bg)] text-ink shadow-xs' : 'text-muted'
-                      }`}
-                    >
-                      <Sliders className="h-3 w-3" /> Cấu hình
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setInspectorTab('cli')}
-                      className={`inline-flex items-center gap-1 rounded-[6px] px-2 py-1 font-medium cursor-pointer ${
-                        inspectorTab === 'cli' ? 'bg-[var(--bg)] text-ink shadow-xs' : 'text-muted'
-                      }`}
-                    >
-                      <Terminal className="h-3 w-3" /> CLI
-                    </button>
-                  </div>
-                </div>
-
-                {inspectorTab === 'gui' ? (
-                  <div className="space-y-3.5 text-xs">
-                    {/* Host IP / Gateway Quick Config */}
-                    {['pc', 'laptop', 'server'].includes(selectedDevice.kind) && (() => {
-                      const p = getHostPrimaryPort(selectedDevice);
-                      if (!p) return null;
-                      return (
-                        <div className="rounded-[12px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-3 space-y-2.5">
-                          <div className="font-semibold text-ink">IPv4 Configuration ({p.name})</div>
-                          <div className="space-y-1">
-                            <label className="text-[11px] text-muted">IPv4 Address</label>
-                            <input
-                              type="text"
-                              value={p.ip ?? ''}
-                              onChange={(e) =>
-                                updateDevice(selectedDevice.id, (d) => ({
-                                  ...d,
-                                  ports: d.ports.map((x) =>
-                                    x.id === p.id ? { ...x, ip: e.target.value } : x
-                                  ),
-                                }))
-                              }
-                              placeholder="192.168.10.10"
-                              className="h-8 w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg)] px-2.5 font-mono text-xs text-ink"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <label className="text-[11px] text-muted">Subnet Mask</label>
-                            <input
-                              type="text"
-                              value={p.mask ?? '255.255.255.0'}
-                              onChange={(e) =>
-                                updateDevice(selectedDevice.id, (d) => ({
-                                  ...d,
-                                  ports: d.ports.map((x) =>
-                                    x.id === p.id ? { ...x, mask: e.target.value } : x
-                                  ),
-                                }))
-                              }
-                              className="h-8 w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg)] px-2.5 font-mono text-xs text-ink"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <label className="text-[11px] text-muted">Default Gateway</label>
-                            <input
-                              type="text"
-                              value={selectedDevice.gateway ?? ''}
-                              onChange={(e) =>
-                                updateDevice(selectedDevice.id, (d) => ({
-                                  ...d,
-                                  gateway: e.target.value,
-                                }))
-                              }
-                              placeholder="192.168.10.1"
-                              className="h-8 w-full rounded-[8px] border border-[var(--hairline)] bg-[var(--bg)] px-2.5 font-mono text-xs text-ink"
-                            />
-                          </div>
-                        </div>
-                      );
-                    })()}
-
-                    {/* Physical Ports Table (Router / Switch / AP) */}
-                    <div className="space-y-2">
-                      <div className="font-semibold text-ink">Bảng cổng vật lý (Ports)</div>
-                      <div className="space-y-2 max-h-[300px] overflow-y-auto pr-0.5">
-                        {selectedDevice.ports
-                          .filter((p) => p.media === 'rj45' || p.media === 'sfp')
-                          .map((p) => {
-                            const lnk = links.find(
-                              (l) =>
-                                (l.fromDeviceId === selectedDevice.id && l.fromPortId === p.id) ||
-                                (l.toDeviceId === selectedDevice.id && l.toPortId === p.id)
-                            );
-                            const ev = lnk ? evaluateLink(lnk, devices, autoMdix) : null;
-                            return (
-                              <div
-                                key={p.id}
-                                className="rounded-[11px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-2.5 space-y-2"
-                              >
-                                <div className="flex items-center justify-between gap-2">
-                                  <div className="flex items-center gap-1.5 font-mono font-semibold text-ink">
-                                    <span
-                                      className={`h-2 w-2 rounded-full ${
-                                        !p.adminUp
-                                          ? 'bg-rose-500'
-                                          : ev?.status === 'up'
-                                            ? 'bg-emerald-500'
-                                            : 'bg-muted/40'
-                                      }`}
-                                    />
-                                    {p.name}
-                                  </div>
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      updateDevice(selectedDevice.id, (d) => ({
-                                        ...d,
-                                        ports: d.ports.map((x) =>
-                                          x.id === p.id ? { ...x, adminUp: !x.adminUp } : x
-                                        ),
-                                      }))
-                                    }
-                                    className={`h-6 rounded-[6px] border px-2 font-mono text-[10px] font-semibold cursor-pointer ${
-                                      p.adminUp
-                                        ? 'border-emerald-500/40 bg-[var(--status-ok-soft)] text-[var(--status-ok)]'
-                                        : 'border-rose-500/40 bg-[var(--status-err-soft)] text-[var(--status-err)]'
-                                    }`}
-                                  >
-                                    {p.adminUp ? 'ON (up)' : 'OFF (shut)'}
-                                  </button>
-                                </div>
-
-                                {/* Router IP per interface */}
-                                {selectedDevice.kind === 'router' && (
-                                  <div className="grid grid-cols-2 gap-1.5">
-                                    <input
-                                      type="text"
-                                      value={p.ip ?? ''}
-                                      onChange={(e) =>
-                                        updateDevice(selectedDevice.id, (d) => ({
-                                          ...d,
-                                          ports: d.ports.map((x) =>
-                                            x.id === p.id ? { ...x, ip: e.target.value } : x
-                                          ),
-                                        }))
-                                      }
-                                      placeholder="IP (vd 192.168.10.1)"
-                                      className="h-7 rounded-[7px] border border-[var(--hairline)] bg-[var(--bg)] px-2 font-mono text-[11px] text-ink"
-                                    />
-                                    <input
-                                      type="text"
-                                      value={p.mask ?? '255.255.255.0'}
-                                      onChange={(e) =>
-                                        updateDevice(selectedDevice.id, (d) => ({
-                                          ...d,
-                                          ports: d.ports.map((x) =>
-                                            x.id === p.id ? { ...x, mask: e.target.value } : x
-                                          ),
-                                        }))
-                                      }
-                                      placeholder="255.255.255.0"
-                                      className="h-7 rounded-[7px] border border-[var(--hairline)] bg-[var(--bg)] px-2 font-mono text-[11px] text-ink"
-                                    />
-                                  </div>
-                                )}
-
-                                {/* Switchport Mode, VLAN & Port Security */}
-                                {selectedDevice.kind === 'switch' && (
-                                  <div className="space-y-1.5">
-                                    <div className="flex items-center gap-1.5">
-                                      <select
-                                        aria-label={`Chế độ cổng ${p.name}`}
-                                        value={p.mode ?? 'access'}
-                                        onChange={(e) =>
-                                          updateDevice(selectedDevice.id, (d) => ({
-                                            ...d,
-                                            ports: d.ports.map((x) =>
-                                              x.id === p.id
-                                                ? { ...x, mode: e.target.value as 'access' | 'trunk' }
-                                                : x
-                                            ),
-                                          }))
-                                        }
-                                        className="h-7 rounded-[7px] border border-[var(--hairline)] bg-[var(--bg)] px-2 text-[11px] text-ink"
-                                      >
-                                        <option value="access">Access</option>
-                                        <option value="trunk">Trunk (802.1Q)</option>
-                                      </select>
-                                      {(p.mode ?? 'access') === 'access' && (
-                                        <select
-                                          aria-label={`VLAN cổng ${p.name}`}
-                                          value={p.vlan ?? 1}
-                                          onChange={(e) =>
-                                            updateDevice(selectedDevice.id, (d) => ({
-                                              ...d,
-                                              ports: d.ports.map((x) =>
-                                                x.id === p.id ? { ...x, vlan: Number(e.target.value) } : x
-                                              ),
-                                            }))
-                                          }
-                                          className="h-7 flex-1 rounded-[7px] border border-[var(--hairline)] bg-[var(--bg)] px-2 font-mono text-[11px] text-ink"
-                                        >
-                                          <option value={1}>VLAN 1</option>
-                                          <option value={10}>VLAN 10</option>
-                                          <option value={20}>VLAN 20</option>
-                                          <option value={30}>VLAN 30</option>
-                                          <option value={99}>VLAN 99 (Mgmt)</option>
-                                        </select>
-                                      )}
-                                    </div>
-                                    <div className="flex items-center justify-between gap-2 pt-0.5">
-                                      <select
-                                        aria-label={`Duplex cổng ${p.name}`}
-                                        value={p.duplex ?? 'auto'}
-                                        onChange={(e) =>
-                                          updateDevice(selectedDevice.id, (d) => ({
-                                            ...d,
-                                            ports: d.ports.map((x) =>
-                                              x.id === p.id
-                                                ? { ...x, duplex: e.target.value as 'auto' | 'full' | 'half' }
-                                                : x
-                                            ),
-                                          }))
-                                        }
-                                        className="h-6 rounded-[6px] border border-[var(--hairline)] bg-[var(--bg)] px-1.5 font-mono text-[10px] text-muted"
-                                      >
-                                        <option value="auto">Duplex: auto</option>
-                                        <option value="full">Duplex: full</option>
-                                        <option value="half">Duplex: half</option>
-                                      </select>
-
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          updateDevice(selectedDevice.id, (d) => ({
-                                            ...d,
-                                            ports: d.ports.map((x) =>
-                                              x.id === p.id
-                                                ? { ...x, portSecurity: !x.portSecurity }
-                                                : x
-                                            ),
-                                          }))
-                                        }
-                                        className={`h-6 rounded-[6px] border px-2 font-mono text-[10px] font-medium cursor-pointer ${
-                                          p.portSecurity
-                                            ? 'border-blue-500/40 bg-[var(--accent-blue-soft)] text-[var(--accent-blue)]'
-                                            : 'border-[var(--hairline)] bg-[var(--bg)] text-muted hover:text-ink'
-                                        }`}
-                                      >
-                                        {p.portSecurity ? 'Port-Sec: ON' : 'Port-Sec: OFF'}
-                                      </button>
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  /* LIVE MINI CLI TERMINAL */
-                  <div className="space-y-2.5">
-                    <div className="rounded-[12px] border border-[var(--cli-border)] bg-[var(--cli-bg)] p-3 font-mono text-[11px] text-[#e6edf3] h-56 overflow-y-auto space-y-1 whitespace-pre-wrap">
-                      <div className="text-white/45">
-                        // Terminal {selectedDevice.name} — gõ "help" để xem lệnh
-                      </div>
-                      {(cliLogs[selectedDevice.id] ?? []).map((line, i) => (
-                        <div key={i} className={line.startsWith('%') ? 'text-rose-400' : 'text-[#e6edf3]'}>
-                          {line}
-                        </div>
-                      ))}
-                    </div>
-
-                    <form onSubmit={handleRunCli} className="flex gap-1.5">
-                      <input
-                        type="text"
-                        value={cliInput}
-                        onChange={(e) => setCliInput(e.target.value)}
-                        placeholder={
-                          selectedDevice.kind === 'router'
-                            ? 'vd: int gi0/0 → no shutdown'
-                            : selectedDevice.kind === 'switch'
-                              ? 'vd: show vlan brief'
-                              : 'vd: ping 192.168.10.12'
-                        }
-                        className="h-8 flex-1 rounded-[8px] border border-[var(--cli-border)] bg-[var(--cli-bg)] px-2.5 font-mono text-xs text-[#e6edf3] placeholder:text-white/35"
-                      />
-                      <button type="submit" className="rbp-btn-primary h-8 rounded-[8px] px-3 text-xs">
-                        Gửi
-                      </button>
-                    </form>
-
-                    {/* Quick beginner command chips */}
-                    <div className="flex flex-wrap gap-1">
-                      {(selectedDevice.kind === 'router'
-                        ? ['show ip int br', 'int gi0/0', 'no shutdown', 'int gi0/1']
-                        : selectedDevice.kind === 'switch'
-                          ? ['show vlan brief', 'show int trunk', 'int fa0/24', 'switchport mode trunk']
-                          : ['ipconfig', `ping ${pingTargetIp || '192.168.10.1'}`]
-                      ).map((cmd) => (
-                        <button
-                          key={cmd}
-                          type="button"
-                          onClick={() => setCliInput(cmd)}
-                          className="rounded-[6px] border border-[var(--hairline)] bg-[var(--shell-bg)] px-2 py-0.5 font-mono text-[10px] text-muted hover:text-ink cursor-pointer"
-                        >
-                          {cmd}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="py-10 text-center space-y-2">
-                <Cable className="mx-auto h-7 w-7 text-muted/60" />
-                <p className="text-sm font-medium text-ink">Chưa chọn thiết bị hay dây nối</p>
-                <p className="text-xs text-muted">
-                  Bấm vào bất kỳ thiết bị nào để chỉnh IP, bật/tắt cổng, chia VLAN, hoặc bấm vào sợi cáp để xem chẩn đoán đèn xanh/đỏ.
-                </p>
-              </div>
-            )}
-          </div>
-        </div>
+        {/* RIGHT: Split Inspector Component */}
+        <PacketInspector
+          devices={devices}
+          links={links}
+          autoMdix={autoMdix}
+          selectedDevice={selectedDevice}
+          selectedLink={selectedLink}
+          selectedLinkEval={selectedLinkEval}
+          inspectorTab={inspectorTab}
+          setInspectorTab={setInspectorTab}
+          onRemoveLink={handleRemoveLink}
+          onSwapLinkCable={handleSwapLinkCable}
+          onUpdateDevice={updateDevice}
+          cliLogs={cliLogs}
+          cliInput={cliInput}
+          setCliInput={setCliInput}
+          onRunCli={handleRunCli}
+          pingTargetIp={pingTargetIp}
+        />
       </div>
     </div>
   );

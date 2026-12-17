@@ -14,6 +14,8 @@ import {
   type DomainId,
 } from '@/data/blueprint';
 import { getExerciseCountsByObjective } from '@/data/exercises';
+import { PACKET_SCENARIOS } from '@/data/packetScenarios';
+import { PRACTICAL_LABS } from '@/data/practicalLabs';
 import { loadProgress, type StudyProgressState } from '@/lib/storage';
 import { withBase } from '@/lib/url';
 
@@ -88,7 +90,7 @@ export default function BlueprintMapView() {
             </div>
             <p className="text-sm text-muted">
               Độ phủ giáo trình: <strong className="text-ink tabular-nums">{summary.stage0Done}/{summary.stage0Total}</strong> bài Giai đoạn 0 và{' '}
-              <strong className="text-ink tabular-nums">{summary.officialDone}/{summary.officialTotal}</strong> mục tiêu đề thi chính thức (đủ 100% cả 5 Domain + 5 bài thực hành thực tế Optional).
+              <strong className="text-ink tabular-nums">{summary.officialDone}/{summary.officialTotal}</strong> mục tiêu đề thi chính thức (đủ 100% cả 5 Domain · {PACKET_SCENARIOS.length} lab đấu dây trực quan · {PRACTICAL_LABS.length} dự án thực chiến Optional).
             </p>
           </div>
           <div className="flex flex-wrap gap-2 shrink-0">
@@ -142,30 +144,36 @@ export default function BlueprintMapView() {
           ))}
         </div>
 
-        <div className="inline-flex items-center gap-1 rounded-[14px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-1">
-          {(['all', 'done', 'planned', 'needs-check'] as const).map((st) => {
-            const labels: Record<typeof st, string> = {
-              all: 'Mọi trạng thái',
-              done: 'Đã biên soạn',
-              planned: 'Chờ Bước 3',
-              'needs-check': 'Cần kiểm tra',
-            };
-            return (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setStatusFilter(st)}
-                className={`rounded-[9px] px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
-                  statusFilter === st
-                    ? 'bg-[var(--control-hover)] text-ink'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                {labels[st]}
-              </button>
-            );
-          })}
-        </div>
+        {(['done', 'planned', 'needs-check'] as const).filter((st) =>
+          BLUEPRINT_OBJECTIVES.some((o) => o.status === st)
+        ).length > 1 && (
+          <div className="inline-flex items-center gap-1 rounded-[14px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-1">
+            {(['all', 'done', 'planned', 'needs-check'] as const)
+              .filter((st) => st === 'all' || BLUEPRINT_OBJECTIVES.some((o) => o.status === st))
+              .map((st) => {
+                const labels: Record<typeof st, string> = {
+                  all: 'Mọi trạng thái',
+                  done: 'Đã biên soạn',
+                  planned: 'Chưa biên soạn',
+                  'needs-check': 'Cần kiểm tra',
+                };
+                return (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setStatusFilter(st)}
+                    className={`rounded-[9px] px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                      statusFilter === st
+                        ? 'bg-[var(--control-hover)] text-ink'
+                        : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    {labels[st]}
+                  </button>
+                );
+              })}
+          </div>
+        )}
       </div>
 
       {/* Coverage Matrix Table inside React Bits Pro Shell */}

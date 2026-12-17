@@ -23,6 +23,16 @@ export interface SubnetStats {
   bestStreak: number;
 }
 
+export interface ExamHistoryEntry {
+  id: string;
+  date: string;
+  mode: 'mini' | 'full';
+  scorePercent: number;
+  totalQuestions: number;
+  correctQuestions: number;
+  byDomain: Record<string, { correct: number; total: number }>;
+}
+
 export interface StudyProgressState {
   version: number;
   completedLessons: string[]; // lesson slugs
@@ -34,19 +44,23 @@ export interface StudyProgressState {
   flashcards: Record<string, FlashcardProgress>;
   notes: Record<string, string>; // keyed by lesson slug
   subnetStats: SubnetStats;
-  examHistory: {
-    id: string;
-    date: string;
-    mode: 'mini' | 'full';
-    scorePercent: number;
-    totalQuestions: number;
-    correctQuestions: number;
-    byDomain: Record<string, { correct: number; total: number }>;
-  }[];
+  examHistory: ExamHistoryEntry[];
   updatedAt: string;
 }
 
 const STORAGE_KEY = 'ccna_v2_study_progress_v1';
+
+function isPlainRecord(val: unknown): val is Record<string, unknown> {
+  return typeof val === 'object' && val !== null && !Array.isArray(val);
+}
+
+function toStringArray(val: unknown): string[] {
+  return Array.isArray(val) ? val.filter((v): v is string => typeof v === 'string') : [];
+}
+
+function toFiniteNumber(val: unknown, fallback = 0): number {
+  return typeof val === 'number' && Number.isFinite(val) ? val : fallback;
+}
 
 export function todayIso(): string {
   const d = new Date();
@@ -87,20 +101,102 @@ export function createEmptyProgress(): StudyProgressState {
   };
 }
 
+function sanitizeProgress(raw: unknown): StudyProgressState {
+  const empty = createEmptyProgress();
+  if (!isPlainRecord(raw)) return empty;
+
+  const practicalLabSteps: Record<string, string[]> = {};
+  if (isPlainRecord(raw.practicalLabSteps)) {
+    for (const [k, v] of Object.entries(raw.practicalLabSteps)) {
+      practicalLabSteps[k] = toStringArray(v);
+    }
+  }
+
+  const notes: Record<string, string> = {};
+  if (isPlainRecord(raw.notes)) {
+    for (const [k, v] of Object.entries(raw.notes)) {
+      if (typeof v === 'string') notes[k] = v;
+    }
+  }
+
+  const quizAttempts: Record<string, QuizAttempt> = {};
+  if (isPlainRecord(raw.quizAttempts)) {
+    for (const [k, v] of Object.entries(raw.quizAttempts)) {
+      if (isPlainRecord(v) && typeof v.questionId === 'string') {
+        quizAttempts[k] = {
+          questionId: v.questionId,
+          objectiveCode: typeof v.objectiveCode === 'string' ? v.objectiveCode : '',
+          correctCount: toFiniteNumber(v.correctCount),
+          wrongCount: toFiniteNumber(v.wrongCount),
+          lastCorrect: Boolean(v.lastCorrect),
+          lastAttemptAt: typeof v.lastAttemptAt === 'string' ? v.lastAttemptAt : empty.updatedAt,
+        };
+      }
+    }
+  }
+
+  const flashcards: Record<string, FlashcardProgress> = {};
+  if (isPlainRecord(raw.flashcards)) {
+    for (const [k, v] of Object.entries(raw.flashcards)) {
+      if (isPlainRecord(v) && typeof v.cardId === 'string' && typeof v.dueDate === 'string') {
+        flashcards[k] = {
+          cardId: v.cardId,
+          intervalDays: Math.max(0, toFiniteNumber(v.intervalDays)),
+          easeFactor: Math.max(1.3, toFiniteNumber(v.easeFactor, 2.5)),
+          repetitions: Math.max(0, toFiniteNumber(v.repetitions)),
+          dueDate: v.dueDate,
+          lastReviewed: typeof v.lastReviewed === 'string' ? v.lastReviewed : undefined,
+        };
+      }
+    }
+  }
+
+  const rawSub = isPlainRecord(raw.subnetStats) ? raw.subnetStats : {};
+  const subnetStats: SubnetStats = {
+    totalAnswered: Math.max(0, toFiniteNumber(rawSub.totalAnswered)),
+    totalCorrect: Math.max(0, toFiniteNumber(rawSub.totalCorrect)),
+    currentStreak: Math.max(0, toFiniteNumber(rawSub.currentStreak)),
+    bestStreak: Math.max(0, toFiniteNumber(rawSub.bestStreak)),
+  };
+
+  const examHistory: ExamHistoryEntry[] = Array.isArray(raw.examHistory)
+    ? raw.examHistory
+        .filter((e): e is Record<string, unknown> => isPlainRecord(e) && typeof e.id === 'string')
+        .map((e) => ({
+          id: e.id as string,
+          date: typeof e.date === 'string' ? e.date : todayIso(),
+          mode: e.mode === 'full' ? 'full' : 'mini',
+          scorePercent: toFiniteNumber(e.scorePercent),
+          totalQuestions: toFiniteNumber(e.totalQuestions),
+          correctQuestions: toFiniteNumber(e.correctQuestions),
+          byDomain: isPlainRecord(e.byDomain)
+            ? (e.byDomain as Record<string, { correct: number; total: number }>)
+            : {},
+        }))
+    : [];
+
+  return {
+    version: toFiniteNumber(raw.version, 1),
+    completedLessons: toStringArray(raw.completedLessons),
+    completedLabs: toStringArray(raw.completedLabs),
+    practicalLabSteps,
+    quizAttempts,
+    cliDrillsDone: toStringArray(raw.cliDrillsDone),
+    troubleshootDone: toStringArray(raw.troubleshootDone),
+    flashcards,
+    notes,
+    subnetStats,
+    examHistory,
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : empty.updatedAt,
+  };
+}
+
 export function loadProgress(): StudyProgressState {
   if (typeof window === 'undefined') return createEmptyProgress();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return createEmptyProgress();
-    const parsed = JSON.parse(raw) as Partial<StudyProgressState>;
-    return {
-      ...createEmptyProgress(),
-      ...parsed,
-      subnetStats: {
-        ...createEmptyProgress().subnetStats,
-        ...(parsed.subnetStats ?? {}),
-      },
-    };
+    return sanitizeProgress(JSON.parse(raw));
   } catch {
     return createEmptyProgress();
   }
@@ -112,7 +208,11 @@ export function saveProgress(state: StudyProgressState): void {
     ...state,
     updatedAt: new Date().toISOString(),
   };
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore QuotaExceededError / SecurityError in strict private browsing
+  }
   window.dispatchEvent(new CustomEvent('ccna-progress-updated', { detail: next }));
 }
 
@@ -277,22 +377,31 @@ export function exportProgressJson(): string {
 
 export function importProgressJson(jsonText: string): { ok: boolean; error?: string } {
   try {
-    const parsed = JSON.parse(jsonText) as Partial<StudyProgressState>;
-    if (typeof parsed !== 'object' || parsed === null) {
+    const parsed: unknown = JSON.parse(jsonText);
+    if (!isPlainRecord(parsed)) {
       return { ok: false, error: 'File JSON không đúng định dạng đối tượng.' };
     }
-    if (!Array.isArray(parsed.completedLessons) && typeof parsed.flashcards !== 'object') {
+
+    const arrayKeys = ['completedLessons', 'completedLabs', 'cliDrillsDone', 'troubleshootDone', 'examHistory'];
+    const objectKeys = ['flashcards', 'quizAttempts', 'notes', 'practicalLabSteps', 'subnetStats'];
+
+    const hasKnownKey = [...arrayKeys, ...objectKeys].some((k) => k in parsed);
+    if (!hasKnownKey) {
       return { ok: false, error: 'File không có dữ liệu tiến độ học CCNA hợp lệ.' };
     }
-    const merged: StudyProgressState = {
-      ...createEmptyProgress(),
-      ...parsed,
-      subnetStats: {
-        ...createEmptyProgress().subnetStats,
-        ...(parsed.subnetStats ?? {}),
-      },
-    };
-    saveProgress(merged);
+
+    for (const k of arrayKeys) {
+      if (k in parsed && !Array.isArray(parsed[k])) {
+        return { ok: false, error: `Trường "${k}" trong file backup không đúng định dạng danh sách.` };
+      }
+    }
+    for (const k of objectKeys) {
+      if (k in parsed && !isPlainRecord(parsed[k])) {
+        return { ok: false, error: `Trường "${k}" trong file backup không đúng định dạng đối tượng.` };
+      }
+    }
+
+    saveProgress(sanitizeProgress(parsed));
     return { ok: true };
   } catch {
     return { ok: false, error: 'Không thể phân tích cú pháp JSON. Hãy kiểm tra lại file backup.' };

@@ -15,7 +15,6 @@ import { ALL_QUIZZES, type QuizQuestion } from '@/data/exercises';
 import CiscoCliBlock from './CiscoCliBlock';
 import {
   loadProgress,
-  recordQuizResult,
   saveProgress,
   todayIso,
   type StudyProgressState,
@@ -93,6 +92,10 @@ export default function ExamSimulator() {
     const byDomain: Record<string, { correct: number; total: number }> = {};
     let correct = 0;
 
+    const state = loadProgress();
+    const nowIso = new Date().toISOString();
+    const nextQuizAttempts = { ...state.quizAttempts };
+
     qs.forEach((q) => {
       if (!byDomain[q.domainId]) byDomain[q.domainId] = { correct: 0, total: 0 };
       byDomain[q.domainId].total += 1;
@@ -102,24 +105,38 @@ export default function ExamSimulator() {
         byDomain[q.domainId].correct += 1;
       }
       if (ans[q.id]) {
-        recordQuizResult(q.id, q.objectiveCode, isRight);
+        const prev = nextQuizAttempts[q.id];
+        nextQuizAttempts[q.id] = {
+          questionId: q.id,
+          objectiveCode: q.objectiveCode,
+          correctCount: (prev?.correctCount ?? 0) + (isRight ? 1 : 0),
+          wrongCount: (prev?.wrongCount ?? 0) + (isRight ? 0 : 1),
+          lastCorrect: isRight,
+          lastAttemptAt: nowIso,
+        };
       }
     });
 
     const scorePercent = qs.length === 0 ? 0 : Math.round((correct / qs.length) * 100);
-    const state = loadProgress();
-    state.examHistory.unshift({
-      id: `exam-${Date.now()}`,
-      date: todayIso(),
-      mode: modeRef.current,
-      scorePercent,
-      totalQuestions: qs.length,
-      correctQuestions: correct,
-      byDomain,
+    const nextHistory = [
+      {
+        id: `exam-${Date.now()}`,
+        date: todayIso(),
+        mode: modeRef.current,
+        scorePercent,
+        totalQuestions: qs.length,
+        correctQuestions: correct,
+        byDomain,
+      },
+      ...state.examHistory,
+    ].slice(0, 15);
+
+    saveProgress({
+      ...state,
+      quizAttempts: nextQuizAttempts,
+      examHistory: nextHistory,
     });
-    state.examHistory = state.examHistory.slice(0, 15);
-    saveProgress(state);
-    setHistory(state.examHistory);
+    setHistory(nextHistory);
     setPhase('result');
   };
 

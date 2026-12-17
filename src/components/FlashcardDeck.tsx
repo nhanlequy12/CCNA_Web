@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, RotateCw } from 'lucide-react';
-import { ALL_FLASHCARDS } from '@/data/exercises';
+import { ALL_FLASHCARDS, type FlashcardItem } from '@/data/exercises';
 import { DOMAINS, type DomainId } from '@/data/blueprint';
 import {
   loadProgress,
@@ -10,37 +10,67 @@ import {
 } from '@/lib/storage';
 import { withBase } from '@/lib/url';
 
+function buildQueueIds(
+  progress: StudyProgressState,
+  domainFilter: DomainId | 'all',
+  onlyDue: boolean
+): string[] {
+  const today = todayIso();
+  return ALL_FLASHCARDS.filter((card) => {
+    if (domainFilter !== 'all' && card.domainId !== domainFilter) return false;
+    if (!onlyDue) return true;
+    const st = progress.flashcards[card.id];
+    return !st || st.dueDate <= today;
+  }).map((c) => c.id);
+}
+
+const CARD_BY_ID = new Map<string, FlashcardItem>(ALL_FLASHCARDS.map((c) => [c.id, c]));
+
 export default function FlashcardDeck() {
   const [domainFilter, setDomainFilter] = useState<DomainId | 'all'>('all');
   const [onlyDue, setOnlyDue] = useState(true);
   const [progress, setProgress] = useState<StudyProgressState | null>(null);
+  const [queueIds, setQueueIds] = useState<string[]>([]);
   const [flipped, setFlipped] = useState(false);
   const [sessionReviewed, setSessionReviewed] = useState(0);
 
   useEffect(() => {
-    setProgress(loadProgress());
+    const p = loadProgress();
+    setProgress(p);
+    setQueueIds(buildQueueIds(p, 'all', true));
   }, []);
 
-  const deck = useMemo(() => {
-    if (!progress) return [];
-    const today = todayIso();
-    return ALL_FLASHCARDS.filter((card) => {
-      if (domainFilter !== 'all' && card.domainId !== domainFilter) return false;
-      if (!onlyDue) return true;
-      const st = progress.flashcards[card.id];
-      return !st || st.dueDate <= today;
-    });
-  }, [progress, domainFilter, onlyDue]);
+  const resetQueue = useCallback(
+    (nextDomain: DomainId | 'all', nextOnlyDue: boolean, prog: StudyProgressState | null) => {
+      if (!prog) return;
+      setQueueIds(buildQueueIds(prog, nextDomain, nextOnlyDue));
+      setFlipped(false);
+    },
+    []
+  );
 
-  const currentCard = deck[0];
+  const dueCountForFilter = useMemo(() => {
+    if (!progress) return 0;
+    return buildQueueIds(progress, domainFilter, true).length;
+  }, [progress, domainFilter]);
 
-  const handleRate = (quality: 1 | 3 | 4 | 5) => {
-    if (!currentCard) return;
-    const next = reviewFlashcard(currentCard.id, quality);
-    setProgress(next);
-    setFlipped(false);
-    setSessionReviewed((n) => n + 1);
-  };
+  const currentCard = queueIds.length > 0 ? CARD_BY_ID.get(queueIds[0]) : undefined;
+
+  const handleRate = useCallback(
+    (quality: 1 | 3 | 4 | 5) => {
+      if (!currentCard) return;
+      const next = reviewFlashcard(currentCard.id, quality);
+      setProgress(next);
+      setQueueIds((prev) => {
+        const [, ...rest] = prev;
+        // "1 · Quên" moves the card to the end of the session queue instead of trapping the user on index 0
+        return quality === 1 ? [...rest, currentCard.id] : rest;
+      });
+      setFlipped(false);
+      setSessionReviewed((n) => n + 1);
+    },
+    [currentCard]
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -57,7 +87,7 @@ export default function FlashcardDeck() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [flipped, currentCard]);
+  }, [flipped, handleRate]);
 
   if (!progress) {
     return <p className="text-sm text-muted">Đang tải bộ thẻ…</p>;
@@ -72,7 +102,7 @@ export default function FlashcardDeck() {
             type="button"
             onClick={() => {
               setDomainFilter('all');
-              setFlipped(false);
+              resetQueue('all', onlyDue, progress);
             }}
             className={`rounded-[9px] px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
               domainFilter === 'all'
@@ -88,7 +118,7 @@ export default function FlashcardDeck() {
               type="button"
               onClick={() => {
                 setDomainFilter(d.id);
-                setFlipped(false);
+                resetQueue(d.id, onlyDue, progress);
               }}
               className={`rounded-[9px] px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                 domainFilter === d.id
@@ -106,12 +136,13 @@ export default function FlashcardDeck() {
             type="checkbox"
             checked={onlyDue}
             onChange={(e) => {
-              setOnlyDue(e.target.checked);
-              setFlipped(false);
+              const checked = e.target.checked;
+              setOnlyDue(checked);
+              resetQueue(domainFilter, checked, progress);
             }}
             className="rounded border-[var(--hairline)] accent-[#3B82F6]"
           />
-          Chỉ hiện thẻ đến hạn ({deck.length})
+          Chỉ hiện thẻ đến hạn ({dueCountForFilter})
         </label>
       </div>
 
@@ -121,17 +152,22 @@ export default function FlashcardDeck() {
           <div className="rbp-inner-lg p-12 text-center space-y-4">
             <CheckCircle2 className="mx-auto h-10 w-10 text-[var(--status-ok)]" />
             <h2 className="text-xl font-semibold tracking-[-0.025em] text-ink">
-              Bạn đã ôn hết thẻ đến hạn hôm nay!
+              {onlyDue
+                ? 'Bạn đã ôn hết thẻ đến hạn hôm nay!'
+                : 'Bạn đã đi hết lượt toàn bộ bộ thẻ đang chọn!'}
             </h2>
             <p className="text-sm text-muted">
               Phiên này bạn đã ôn <strong className="text-ink tabular-nums">{sessionReviewed}</strong> thẻ. Thuật toán SM-2 sẽ nhắc lại đúng lúc trước khi quên.
             </p>
             <button
               type="button"
-              onClick={() => setOnlyDue(false)}
+              onClick={() => {
+                setOnlyDue(false);
+                resetQueue(domainFilter, false, progress);
+              }}
               className="rbp-btn-primary h-10 rounded-[10px] px-5 text-xs"
             >
-              Xem lại toàn bộ bộ thẻ ({ALL_FLASHCARDS.length} thẻ)
+              Ôn lại toàn bộ bộ thẻ ({domainFilter === 'all' ? ALL_FLASHCARDS.length : buildQueueIds(progress, domainFilter, false).length} thẻ)
             </button>
           </div>
         </div>
@@ -139,7 +175,7 @@ export default function FlashcardDeck() {
         <div className="space-y-4">
           <div className="flex items-center justify-between text-xs text-muted font-mono tabular-nums">
             <span>
-              Hàng đợi: <strong className="text-ink">{deck.length}</strong> thẻ
+              Còn lại trong phiên: <strong className="text-ink">{queueIds.length}</strong> thẻ
             </span>
             <span>Đã ôn phiên này: {sessionReviewed}</span>
           </div>
@@ -199,7 +235,7 @@ export default function FlashcardDeck() {
                 className="rounded-[14px] border border-rose-500/30 bg-[var(--status-err-soft)] px-3 py-3 text-center transition-opacity hover:opacity-90 cursor-pointer"
               >
                 <div className="text-sm font-semibold text-[var(--status-err)]">1 · Quên</div>
-                <div className="mt-0.5 text-[11px] text-muted">Ôn lại ngay</div>
+                <div className="mt-0.5 text-[11px] text-muted">Đẩy cuối phiên ôn lại</div>
               </button>
               <button
                 type="button"
