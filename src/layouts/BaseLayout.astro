@@ -10,6 +10,7 @@ import '@/styles/global.css';
 import HeaderNav from '@/components/rbp/HeaderNav';
 import PacketCursorFX from '@/components/rbp/PacketCursorFX';
 import ScrollTelemetryBar from '@/components/rbp/ScrollTelemetryBar';
+import TacticalHudOverlay from '@/components/rbp/TacticalHudOverlay';
 import ThemeSwitcher from '@/components/rbp/ThemeSwitcher';
 import { withBase } from '@/lib/url';
 
@@ -59,6 +60,7 @@ const swUrl = withBase('/sw.js');
     <HeaderNav client:load activeNav={activeNav} />
     <ScrollTelemetryBar client:load />
     <PacketCursorFX client:idle />
+    <TacticalHudOverlay client:idle />
 
     <main class="flex-1 pt-[105px]">
       <slot />
@@ -228,6 +230,20 @@ const swUrl = withBase('/sw.js');
             try {
               await navigator.clipboard.writeText(textToCopy);
               copyBtn.textContent = 'Đã copy';
+              bar.classList.remove('ccna-cli-copied');
+              void bar.offsetWidth;
+              bar.classList.add('ccna-cli-copied');
+              const rect = copyBtn.getBoundingClientRect();
+              window.dispatchEvent(
+                new CustomEvent('ccna-fx-pulse', {
+                  detail: {
+                    x: rect.left + rect.width / 2,
+                    y: rect.top + rect.height / 2,
+                    label: isCisco ? 'TX · IOS CLI' : 'COPIED · OK',
+                    kind: 'ok',
+                  },
+                })
+              );
               setTimeout(() => {
                 copyBtn.textContent = 'Copy';
               }, 1600);

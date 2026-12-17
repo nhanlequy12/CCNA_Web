@@ -494,9 +494,176 @@
   pointer-events: none;
 }
 
+/* 6. Text Selection (`bôi đen`) CCNA X-Ray Pill */
+@keyframes ccna-hud-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.95);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.ccna-sel-hud {
+  position: fixed;
+  z-index: 80;
+}
+
+.ccna-sel-hud__inner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: 13px;
+  border: 1px solid var(--hairline-strong);
+  background-color: color-mix(in oklab, var(--bg) 94%, transparent);
+  backdrop-filter: blur(12px);
+  padding: 0.45rem 0.55rem 0.45rem 0.65rem;
+  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.24), 0 0 0 1px rgba(56, 189, 248, 0.14);
+  animation: ccna-hud-pop 190ms var(--ease-out) both;
+}
+
+/* 7. Right-Click (`chuột phải`) Tactical Radial Command Wheel */
+@keyframes ccna-wheel-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ccna-node-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(calc(var(--wx) * 0.42), calc(var(--wy) * 0.42), 0) scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate3d(var(--wx), var(--wy), 0) scale(1);
+  }
+}
+
+.ccna-radial-wheel {
+  position: fixed;
+  z-index: 85;
+  width: 0;
+  height: 0;
+  animation: ccna-wheel-in 170ms var(--ease-out) both;
+}
+
+.ccna-radial-hub {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 86px;
+  height: 86px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background-color: color-mix(in oklab, var(--bg) 95%, transparent);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  box-shadow: 0 10px 28px -8px rgba(15, 23, 42, 0.26);
+  cursor: pointer;
+  transition-property: border-color, transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.ccna-radial-hub:active {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+
+.ccna-radial-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background-color: color-mix(in oklab, var(--bg) 96%, transparent);
+  color: var(--fg);
+  box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.22);
+  cursor: pointer;
+  transform: translate(-50%, -50%) translate3d(var(--wx), var(--wy), 0) scale(1);
+  animation: ccna-node-in 210ms var(--ease-out) both;
+  animation-delay: calc(var(--wi, 0) * 18ms);
+  transition-property: background-color, border-color, color, transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+}
+
+.ccna-radial-node[data-active='true'] {
+  border-color: var(--accent-blue);
+  background-color: var(--fg);
+  color: var(--bg);
+  transform: translate(-50%, -50%) translate3d(var(--wx), var(--wy), 0) scale(1.09);
+}
+
+/* 8. 3D Hardware Blade Tilt & CLI Copy Optical Sweep */
+[data-tilt-card] {
+  transform-style: preserve-3d;
+  transition-property: transform;
+  transition-duration: 320ms;
+  transition-timing-function: var(--ease-out);
+}
+
+[data-tilt-card][data-tilting='true'] {
+  transition-duration: 90ms;
+}
+
+@keyframes ccna-cli-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.cisco-code-bar {
+  position: relative;
+  overflow: hidden;
+}
+
+.cisco-code-bar.ccna-cli-copied::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(52, 211, 153, 0.32) 50%, transparent 100%);
+  animation: ccna-cli-sweep 520ms var(--ease-out) forwards;
+  pointer-events: none;
+}
+
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .ccna-cursor-fx {
     display: none;
+  }
+  [data-tilt-card] {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ccna-sel-hud__inner,
+  .ccna-radial-wheel,
+  .ccna-radial-node,
+  .cisco-code-bar.ccna-cli-copied::after {
+    animation: none;
   }
 }
 

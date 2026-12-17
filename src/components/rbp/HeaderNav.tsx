@@ -147,7 +147,10 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
                 <circle cx="12" cy="12" r="2" fill="currentColor" />
               </svg>
               <span className="text-[15px] font-semibold tracking-[-0.02em]">CCNA Bits</span>
-              <span className="inline-flex items-center rounded-[7px] border border-blue-500/40 bg-blue-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--accent-blue)]">
+              <span
+                data-cipher="true"
+                className="inline-flex items-center rounded-[7px] border border-blue-500/40 bg-blue-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--accent-blue)]"
+              >
                 v2.0
               </span>
             </a>

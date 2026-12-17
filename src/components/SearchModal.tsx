@@ -36,8 +36,19 @@ export default function SearchModal() {
         setOpen(false);
       }
     };
+    const onOpenSearch = (e: Event) => {
+      const custom = e as CustomEvent<{ query?: string }>;
+      if (typeof custom.detail?.query === 'string') {
+        setQuery(custom.detail.query);
+      }
+      setOpen(true);
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('ccna-open-search', onOpenSearch);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('ccna-open-search', onOpenSearch);
+    };
   }, []);
 
   useEffect(() => {

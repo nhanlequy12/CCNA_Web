@@ -253,7 +253,7 @@ export default function DashboardView() {
           </p>
 
           <p className="hidden sm:block pt-1 font-mono text-[11px] text-muted/75">
-            Mẹo: nhấp vào nền lưới mạng để bắn sóng radar ICMP Ping
+            Mẹo: click hoặc giữ chuột để bắn mạch ASIC · chuột phải mở vòng lệnh · bôi đen chữ để giải mã CCNA
           </p>
         </div>
       </section>
@@ -299,14 +299,14 @@ export default function DashboardView() {
                     className="ccna-rack-card group flex flex-col justify-between gap-5"
                   >
                     {/* Stacked-Deck Top Silhouette Preview */}
-                    <div className="rbp-deck-card">
+                    <div className="rbp-deck-card" data-tilt-card="true">
                       <div className="relative h-32 overflow-hidden rounded-[14px] border border-[var(--hairline)] bg-[var(--cli-bg)] p-3.5 flex flex-col justify-between transition-colors group-hover:border-[var(--hairline-strong)]">
                         <div
                           className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full blur-2xl opacity-30 transition-opacity group-hover:opacity-55"
                           style={{ backgroundColor: preview.accent }}
                         />
                         <div className="flex items-center justify-between">
-                          <span className="font-mono text-[10px] font-semibold text-white/55">
+                          <span data-cipher="true" className="font-mono text-[10px] font-semibold text-white/55">
                             {preview.badge}
                           </span>
                           <span
