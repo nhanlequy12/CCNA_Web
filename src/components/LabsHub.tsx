@@ -1,11 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Cable, FlaskConical } from 'lucide-react';
-import { PACKET_SCENARIOS } from '@/data/packetScenarios';
-import { PRACTICAL_LABS } from '@/data/practicalLabs';
 import PacketLabSimulator from './PacketLabSimulator';
-import PracticalLabsView from './PracticalLabsView';
 
-export default function LabsHub() {
+const PracticalLabsView = lazy(() => import('./PracticalLabsView'));
+
+interface Props {
+  scenarioCount?: number;
+  practicalLabCount?: number;
+}
+
+export default function LabsHub({ scenarioCount = 18, practicalLabCount = 15 }: Props) {
   const [mode, setMode] = useState<'simulator' | 'projects'>('simulator');
 
   useEffect(() => {
@@ -28,7 +32,7 @@ export default function LabsHub() {
           }`}
         >
           <Cable className="h-4 w-4" />
-          Phòng Lab đấu dây mạng ({PACKET_SCENARIOS.length} kịch bản)
+          Phòng Lab đấu dây mạng ({scenarioCount} kịch bản)
         </button>
 
         <button
@@ -41,11 +45,25 @@ export default function LabsHub() {
           }`}
         >
           <FlaskConical className="h-4 w-4" />
-          {PRACTICAL_LABS.length} Dự án thực chiến doanh nghiệp (Optional)
+          {practicalLabCount} Dự án thực chiến doanh nghiệp (Optional)
         </button>
       </div>
 
-      {mode === 'simulator' ? <PacketLabSimulator /> : <PracticalLabsView />}
+      {mode === 'simulator' ? (
+        <PacketLabSimulator />
+      ) : (
+        <Suspense
+          fallback={
+            <div className="rbp-shell-lg">
+              <div className="rbp-inner-lg p-8 text-center text-sm text-muted">
+                Đang tải {practicalLabCount} dự án thực chiến doanh nghiệp…
+              </div>
+            </div>
+          }
+        >
+          <PracticalLabsView />
+        </Suspense>
+      )}
     </div>
   );
 }

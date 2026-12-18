@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import LabsHub from '@/components/LabsHub';
+import { PACKET_SCENARIOS } from '@/data/packetScenarios';
+import { PRACTICAL_LABS } from '@/data/practicalLabs';
 ---
 
 <BaseLayout
   title="Phòng Lab Đấu Dây & Thực Hành Thực Tế"
-  description="Thực hành gắn dây mạng trực quan kiểu Cisco Packet Tracer ngay trên trình duyệt (Straight-Through, Crossover, Fiber, Console, VLAN/Trunk, Ping mô phỏng) và 5 dự án doanh nghiệp Optional."
+  description="Thực hành gắn dây mạng trực quan kiểu Cisco Packet Tracer ngay trên trình duyệt (Straight-Through, Crossover, Fiber, Console, VLAN/Trunk, Ping mô phỏng) và 15 dự án doanh nghiệp Optional."
   activeNav="labs"
 >
   <div class="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12 space-y-8">
@@ -17,10 +19,14 @@ import LabsHub from '@/components/LabsHub';
         Phòng Lab Thực Hành Mạng
       </h1>
       <p class="text-[14px] sm:text-[15px] leading-relaxed text-muted">
-        Tự tay gắn từng loại cáp thực tế (Straight-Through, Crossover, Fiber SFP, Console), bật cổng Router (<code class="font-mono text-xs text-ink">no shutdown</code>), chia VLAN/Trunk và xem gói tin Ping chạy qua hệ thống qua 18 kịch bản tương tác — kèm 15 dự án thực chiến Optional phủ kín từ GĐ 0 đến Domain 5.
+        Tự tay gắn từng loại cáp thực tế (Straight-Through, Crossover, Fiber SFP, Console), bật cổng Router (<code class="font-mono text-xs text-ink">no shutdown</code>), chia VLAN/Trunk và xem gói tin Ping chạy qua hệ thống qua {PACKET_SCENARIOS.length} kịch bản tương tác — kèm {PRACTICAL_LABS.length} dự án thực chiến Optional phủ kín từ GĐ 0 đến Domain 5.
       </p>
     </header>
 
-    <LabsHub client:load />
+    <LabsHub
+      client:load
+      scenarioCount={PACKET_SCENARIOS.length}
+      practicalLabCount={PRACTICAL_LABS.length}
+    />
   </div>
 </BaseLayout>

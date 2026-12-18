@@ -940,6 +940,8 @@
   border: 1px solid var(--hairline);
   background: var(--shell-bg);
   padding: 1.15rem 1.35rem;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
 }
 
 .lesson-sec[data-sec="8"] > h2 {

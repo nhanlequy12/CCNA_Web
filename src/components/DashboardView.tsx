@@ -21,7 +21,7 @@ import {
   WEEKLY_ROADMAP,
   type DomainId,
 } from '@/data/blueprint';
-import { ALL_FLASHCARDS, ALL_QUIZZES, ALL_TROUBLESHOOT } from '@/data/exercises';
+import type { QuizQuestion } from '@/data/exercises';
 import {
   createEmptyProgress,
   exportProgressJson,
@@ -73,8 +73,19 @@ const DOMAIN_MINI_PREVIEW: Record<
   },
 };
 
-export default function DashboardView() {
+interface DashboardProps {
+  quizCount: number;
+  troubleshootCount: number;
+  flashcardIds: string[];
+}
+
+export default function DashboardView({
+  quizCount,
+  troubleshootCount,
+  flashcardIds,
+}: DashboardProps) {
   const [progress, setProgress] = useState<StudyProgressState | null>(null);
+  const [quizCatalog, setQuizCatalog] = useState<QuizQuestion[] | null>(null);
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [openWeek, setOpenWeek] = useState<number>(1);
   const [showAllWeeks, setShowAllWeeks] = useState(false);
@@ -111,6 +122,22 @@ export default function DashboardView() {
     return () => window.removeEventListener('ccna-progress-updated', handler);
   }, []);
 
+  // Lazy-load 185 KB exercises dataset ONLY when user actually has wrong quiz attempts to review
+  useEffect(() => {
+    if (!progress || quizCatalog) return;
+    const hasWrong = Object.values(progress.quizAttempts).some((a) => a.wrongCount > 0);
+    if (!hasWrong) return;
+    let cancelled = false;
+    import('@/data/exercises')
+      .then((mod) => {
+        if (!cancelled) setQuizCatalog(mod.ALL_QUIZZES);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [progress, quizCatalog]);
+
   const stats = useMemo(() => {
     const p = progress ?? createEmptyProgress();
     const today = todayIso();
@@ -129,20 +156,22 @@ export default function DashboardView() {
       };
     });
 
-    const dueFlashcardsCount = ALL_FLASHCARDS.filter((card) => {
-      const st = p.flashcards[card.id];
+    const dueFlashcardsCount = flashcardIds.filter((cardId) => {
+      const st = p.flashcards[cardId];
       return !st || st.dueDate <= today;
     }).length;
 
-    const weakQuestions = Object.values(p.quizAttempts)
-      .filter((a) => a.wrongCount > 0)
-      .sort((a, b) => b.wrongCount - a.wrongCount)
-      .slice(0, 5)
-      .map((attempt) => ({
-        attempt,
-        question: ALL_QUIZZES.find((q) => q.id === attempt.questionId),
-      }))
-      .filter((item) => Boolean(item.question));
+    const weakQuestions = quizCatalog
+      ? Object.values(p.quizAttempts)
+          .filter((a) => a.wrongCount > 0)
+          .sort((a, b) => b.wrongCount - a.wrongCount)
+          .slice(0, 5)
+          .map((attempt) => ({
+            attempt,
+            question: quizCatalog.find((q) => q.id === attempt.questionId),
+          }))
+          .filter((item) => Boolean(item.question))
+      : [];
 
     const totalAuthored = BLUEPRINT_OBJECTIVES.filter((o) => o.lessonSlug !== null).length;
     const totalDone = p.completedLessons.length;
@@ -164,7 +193,7 @@ export default function DashboardView() {
       nextLesson,
       subnetAcc,
     };
-  }, [progress]);
+  }, [progress, flashcardIds, quizCatalog]);
 
   const handleExport = () => {
     const json = exportProgressJson();
@@ -247,9 +276,9 @@ export default function DashboardView() {
 
           <p className="rbp-animate-rise rbp-delay-3 pt-1 text-xs sm:text-[13px] text-muted tabular-nums">
             Trọn bộ <strong className="font-medium text-ink">{stats.totalAuthored}/35</strong> bài (Giai đoạn 0 nền tảng 0.1–0.6 &amp; 5 Domain) ·{' '}
-            <strong className="font-medium text-ink">{ALL_QUIZZES.length}</strong> trắc nghiệm ·{' '}
-            <strong className="font-medium text-ink">{ALL_TROUBLESHOOT.length}</strong> troubleshoot ·{' '}
-            <strong className="font-medium text-ink">{ALL_FLASHCARDS.length}</strong> flashcard SM-2
+            <strong className="font-medium text-ink">{quizCount}</strong> trắc nghiệm ·{' '}
+            <strong className="font-medium text-ink">{troubleshootCount}</strong> troubleshoot ·{' '}
+            <strong className="font-medium text-ink">{flashcardIds.length}</strong> flashcard SM-2
           </p>
 
           <p className="hidden sm:block pt-1 font-mono text-[11px] text-muted/75">
@@ -408,7 +437,7 @@ export default function DashboardView() {
                       {stats.dueFlashcardsCount}
                     </span>
                     <div className="text-right text-xs text-muted tabular-nums">
-                      <div>/{ALL_FLASHCARDS.length} thẻ</div>
+                      <div>/{flashcardIds.length} thẻ</div>
                       <div>đến hạn hôm nay</div>
                     </div>
                   </div>

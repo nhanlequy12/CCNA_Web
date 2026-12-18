@@ -12,9 +12,23 @@ import {
   Sun,
   Target,
 } from 'lucide-react';
-import { GLOSSARY } from '@/data/glossary';
+import type { GlossaryEntry } from '@/data/glossary';
 import { getSavedTheme, resolveIsDark, THEME_EVENT, toggleThemeWithWave } from '@/lib/theme';
 import { withBase } from '@/lib/url';
+
+let glossaryCache: GlossaryEntry[] | null = null;
+let glossaryPromise: Promise<GlossaryEntry[]> | null = null;
+
+function loadGlossary(): Promise<GlossaryEntry[]> {
+  if (glossaryCache) return Promise.resolve(glossaryCache);
+  if (!glossaryPromise) {
+    glossaryPromise = import('@/data/glossary').then((m) => {
+      glossaryCache = m.GLOSSARY;
+      return m.GLOSSARY;
+    });
+  }
+  return glossaryPromise;
+}
 
 interface SelectionHudState {
   text: string;
@@ -86,10 +100,14 @@ function emitFxPulse(x: number, y: number, label: string, kind: 'ok' | 'info' | 
   );
 }
 
-function analyzeSelection(rawText: string): {
+function analyzeSelection(
+  rawText: string,
+  glossary: GlossaryEntry[] | null
+): {
   badge: string;
   headline: string;
   subline?: string;
+  needsGlossary?: boolean;
 } {
   const clean = rawText.trim().replace(/^["'`([{\s]+|["'`)\]},.;:!?\s]+$/g, '');
 
@@ -161,10 +179,18 @@ function analyzeSelection(rawText: string): {
     }
   }
 
-  // 5. Instant CCNA Glossary match (acronyms & terms)
+  // 5. Instant CCNA Glossary match (lazy-loaded once on first non-numeric text highlight)
   if (clean.length >= 2 && clean.length <= 40) {
+    if (!glossary) {
+      const bytes = new TextEncoder().encode(rawText.trim()).length;
+      return {
+        badge: `FRAME · ${bytes}B`,
+        headline: rawText.trim().length > 34 ? `${rawText.trim().slice(0, 34)}…` : rawText.trim(),
+        needsGlossary: true,
+      };
+    }
     const needle = normalizeTerm(clean);
-    const hit = GLOSSARY.find((entry) => {
+    const hit = glossary.find((entry) => {
       const full = normalizeTerm(entry.term);
       const shortTerm = full.split('(')[0].trim();
       return (
@@ -260,7 +286,7 @@ export default function TacticalHudOverlay() {
       const flipBelow = rect.top < 175;
       const y = flipBelow ? rect.bottom + 14 : rect.top - 14;
       const bytes = new TextEncoder().encode(text).length;
-      const info = analyzeSelection(text);
+      const info = analyzeSelection(text, glossaryCache);
 
       setCopiedSel(false);
       setSelectionHud({
@@ -273,6 +299,24 @@ export default function TacticalHudOverlay() {
         headline: info.headline,
         subline: info.subline,
       });
+
+      if (info.needsGlossary) {
+        loadGlossary()
+          .then((list) => {
+            const enriched = analyzeSelection(text, list);
+            setSelectionHud((prev) =>
+              prev && prev.text === text
+                ? {
+                    ...prev,
+                    badge: enriched.badge,
+                    headline: enriched.headline,
+                    subline: enriched.subline,
+                  }
+                : prev
+            );
+          })
+          .catch(() => {});
+      }
     };
 
     let timer = 0;

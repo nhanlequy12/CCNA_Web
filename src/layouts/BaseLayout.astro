@@ -1,12 +1,18 @@
 ---
-import '@fontsource/be-vietnam-pro/400.css';
-import '@fontsource/be-vietnam-pro/500.css';
-import '@fontsource/be-vietnam-pro/600.css';
-import '@fontsource/be-vietnam-pro/700.css';
-import '@fontsource/jetbrains-mono/400.css';
-import '@fontsource/jetbrains-mono/500.css';
-import '@fontsource/jetbrains-mono/600.css';
+import '@fontsource/be-vietnam-pro/latin-400.css';
+import '@fontsource/be-vietnam-pro/vietnamese-400.css';
+import '@fontsource/be-vietnam-pro/latin-500.css';
+import '@fontsource/be-vietnam-pro/vietnamese-500.css';
+import '@fontsource/be-vietnam-pro/latin-600.css';
+import '@fontsource/be-vietnam-pro/vietnamese-600.css';
+import '@fontsource/be-vietnam-pro/latin-700.css';
+import '@fontsource/be-vietnam-pro/vietnamese-700.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/vietnamese-400.css';
+import '@fontsource/jetbrains-mono/latin-600.css';
+import '@fontsource/jetbrains-mono/vietnamese-600.css';
 import '@/styles/global.css';
+import { BLUEPRINT_OBJECTIVES } from '@/data/blueprint';
 import HeaderNav from '@/components/rbp/HeaderNav';
 import PacketCursorFX from '@/components/rbp/PacketCursorFX';
 import ScrollTelemetryBar from '@/components/rbp/ScrollTelemetryBar';
@@ -27,6 +33,10 @@ const {
 } = Astro.props;
 
 const swUrl = withBase('/sw.js');
+const lessonOrder: [string, string][] = BLUEPRINT_OBJECTIVES.filter((o) => o.lessonSlug).map((o) => [
+  o.code,
+  o.lessonSlug!,
+]);
 ---
 
 <!doctype html>
@@ -57,8 +67,8 @@ const swUrl = withBase('/sw.js');
     </script>
   </head>
   <body class="min-h-screen bg-[var(--bg)] text-ink flex flex-col">
-    <HeaderNav client:load activeNav={activeNav} />
-    <ScrollTelemetryBar client:load />
+    <HeaderNav client:load activeNav={activeNav} lessonOrder={lessonOrder} />
+    <ScrollTelemetryBar client:idle />
     <PacketCursorFX client:idle />
     <TacticalHudOverlay client:idle />
 
@@ -140,7 +150,7 @@ const swUrl = withBase('/sw.js');
             <p class="text-xs text-muted">
               CCNA 200-301 v2.0 Personal Study Hub · Áp dụng đề thi từ 03/02/2027 · Offline-first.
             </p>
-            <ThemeSwitcher client:load />
+            <ThemeSwitcher client:visible />
           </div>
         </div>
       </div>

@@ -1,8 +1,16 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import DashboardView from '@/components/DashboardView';
+import { ALL_FLASHCARDS, ALL_QUIZZES, ALL_TROUBLESHOOT } from '@/data/exercises';
+
+const flashcardIds = ALL_FLASHCARDS.map((c) => c.id);
 ---
 
 <BaseLayout title="Tổng quan học tập" activeNav="home">
-  <DashboardView client:load />
+  <DashboardView
+    client:load
+    quizCount={ALL_QUIZZES.length}
+    troubleshootCount={ALL_TROUBLESHOOT.length}
+    flashcardIds={flashcardIds}
+  />
 </BaseLayout>

@@ -17,13 +17,13 @@ import {
   X,
 } from 'lucide-react';
 import SearchModal from '@/components/SearchModal';
-import { BLUEPRINT_OBJECTIVES } from '@/data/blueprint';
 import { loadProgress } from '@/lib/storage';
 import { getSavedTheme, resolveIsDark, THEME_EVENT, toggleThemeWithWave } from '@/lib/theme';
 import { withBase } from '@/lib/url';
 
 interface Props {
   activeNav?: string;
+  lessonOrder?: [code: string, slug: string][];
 }
 
 /**
@@ -33,7 +33,7 @@ interface Props {
  *    dropdown menus ("Học tập ⌄", "Thực hành ⌄", "Thi thử"),
  *    Search Ctrl K pill, and split white primary CTA ("Học tiếp | ⌄").
  */
-export default function HeaderNav({ activeNav = 'home' }: Props) {
+export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Props) {
   const [openMenu, setOpenMenu] = useState<'learn' | 'practice' | 'cta' | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [nextHref, setNextHref] = useState(withBase('/lessons/0-1-he-nhi-phan-thap-luc-phan'));
@@ -62,12 +62,11 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
     const syncNext = () => {
       const p = loadProgress();
       const hasStarted = p.completedLessons.length > 0;
-      const next = BLUEPRINT_OBJECTIVES.find(
-        (o) => o.lessonSlug && !p.completedLessons.includes(o.lessonSlug)
-      );
-      if (next?.lessonSlug) {
-        setNextHref(withBase(`/lessons/${next.lessonSlug}`));
-        setCtaLabel(hasStarted ? `Học tiếp ${next.code}` : 'Bắt đầu học');
+      const next = lessonOrder.find(([, slug]) => !p.completedLessons.includes(slug));
+      if (next) {
+        const [code, slug] = next;
+        setNextHref(withBase(`/lessons/${slug}`));
+        setCtaLabel(hasStarted ? `Học tiếp ${code}` : 'Bắt đầu học');
       } else {
         setNextHref(withBase('/lessons'));
         setCtaLabel('Ôn tập 35 bài');
@@ -76,7 +75,7 @@ export default function HeaderNav({ activeNav = 'home' }: Props) {
     syncNext();
     window.addEventListener('ccna-progress-updated', syncNext);
     return () => window.removeEventListener('ccna-progress-updated', syncNext);
-  }, []);
+  }, [lessonOrder]);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {

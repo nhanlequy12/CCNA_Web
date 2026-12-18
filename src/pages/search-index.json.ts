@@ -23,7 +23,9 @@ function extractFullLessonKeywords(body: string): string {
   const words: string[] = [];
   for (const token of cleaned.split(' ')) {
     const clean = token.replace(/^[,.;:!?'"-]+|[,.;:!?'"-]+$/g, '');
-    if (clean.length < 2) continue;
+    if (clean.length < 2 || clean.length > 42) continue;
+    // Skip pure long random numeric/symbol noise while keeping ports (<=5 digits), IPs, and words
+    if (/^\d{6,}$/.test(clean) || /^[^a-zA-ZÀ-ỹ0-9]+$/.test(clean)) continue;
     const key = clean.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
