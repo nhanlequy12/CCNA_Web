@@ -211,7 +211,7 @@ export default function SetupBento() {
             href={withBase('/setup')}
             className="rbp-btn-secondary h-9 rounded-[10px] px-3.5 text-xs"
           >
-            Mở hướng dẫn cài đặt đầy đủ →
+            Mở hướng dẫn tải &amp; cài đặt đầy đủ →
           </a>
         </div>
       </div>

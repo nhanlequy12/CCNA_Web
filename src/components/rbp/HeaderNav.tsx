@@ -106,7 +106,7 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
   const practiceItems = [
     { href: withBase('/labs#simulator'), label: 'Phòng Lab đấu dây mạng (18 kịch bản)', desc: 'Nối cáp Straight/Cross/Fiber/Console, bật port & Ping trực quan', icon: Cable },
     { href: withBase('/labs#projects'), label: '15 Dự án thực chiến doanh nghiệp (Optional)', desc: 'Phủ kín GĐ 0 → Domain 5: Wireshark, LACP, OSPF, HSRP, ACL, Ansible', icon: FlaskConical },
-    { href: withBase('/setup'), label: 'Cài đặt môi trường Lab', desc: 'Packet Tracer, Wireshark, PuTTY, Ansible, CML', icon: Wrench },
+    { href: withBase('/setup'), label: 'Tải & Cài đặt công cụ Cisco', desc: 'Packet Tracer, CML Free, Wireshark, PuTTY, Ansible, GNS3', icon: Wrench },
     { href: withBase('/subnetting'), label: 'Luyện Subnetting IPv4/IPv6', desc: 'Sinh đề ngẫu nhiên không giới hạn + EUI-64', icon: Target },
     { href: withBase('/flashcards'), label: 'Flashcard SM-2', desc: 'Lặp lại ngắt quãng cổng, timer, lệnh IOS', icon: Layers },
   ];
