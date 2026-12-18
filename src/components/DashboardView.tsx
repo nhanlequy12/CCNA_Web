@@ -242,11 +242,10 @@ export default function DashboardView({
       <section className="relative flex min-h-[min(84svh,760px)] items-center justify-center overflow-hidden px-5 py-20 sm:px-8">
         <NetworkMeshHero />
 
-        <div className="relative z-10 mx-auto max-w-4xl text-center space-y-6">
-          <h1 className="rbp-animate-rise text-[34px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.08] tracking-[-0.042em] text-ink">
-            Làm chủ CCNA 200-301 v2.0
-            <br />
-            từ con số 0 đến không gì là không biết
+        <div className="relative z-10 mx-auto max-w-5xl text-center space-y-6">
+          <h1 className="rbp-animate-rise text-[26px] sm:text-[34px] md:text-[42px] lg:text-[48px] xl:text-[52px] font-semibold leading-[1.1] tracking-[-0.04em] text-ink">
+            <span className="block">Làm chủ CCNA 200-301 v2.0</span>
+            <span className="block sm:whitespace-nowrap">từ con số 0 đến không gì là không biết</span>
           </h1>
 
           <p className="rbp-animate-rise rbp-delay-1 mx-auto max-w-xl text-[16px] sm:text-[17px] leading-[1.55] text-muted">
