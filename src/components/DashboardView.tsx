@@ -43,32 +43,32 @@ const DOMAIN_MINI_PREVIEW: Record<
 > = {
   'stage-0': {
     badge: '0.1 – 0.6',
-    lines: ['11100000 = 224', 'OSI L1 → L7 · ARP', 'R1(config)#'],
+    lines: ['11100000₂ = 224₁₀', 'OSI L1–L7 · ARP / MAC', 'R1(config)# hostname R1'],
     accent: '#93C5FD',
   },
   'domain-1': {
     badge: '1.1 – 1.7',
-    lines: ['Full-duplex 1000Mb', 'VLSM /25 · EUI-64', 'ip helper-address'],
+    lines: ['Full-duplex, 1000Mb/s', 'VLSM /25 · IPv6 EUI-64', 'R1(config-if)# ip helper-address'],
     accent: '#3B82F6',
   },
   'domain-2': {
     badge: '2.1 – 2.5',
-    lines: ['802.1Q Trunk · SVI', 'LACP EtherChannel', 'Rapid PVST+ Guard'],
+    lines: ['802.1Q Trunk · SVI', 'LACP channel-group mode active', 'Rapid PVST+ · BPDU Guard'],
     accent: '#38BDF8',
   },
   'domain-3': {
     badge: '3.1 – 3.4',
-    lines: ['Longest Prefix AD', 'OSPFv2 & OSPFv3', 'HSRP / VRRP Status'],
+    lines: ['Longest Prefix · AD 110', 'OSPFv2 & OSPFv3 Area 0', 'HSRP Active / Standby'],
     accent: '#818CF8',
   },
   'domain-4': {
     badge: '4.1 – 4.7',
-    lines: ['AAA · SFTP · NAT', 'DNS · IPsec · ACL', 'DAI · RA Guard'],
+    lines: ['AAA TACACS+ · SFTP/SCP', 'PAT overload · IPsec VPN', 'ACL · DAI · IPv6 RA Guard'],
     accent: '#F59E0B',
   },
   'domain-5': {
     badge: '5.1 – 5.6',
-    lines: ['Agentic AI NetOps', 'Ansible cisco.ios', 'SNMP · Syslog 0–7'],
+    lines: ['Agentic AI · Prompt NetOps', 'Ansible cisco.ios playbook', 'SNMPv3 · Syslog Sev 0–7'],
     accent: '#34D399',
   },
 };
@@ -591,26 +591,49 @@ export default function DashboardView({
             <div className="rbp-inner h-full p-5 sm:p-6 flex flex-col justify-between gap-5">
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-muted">
-                    diagnostics/weak-topics.log
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono text-xs font-medium text-ink">
+                      Câu hay làm sai &amp; Chẩn đoán nhanh
+                    </span>
+                    {stats.weakQuestions.length === 0 && (
+                      <span className="rounded-[6px] border border-emerald-500/35 bg-[var(--status-ok-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--status-ok)]">
+                        0 câu sai
+                      </span>
+                    )}
+                  </div>
                   <FileWarning className="h-4 w-4 text-[var(--status-warn)]" />
                 </div>
 
                 {stats.weakQuestions.length === 0 ? (
-                  <div className="rounded-[14px] border border-[var(--hairline)] bg-[var(--cli-bg)] p-4 font-mono text-[12.5px] leading-6 text-[#e6edf3] space-y-1">
-                    <div className="text-white/45">// Trạng thái câu sai nhiều</div>
-                    <div>
-                      <span className="text-[#93c5fd]">status</span>:{' '}
-                      <span className="text-[#6ee7b7]">"Sạch lỗi — 0 câu sai"</span>
+                  <div className="space-y-3">
+                    <div className="rounded-[14px] border border-[var(--cli-border)] bg-[var(--cli-bg)] overflow-hidden">
+                      <div className="flex items-center justify-between border-b border-[var(--cli-border)] bg-[var(--cli-header)] px-3 py-1.5">
+                        <span className="flex items-center gap-1.5" aria-hidden="true">
+                          <span className="h-2 w-2 rounded-full bg-[#ff5f56]" />
+                          <span className="h-2 w-2 rounded-full bg-[#ffbd2e]" />
+                          <span className="h-2 w-2 rounded-full bg-[#27c93f]" />
+                        </span>
+                        <span className="font-mono text-[10px] text-white/55">
+                          Console — R1 (Cisco IOS 15.9)
+                        </span>
+                        <span className="w-6" />
+                      </div>
+                      <pre className="m-0 overflow-x-auto whitespace-pre p-3.5 font-mono text-[10px] leading-[1.6] text-[#e6edf3]">
+                        <span className="text-[#93c5fd]">R1#</span>show ip dhcp binding{'\n'}
+                        <span className="text-white/55">
+                          IP address     Client-ID/         Lease expiration   Type
+                        </span>{'\n'}
+                        <span className="text-white/55">
+                          {'               '}Hardware address
+                        </span>{'\n'}
+                        <span className="text-[#6ee7b7]">192.168.10.25</span>  0100.5056.a1b2.c3  Dec 19 2026 10:00  Automatic{'\n'}
+                        <span className="text-[#93c5fd]">R1#</span>{' '}
+                        <span className="inline-block h-3 w-1.5 align-middle bg-[#93c5fd] animate-pulse" />
+                      </pre>
                     </div>
-                    <div>
-                      <span className="text-[#93c5fd]">next_cmd</span>:{' '}
-                      <span className="text-[#fdba74]">"show ip dhcp binding"</span>
-                    </div>
-                    <div className="pt-2 text-xs text-white/50 font-sans">
-                      Khi bạn làm sai bất kỳ câu trắc nghiệm nào trong bài học hoặc Mini-Exam, hệ thống tự gom danh sách tại đây để vá lỗ hổng kiến thức.
-                    </div>
+                    <p className="text-xs leading-relaxed text-muted">
+                      Hiện chưa có câu nào làm sai. Khi bạn trả lời sai trong bài học hoặc đề thi thử, hệ thống sẽ gom danh sách tại đây để ôn lại đúng lỗ hổng.
+                    </p>
                   </div>
                 ) : (
                   <div className="space-y-2">

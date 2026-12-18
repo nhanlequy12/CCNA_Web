@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Cable,
   Laptop,
+  Maximize2,
+  Minimize2,
   Monitor,
   Router as RouterIcon,
   Server,
@@ -56,6 +58,7 @@ interface Props {
   onSwapLinkCable: (linkId: string, cable: CableType) => void;
   onUpdateDevice: (devId: string, updater: (d: SimDevice) => SimDevice) => void;
   cliLogs: Record<string, string[]>;
+  cliPrompt?: string;
   cliInput: string;
   setCliInput: (val: string) => void;
   onRunCli: (e: React.FormEvent) => void;
@@ -75,11 +78,14 @@ export default function PacketInspector({
   onSwapLinkCable,
   onUpdateDevice,
   cliLogs,
+  cliPrompt,
   cliInput,
   setCliInput,
   onRunCli,
   pingTargetIp,
 }: Props) {
+  const [expandedCli, setExpandedCli] = useState(false);
+
   return (
     <div className="rbp-shell">
       <div className="rbp-inner p-4 sm:p-5 space-y-4">
@@ -420,54 +426,138 @@ export default function PacketInspector({
                 </div>
               </div>
             ) : (
-              <div className="space-y-2.5">
-                <div className="rounded-[12px] border border-[var(--cli-border)] bg-[var(--cli-bg)] p-3 font-mono text-[11px] text-[#e6edf3] h-56 overflow-y-auto space-y-1 whitespace-pre-wrap">
-                  <div className="text-white/45">
-                    // Terminal {selectedDevice.name} — gõ "help" để xem lệnh
-                  </div>
-                  {(cliLogs[selectedDevice.id] ?? []).map((line, i) => (
-                    <div key={i} className={line.startsWith('%') ? 'text-rose-400' : 'text-[#e6edf3]'}>
-                      {line}
-                    </div>
-                  ))}
-                </div>
-
-                <form onSubmit={onRunCli} className="flex gap-1.5">
-                  <input
-                    type="text"
-                    value={cliInput}
-                    onChange={(e) => setCliInput(e.target.value)}
-                    placeholder={
-                      selectedDevice.kind === 'router'
-                        ? 'vd: int gi0/0 → no shutdown'
-                        : selectedDevice.kind === 'switch'
-                          ? 'vd: show vlan brief'
-                          : 'vd: ping 192.168.10.12'
-                    }
-                    className="h-8 flex-1 rounded-[8px] border border-[var(--cli-border)] bg-[var(--cli-bg)] px-2.5 font-mono text-xs text-[#e6edf3] placeholder:text-white/35"
-                  />
-                  <button type="submit" className="rbp-btn-primary h-8 rounded-[8px] px-3 text-xs">
-                    Gửi
-                  </button>
-                </form>
-
-                <div className="flex flex-wrap gap-1">
-                  {(selectedDevice.kind === 'router'
-                    ? ['show ip int br', 'int gi0/0', 'no shutdown', 'int gi0/1']
-                    : selectedDevice.kind === 'switch'
-                      ? ['show vlan brief', 'show int trunk', 'int fa0/24', 'switchport mode trunk']
-                      : ['ipconfig', `ping ${pingTargetIp || '192.168.10.1'}`]
-                  ).map((cmd) => (
+              <div
+                className={
+                  expandedCli
+                    ? 'fixed inset-4 sm:inset-10 z-[110] flex flex-col justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-6 rounded-[20px]'
+                    : 'space-y-2.5'
+                }
+              >
+                <div
+                  className={`rounded-[12px] border border-[var(--cli-border)] bg-[var(--cli-bg)] overflow-hidden ${
+                    expandedCli ? 'mx-auto flex w-full max-w-3xl flex-col shadow-2xl' : ''
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-[var(--cli-border)] bg-[var(--cli-header)] px-3 py-1.5">
+                    <span className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                      <span className="h-2 w-2 rounded-full bg-[#ff5f56]" />
+                      <span className="h-2 w-2 rounded-full bg-[#ffbd2e]" />
+                      <span className="h-2 w-2 rounded-full bg-[#27c93f]" />
+                    </span>
+                    <span className="font-mono text-[10px] text-white/60 truncate">
+                      {selectedDevice.kind === 'router' || selectedDevice.kind === 'switch'
+                        ? `Console — ${selectedDevice.name} (9600 8-N-1)`
+                        : `Command Prompt — ${selectedDevice.name}`}
+                    </span>
                     <button
-                      key={cmd}
                       type="button"
-                      onClick={() => setCliInput(cmd)}
-                      className="rounded-[6px] border border-[var(--hairline)] bg-[var(--shell-bg)] px-2 py-0.5 font-mono text-[10px] text-muted hover:text-ink cursor-pointer"
+                      onClick={() => setExpandedCli((v) => !v)}
+                      title={expandedCli ? 'Thu gọn cửa sổ terminal' : 'Mở rộng 80 cột'}
+                      className="inline-flex h-5 items-center gap-1 rounded bg-white/10 px-1.5 font-mono text-[9.5px] text-white/75 hover:bg-white/20 hover:text-white cursor-pointer shrink-0"
                     >
-                      {cmd}
+                      {expandedCli ? <Minimize2 className="h-2.5 w-2.5" /> : <Maximize2 className="h-2.5 w-2.5" />}
+                      {expandedCli ? 'Thu gọn' : '80 cột'}
                     </button>
-                  ))}
+                  </div>
+                  <pre
+                    className={`m-0 overflow-auto whitespace-pre p-3 font-mono leading-[1.55] text-[#e6edf3] ${
+                      expandedCli ? 'h-[62vh] text-[12px]' : 'h-60 text-[10px]'
+                    }`}
+                  >
+                    <div className="text-white/45">
+                      {selectedDevice.kind === 'router' || selectedDevice.kind === 'switch'
+                        ? `Cisco IOS Software (${selectedDevice.name}) — gõ ? hoặc help`
+                        : 'Microsoft Windows [Version 10.0.19045] — gõ ipconfig, ping, tracert'}
+                    </div>
+                    {(cliLogs[selectedDevice.id] ?? []).map((line, i) => {
+                      const cls = line.startsWith('%LINK-') || line.startsWith('%LINEPROTO-') || line.startsWith('%SYS-')
+                        ? 'text-amber-300'
+                        : line.startsWith('%')
+                          ? 'text-rose-400'
+                          : line.startsWith('!')
+                            ? 'text-sky-300'
+                            : line.startsWith('Reply from')
+                              ? 'text-emerald-300'
+                              : line.startsWith('Request timed out')
+                                ? 'text-rose-400'
+                                : /^(?:[A-Za-z0-9._-]+(?:\([^)]+\))?#|[A-Z]:\\[^>]*>)/.test(line)
+                                  ? 'text-[#93c5fd]'
+                                  : 'text-[#e6edf3]';
+                      return (
+                        <div key={i} className={cls}>
+                          {line || ' '}
+                        </div>
+                      );
+                    })}
+                  </pre>
+
+                  {expandedCli && (
+                    <div className="border-t border-[var(--cli-border)] bg-[var(--cli-header)] p-2.5">
+                      <form onSubmit={onRunCli} className="flex items-center gap-2">
+                        <div className="flex h-8 flex-1 min-w-0 items-center gap-1.5 rounded-[8px] border border-[var(--cli-border)] bg-[var(--cli-bg)] px-2.5">
+                          <span className="shrink-0 font-mono text-[11px] font-semibold text-[#93c5fd]">
+                            {cliPrompt || (selectedDevice.kind === 'router' || selectedDevice.kind === 'switch' ? `${selectedDevice.name}#` : 'C:\\>')}
+                          </span>
+                          <input
+                            type="text"
+                            value={cliInput}
+                            onChange={(e) => setCliInput(e.target.value)}
+                            className="h-full w-full min-w-0 bg-transparent font-mono text-xs text-[#e6edf3] focus:outline-none"
+                          />
+                        </div>
+                        <button type="submit" className="rbp-btn-primary h-8 shrink-0 rounded-[8px] px-3 text-xs">
+                          Gửi
+                        </button>
+                      </form>
+                    </div>
+                  )}
                 </div>
+
+                {!expandedCli && (
+                  <>
+                    <form onSubmit={onRunCli} className="flex items-center gap-1.5">
+                      <div className="flex h-8 flex-1 min-w-0 items-center gap-1.5 rounded-[8px] border border-[var(--cli-border)] bg-[var(--cli-bg)] px-2.5">
+                        <span className="shrink-0 font-mono text-[10px] font-semibold text-[#93c5fd]">
+                          {cliPrompt || (selectedDevice.kind === 'router' || selectedDevice.kind === 'switch' ? `${selectedDevice.name}#` : 'C:\\>')}
+                        </span>
+                        <input
+                          type="text"
+                          value={cliInput}
+                          onChange={(e) => setCliInput(e.target.value)}
+                          placeholder={
+                            selectedDevice.kind === 'router'
+                              ? 'show ip int br'
+                              : selectedDevice.kind === 'switch'
+                                ? 'show vlan brief'
+                                : `ping ${pingTargetIp || '192.168.10.12'}`
+                          }
+                          className="h-full w-full min-w-0 bg-transparent font-mono text-[11px] text-[#e6edf3] placeholder:text-white/30 focus:outline-none"
+                        />
+                      </div>
+                      <button type="submit" className="rbp-btn-primary h-8 shrink-0 rounded-[8px] px-3 text-xs">
+                        Gửi
+                      </button>
+                    </form>
+
+                    <div className="flex flex-wrap gap-1">
+                      {(selectedDevice.kind === 'router'
+                        ? ['show ip int br', 'show run', 'int gi0/0', 'no shutdown']
+                        : selectedDevice.kind === 'switch'
+                          ? ['show vlan brief', 'show int trunk', 'show ip int br', 'int fa0/24']
+                          : ['ipconfig', `ping ${pingTargetIp || '192.168.10.1'}`, `tracert ${pingTargetIp || '192.168.10.1'}`]
+                      ).map((cmd) => (
+                        <button
+                          key={cmd}
+                          type="button"
+                          onClick={() => setCliInput(cmd)}
+                          className="rounded-[6px] border border-[var(--hairline)] bg-[var(--shell-bg)] px-2 py-0.5 font-mono text-[10px] text-muted hover:text-ink cursor-pointer"
+                        >
+                          {cmd}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
             )}
           </div>

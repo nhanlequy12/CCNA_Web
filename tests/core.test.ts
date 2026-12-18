@@ -317,3 +317,46 @@ test('fuzzy search resolves double-letter typos, transpositions, and Vietnamese 
   assert.equal(searchDocuments(sampleDocs, 'defult gatewy')[0]?.id, 'lesson-0-4');
   assert.equal(searchDocuments(sampleDocs, 'vllan trnk')[0]?.id, 'lesson-2-1');
 });
+
+/* ================================================================
+   5. Authentic Cisco IOS & Windows CMD Terminal Output Formatting
+   ================================================================ */
+test('labs CLI produces authentic Cisco IOS 6-column tables and Windows CMD ipconfig/ping output', () => {
+  const sw: SimDevice = {
+    id: 'sw1',
+    name: 'SW-1',
+    kind: 'switch',
+    x: 0,
+    y: 0,
+    ports: [
+      { id: 'fa0/1', name: 'Fa0/1', media: 'rj45', adminUp: true, mode: 'access', vlan: 10 },
+      { id: 'fa0/24', name: 'Fa0/24', media: 'rj45', adminUp: false, mode: 'trunk', vlan: 1 },
+    ],
+  };
+  const pc: SimDevice = {
+    id: 'pc1',
+    name: 'PC-1',
+    kind: 'pc',
+    x: 100,
+    y: 0,
+    gateway: '192.168.10.1',
+    ports: [{ id: 'fa0', name: 'Fa0', media: 'rj45', adminUp: true, ip: '192.168.10.11', mask: '255.255.255.0' }],
+  };
+
+  // Cisco IOS show ip interface brief: exact 6 columns + full interface name + administratively down
+  const ipBrief = executeDeviceCli('show ip interface brief', sw, [sw, pc], [], true, null).output.join('\n');
+  assert.match(ipBrief, /Interface\s+IP-Address\s+OK\?\s+Method\s+Status\s+Protocol/);
+  assert.match(ipBrief, /FastEthernet0\/24\s+unassigned\s+YES\s+unset\s+administratively down\s+down/);
+
+  // Cisco Catalyst show vlan brief: exact table + default VLANs 1002-1005
+  const vlanBrief = executeDeviceCli('show vlan brief', sw, [sw, pc], [], true, null).output.join('\n');
+  assert.match(vlanBrief, /VLAN Name\s+Status\s+Ports/);
+  assert.match(vlanBrief, /10\s+VLAN0010\s+active\s+Fa0\/1/);
+  assert.match(vlanBrief, /1002 fddi-default\s+act\/unsup/);
+
+  // Windows CMD ipconfig: authentic Windows IP Configuration header & dotted fields
+  const ipcfg = executeDeviceCli('ipconfig', pc, [sw, pc], [], true, null).output.join('\n');
+  assert.match(ipcfg, /Windows IP Configuration/);
+  assert.match(ipcfg, /IPv4 Address[.\s]+:\s*192\.168\.10\.11/);
+  assert.match(ipcfg, /Default Gateway[.\s]+:\s*192\.168\.10\.1/);
+});

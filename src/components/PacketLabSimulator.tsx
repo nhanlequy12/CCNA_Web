@@ -370,16 +370,17 @@ export default function PacketLabSimulator() {
     const raw = cliInput.trim();
     setCliInput('');
 
-    if (raw.toLowerCase() === 'clear') {
+    if (raw.toLowerCase() === 'clear' || raw.toLowerCase() === 'cls') {
       setCliLogs((prev) => ({ ...prev, [selectedDevice.id]: [] }));
       return;
     }
 
     const curPort = cliPortCtx[selectedDevice.id] ?? null;
+    const shortHost = selectedDevice.name.split(/\s+/)[0];
     const promptPrefix =
       selectedDevice.kind === 'router' || selectedDevice.kind === 'switch'
-        ? `${selectedDevice.name}${curPort ? `(config-if:${curPort})` : ''}# `
-        : `${selectedDevice.name}> `;
+        ? `${shortHost}${curPort ? '(config-if)' : ''}#`
+        : 'C:\\Users\\Admin>';
 
     const res = executeDeviceCli(raw, selectedDevice, devices, links, autoMdix, curPort);
     if (res.nextDevices) {
@@ -592,7 +593,7 @@ export default function PacketLabSimulator() {
       </div>
 
       {/* 2. Main Interactive Packet Tracer Workspace (Canvas + Inspector) */}
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_350px] xl:items-start">
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px] xl:items-start">
         <div className="rbp-shell-lg min-w-0">
           <div className="rbp-inner-lg overflow-hidden">
             {/* Cable & Tool Toolbar */}
@@ -1155,6 +1156,13 @@ export default function PacketLabSimulator() {
           onSwapLinkCable={handleSwapLinkCable}
           onUpdateDevice={updateDevice}
           cliLogs={cliLogs}
+          cliPrompt={
+            selectedDevice
+              ? selectedDevice.kind === 'router' || selectedDevice.kind === 'switch'
+                ? `${selectedDevice.name.split(/\s+/)[0]}${cliPortCtx[selectedDevice.id] ? '(config-if)' : ''}#`
+                : 'C:\\Users\\Admin>'
+              : undefined
+          }
           cliInput={cliInput}
           setCliInput={setCliInput}
           onRunCli={handleRunCli}

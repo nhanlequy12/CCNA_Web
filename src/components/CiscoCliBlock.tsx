@@ -35,9 +35,9 @@ export default function CiscoCliBlock({ code, label, isOutput = false }: Props) 
         <div className="cisco-code-bar">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-              <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f56]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#27c93f]" />
             </span>
             <span className="truncate font-mono font-medium">{badge}</span>
           </div>

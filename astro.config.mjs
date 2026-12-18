@@ -128,7 +128,7 @@ export default defineConfig({
         cisco: 'plaintext',
         'ios-output': 'plaintext',
       },
-      wrap: true,
+      wrap: false,
     },
   },
 });

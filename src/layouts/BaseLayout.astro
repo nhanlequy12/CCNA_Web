@@ -213,29 +213,40 @@ const lessonOrder: [string, string][] = BLUEPRINT_OBJECTIVES.filter((o) => o.les
           const codeEl = pre.querySelector('code');
           const rawText = codeEl ? codeEl.textContent || '' : pre.textContent || '';
 
-          const isCisco =
-            lang === 'cisco' ||
-            lang === 'ios' ||
-            lang === 'ios-output' ||
-            lang === 'cli' ||
-            lang === 'plaintext' ||
-            lang === 'text';
-
+          const isHostOsOutput =
+            /(Windows IP Configuration|Ethernet adapter|Autoconfiguration IPv4|link\/ether|default via |Destination\s+Gateway|DHCP Configuration|PLAY \[|PLAY RECAP)/i.test(
+              rawText
+            );
           const hasIosPrompt = /^[A-Za-z0-9._-]+(?:\([a-zA-Z0-9-]+\))?[#>]\s/m.test(rawText);
           const isOutputLike =
             lang === 'ios-output' ||
             (!hasIosPrompt &&
-              /(FastEthernet|GigabitEthernet|Mac Address Table|Protocol\s+Address|Tx Power|Pool\s+\S+|IPv6 is enabled|line protocol|Internet address is|Cisco IOS Software)/i.test(
+              !isHostOsOutput &&
+              /(FastEthernet|GigabitEthernet|Mac Address Table|Protocol\s+Address|Tx Power|Pool\s+\S+|IPv6 is enabled|line protocol|Internet address is|Cisco IOS Software|Interface\s+IP-Address)/i.test(
                 rawText
               ));
+          const isCisco =
+            !isHostOsOutput &&
+            (lang === 'cisco' ||
+              lang === 'ios' ||
+              lang === 'ios-output' ||
+              lang === 'cli' ||
+              hasIosPrompt ||
+              isOutputLike);
 
-          let badgeLabel = lang ? lang.toUpperCase() : 'OUTPUT';
-          if (isOutputLike) {
-            badgeLabel = 'Cisco IOS Output';
+          let badgeLabel = lang ? lang.toUpperCase() : 'TERMINAL OUTPUT';
+          if (isHostOsOutput) {
+            badgeLabel = /Windows IP Configuration|Ethernet adapter|Autoconfiguration IPv4/i.test(rawText)
+              ? 'Windows Command Prompt — Output'
+              : /PLAY \[|PLAY RECAP/i.test(rawText)
+                ? 'Ansible Playbook — Output'
+                : 'Linux / macOS Terminal — Output';
+          } else if (isOutputLike) {
+            badgeLabel = 'Cisco IOS — Terminal Output';
           } else if (hasIosPrompt || lang === 'cisco' || lang === 'ios' || lang === 'cli') {
             badgeLabel = `Cisco IOS · ${detectCiscoMode(rawText)}`;
           } else if (lang === 'powershell' || lang === 'ps1' || lang === 'cmd') {
-            badgeLabel = 'Windows CLI';
+            badgeLabel = 'Windows PowerShell / CMD';
           } else if (lang === 'bash' || lang === 'sh' || lang === 'shell') {
             badgeLabel = 'Linux / macOS Terminal';
           } else if (lang === 'yaml') {
@@ -256,7 +267,7 @@ const lessonOrder: [string, string][] = BLUEPRINT_OBJECTIVES.filter((o) => o.les
           const leftGroup = document.createElement('div');
           leftGroup.className = 'flex items-center gap-2.5 min-w-0';
           leftGroup.innerHTML =
-            '<span class="flex items-center gap-1.5 shrink-0" aria-hidden="true"><span class="h-2.5 w-2.5 rounded-full bg-white/15"></span><span class="h-2.5 w-2.5 rounded-full bg-white/15"></span><span class="h-2.5 w-2.5 rounded-full bg-white/15"></span></span>';
+            '<span class="flex items-center gap-1.5 shrink-0" aria-hidden="true"><span class="h-2.5 w-2.5 rounded-full bg-[#ff5f56]"></span><span class="h-2.5 w-2.5 rounded-full bg-[#ffbd2e]"></span><span class="h-2.5 w-2.5 rounded-full bg-[#27c93f]"></span></span>';
 
           const labelSpan = document.createElement('span');
           labelSpan.className = 'truncate font-mono font-medium';
