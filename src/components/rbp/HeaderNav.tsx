@@ -239,6 +239,7 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
 
               <a
                 href={withBase('/blueprint')}
+                aria-label="Bản đồ Blueprint"
                 className={`inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium tracking-tight transition-colors ${
                   activeNav === 'blueprint'
                     ? 'text-ink bg-[var(--control-soft)]'
@@ -250,6 +251,7 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
 
               <a
                 href={withBase('/exam')}
+                aria-label="Thi thử 120 phút"
                 className={`inline-flex h-9 items-center rounded-lg px-3 text-sm font-medium tracking-tight transition-colors ${
                   activeNav === 'exam'
                     ? 'text-ink bg-[var(--control-soft)]'
@@ -265,6 +267,7 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
           <div className="flex items-center gap-2">
             <a
               href={withBase('/labs#simulator')}
+              aria-label="Đấu dây Lab"
               className={`hidden xl:inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-medium tracking-tight transition-colors ${
                 activeNav === 'labs'
                   ? 'text-ink bg-[var(--control-soft)]'
@@ -301,6 +304,7 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
             <div className="relative hidden sm:inline-flex items-center">
               <a
                 href={nextHref}
+                aria-label={ctaLabel}
                 className="rbp-btn-primary h-9 rounded-l-lg px-3.5 text-sm whitespace-nowrap"
               >
                 {ctaLabel}

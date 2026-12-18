@@ -37,6 +37,25 @@ function getHastText(node) {
   return '';
 }
 
+function addAccessibleNames(nodes) {
+  if (!Array.isArray(nodes)) return;
+  for (const node of nodes) {
+    if (!node || node.type !== 'element') continue;
+    if (['a', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(node.tagName)) {
+      const label = getHastText(node).replace(/\s+/g, ' ').trim();
+      if (label) {
+        node.properties = node.properties || {};
+        if (!node.properties.ariaLabel && !node.properties['aria-label']) {
+          node.properties.ariaLabel = label;
+        }
+      }
+    }
+    if (Array.isArray(node.children)) {
+      addAccessibleNames(node.children);
+    }
+  }
+}
+
 function rehypeWrapLessonSections() {
   return (tree) => {
     if (!tree || !Array.isArray(tree.children)) return;
@@ -52,6 +71,7 @@ function rehypeWrapLessonSections() {
       if (!currentSec) return;
       if (currentSec.num === '9') {
         const [heading, ...rest] = currentSec.nodes;
+        addAccessibleNames(rest);
         output.push({
           type: 'element',
           tagName: 'section',
@@ -81,6 +101,7 @@ function rehypeWrapLessonSections() {
           ],
         });
       } else {
+        addAccessibleNames(currentSec.nodes);
         output.push({
           type: 'element',
           tagName: 'section',

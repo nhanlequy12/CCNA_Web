@@ -155,7 +155,10 @@ const theoryTocHeadings = headings.filter((h) => {
       <aside class="hidden lg:block sticky top-[125px] space-y-4">
         <div class="rbp-shell">
           <div class="rbp-inner p-4 space-y-3">
-            <h2 class="px-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            <h2
+              aria-label="Mục lục lý thuyết"
+              class="px-2 text-[11px] font-semibold uppercase tracking-wider text-muted"
+            >
               Mục lục lý thuyết
             </h2>
             <ul class="space-y-0.5 text-xs">
@@ -163,6 +166,7 @@ const theoryTocHeadings = headings.filter((h) => {
                 <li>
                   <a
                     href={`#${h.slug}`}
+                    aria-label={h.text}
                     data-toc-theory
                     class="block rounded-[8px] px-2.5 py-1.5 text-muted transition-colors hover:bg-[var(--control-bg)] hover:text-ink"
                   >

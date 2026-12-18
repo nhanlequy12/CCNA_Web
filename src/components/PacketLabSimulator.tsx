@@ -1081,6 +1081,9 @@ export default function PacketLabSimulator() {
                   value={pingTargetIp}
                   onChange={(e) => setPingTargetIp(e.target.value)}
                   list="sim-ip-targets"
+                  aria-label="Địa chỉ IP đích để Ping"
+                  aria-controls="sim-ip-targets"
+                  aria-expanded={false}
                   placeholder="Nhập IP đích (vd 192.168.10.12)"
                   className="h-8 min-w-[165px] flex-1 rounded-[8px] border border-[var(--hairline)] bg-[var(--shell-bg)] px-2.5 font-mono text-xs text-ink"
                 />

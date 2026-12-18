@@ -196,8 +196,11 @@ export default function PacketInspector({
                     <div className="rounded-[12px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-3 space-y-2.5">
                       <div className="font-semibold text-ink">IPv4 Configuration ({p.name})</div>
                       <div className="space-y-1">
-                        <label className="text-[11px] text-muted">IPv4 Address</label>
+                        <label htmlFor="sim-ipv4-addr" className="text-[11px] text-muted">
+                          IPv4 Address
+                        </label>
                         <input
+                          id="sim-ipv4-addr"
                           type="text"
                           value={p.ip ?? ''}
                           onChange={(e) =>
@@ -213,8 +216,11 @@ export default function PacketInspector({
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] text-muted">Subnet Mask</label>
+                        <label htmlFor="sim-subnet-mask" className="text-[11px] text-muted">
+                          Subnet Mask
+                        </label>
                         <input
+                          id="sim-subnet-mask"
                           type="text"
                           value={p.mask ?? '255.255.255.0'}
                           onChange={(e) =>
@@ -229,8 +235,11 @@ export default function PacketInspector({
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] text-muted">Default Gateway</label>
+                        <label htmlFor="sim-default-gw" className="text-[11px] text-muted">
+                          Default Gateway
+                        </label>
                         <input
+                          id="sim-default-gw"
                           type="text"
                           value={selectedDevice.gateway ?? ''}
                           onChange={(e) =>
