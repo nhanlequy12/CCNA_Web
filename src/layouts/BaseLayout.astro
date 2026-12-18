@@ -146,13 +146,47 @@ const swUrl = withBase('/sw.js');
       </div>
     </footer>
 
-    <script is:inline define:vars={{ swUrl }}>
-      if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-        window.addEventListener('load', function () {
-          navigator.serviceWorker.register(swUrl).catch(function () {});
-        });
-      }
-    </script>
+    {!import.meta.env.DEV ? (
+      <script is:inline define:vars={{ swUrl }}>
+        if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+          window.addEventListener('load', function () {
+            navigator.serviceWorker.register(swUrl).catch(function () {});
+          });
+        }
+      </script>
+    ) : (
+      <script is:inline>
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) { r.unregister(); });
+          }).catch(function () {});
+        }
+        (function keepAstroToolbarCompact() {
+          function patch() {
+            var host = document.querySelector('astro-dev-toolbar');
+            if (!host || !host.shadowRoot) return false;
+            if (host.shadowRoot.getElementById('ccna-compact-devbar')) return true;
+            var style = document.createElement('style');
+            style.id = 'ccna-compact-devbar';
+            style.textContent =
+              '#dev-toolbar-root[data-hidden] { bottom: 0px !important; }' +
+              '#dev-toolbar-root #dev-bar { transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), opacity 200ms ease, height 200ms ease; }' +
+              '#dev-toolbar-root[data-hidden] #dev-bar { height: 32px !important; opacity: 0.82 !important; transform: scale(0.9); }' +
+              '#dev-toolbar-root[data-hidden] #dev-bar .item { opacity: 0.92 !important; }' +
+              '#dev-toolbar-root:not([data-hidden]) #dev-bar { height: 40px; opacity: 1; transform: scale(1); }';
+            host.shadowRoot.appendChild(style);
+            return true;
+          }
+          if (!patch()) {
+            var mo = new MutationObserver(function () {
+              if (patch()) mo.disconnect();
+            });
+            mo.observe(document.documentElement, { childList: true, subtree: true });
+            window.setTimeout(function () { patch(); mo.disconnect(); }, 4000);
+          }
+        })();
+      </script>
+    )}
 
     <script>
       import {
