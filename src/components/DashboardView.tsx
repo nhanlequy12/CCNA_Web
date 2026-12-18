@@ -244,11 +244,9 @@ export default function DashboardView({
 
         <div className="relative z-10 mx-auto max-w-4xl text-center space-y-6">
           <h1 className="rbp-animate-rise text-[34px] sm:text-[48px] lg:text-[56px] font-semibold leading-[1.08] tracking-[-0.042em] text-ink">
-            Hệ thống học CCNA v2.0
+            Làm chủ CCNA 200-301 v2.0
             <br />
-            từ con số <span className="text-[var(--accent-blue)]">0</span> đến{' '}
-            <span className="text-[var(--accent-blue)]">0</span> gì là{' '}
-            <span className="text-[var(--accent-blue)]">0</span> biết
+            từ con số 0 đến không gì là không biết
           </h1>
 
           <p className="rbp-animate-rise rbp-delay-1 mx-auto max-w-xl text-[16px] sm:text-[17px] leading-[1.55] text-muted">
