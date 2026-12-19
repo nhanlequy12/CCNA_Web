@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUp,
+  BookMarked,
   Cable,
   Check,
   Copy,
@@ -11,6 +12,7 @@ import {
   Sparkles,
   Sun,
   Target,
+  X,
 } from 'lucide-react';
 import type { GlossaryEntry } from '@/data/glossary';
 import { getSavedTheme, resolveIsDark, THEME_EVENT, toggleThemeWithWave } from '@/lib/theme';
@@ -39,6 +41,9 @@ interface SelectionHudState {
   badge: string;
   headline: string;
   subline?: string;
+  explanation?: string;
+  glossaryHref?: string;
+  source?: 'selection' | 'glossary';
 }
 
 interface RadialWheelState {
@@ -79,6 +84,20 @@ function normalizeTerm(str: string): string {
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd')
     .trim();
+}
+
+function findGlossaryEntry(
+  list: GlossaryEntry[],
+  canonicalTerm: string
+): GlossaryEntry | undefined {
+  const exact = list.find((entry) => entry.term === canonicalTerm);
+  if (exact) return exact;
+  const needle = normalizeTerm(canonicalTerm);
+  return list.find((entry) => {
+    const full = normalizeTerm(entry.term);
+    const shortTerm = full.split('(')[0].trim();
+    return full === needle || shortTerm === needle;
+  });
 }
 
 function isEditableOrLabCanvas(el: Element | null): boolean {
@@ -230,6 +249,9 @@ export default function TacticalHudOverlay() {
   const [isDark, setIsDark] = useState(false);
   const wheelRef = useRef<RadialWheelState | null>(null);
   wheelRef.current = wheel;
+  const selectionHudRef = useRef<SelectionHudState | null>(null);
+  selectionHudRef.current = selectionHud;
+  const glossClickSeqRef = useRef(0);
 
   useEffect(() => {
     const syncTheme = () => {
@@ -298,6 +320,7 @@ export default function TacticalHudOverlay() {
         badge: info.badge,
         headline: info.headline,
         subline: info.subline,
+        source: 'selection',
       });
 
       if (info.needsGlossary) {
@@ -305,7 +328,7 @@ export default function TacticalHudOverlay() {
           .then((list) => {
             const enriched = analyzeSelection(text, list);
             setSelectionHud((prev) =>
-              prev && prev.text === text
+              prev && prev.source === 'selection' && prev.text === text
                 ? {
                     ...prev,
                     badge: enriched.badge,
@@ -324,14 +347,81 @@ export default function TacticalHudOverlay() {
       if (e.target instanceof Element && e.target.closest('[data-tactical-hud="true"]')) {
         return;
       }
+      if (e.target instanceof Element && e.target.closest('.ccna-gloss-term')) {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed) return;
+      }
       window.clearTimeout(timer);
       timer = window.setTimeout(updateSelectionHud, 18);
     };
 
     const onMouseDown = (e: MouseEvent) => {
       if (e.target instanceof Element && e.target.closest('[data-tactical-hud="true"]')) return;
+      if (e.target instanceof Element && e.target.closest('.ccna-gloss-term')) return;
       if (e.button === 0) {
         setSelectionHud(null);
+      }
+    };
+
+    const onGlossaryClick = (e: MouseEvent) => {
+      if (isModalDialogOpen()) return;
+      const target = e.target instanceof Element ? e.target.closest('.ccna-gloss-term') : null;
+      if (!target) return;
+
+      const sel = window.getSelection();
+      if (sel && !sel.isCollapsed && sel.toString().trim().length >= 2) {
+        return;
+      }
+
+      const canonicalTerm = target.getAttribute('data-gloss-term')?.trim();
+      if (!canonicalTerm) return;
+
+      window.clearTimeout(timer);
+      setWheel(null);
+      setActiveWedge(null);
+
+      const cur = selectionHudRef.current;
+      if (cur && cur.source === 'glossary' && cur.text === canonicalTerm) {
+        setSelectionHud(null);
+        return;
+      }
+
+      const rect = target.getBoundingClientRect();
+      const halfPad = Math.min(210, Math.max(120, Math.floor(window.innerWidth / 2) - 12));
+      const centerX = Math.max(
+        halfPad,
+        Math.min(window.innerWidth - halfPad, rect.left + rect.width / 2)
+      );
+      const flipBelow = rect.top < 195;
+      const y = flipBelow ? rect.bottom + 12 : rect.top - 12;
+      const seq = ++glossClickSeqRef.current;
+
+      const showEntry = (entry: GlossaryEntry | undefined) => {
+        if (glossClickSeqRef.current !== seq) return;
+        if (!entry) return;
+        setCopiedSel(false);
+        setSelectionHud({
+          text: canonicalTerm,
+          x: centerX,
+          y,
+          flipBelow,
+          bytes: new TextEncoder().encode(entry.term).length,
+          badge: `${entry.category} · ${entry.objectiveCode}`,
+          headline: entry.term,
+          subline: entry.viMeaning,
+          explanation: entry.explanation,
+          glossaryHref: withBase('/glossary'),
+          source: 'glossary',
+        });
+        emitFxPulse(rect.left + rect.width / 2, rect.top + rect.height / 2, 'GLOSSARY', 'info');
+      };
+
+      if (glossaryCache) {
+        showEntry(findGlossaryEntry(glossaryCache, canonicalTerm));
+      } else {
+        loadGlossary()
+          .then((list) => showEntry(findGlossaryEntry(list, canonicalTerm)))
+          .catch(() => {});
       }
     };
 
@@ -358,6 +448,7 @@ export default function TacticalHudOverlay() {
     document.addEventListener('mouseup', scheduleCheck);
     document.addEventListener('keyup', scheduleCheck);
     document.addEventListener('mousedown', onMouseDown);
+    document.addEventListener('click', onGlossaryClick);
     window.addEventListener('ccna-open-search', onOpenSearch);
     window.addEventListener('scroll', onScrollOrKey, { passive: true });
     window.addEventListener('keydown', onScrollOrKey);
@@ -367,6 +458,7 @@ export default function TacticalHudOverlay() {
       document.removeEventListener('mouseup', scheduleCheck);
       document.removeEventListener('keyup', scheduleCheck);
       document.removeEventListener('mousedown', onMouseDown);
+      document.removeEventListener('click', onGlossaryClick);
       window.removeEventListener('ccna-open-search', onOpenSearch);
       window.removeEventListener('scroll', onScrollOrKey);
       window.removeEventListener('keydown', onScrollOrKey);
@@ -591,46 +683,81 @@ export default function TacticalHudOverlay() {
                 {selectionHud.badge}
               </span>
               <div className="min-w-0 space-y-0.5">
-                <div className="truncate font-mono text-[12px] font-semibold text-white">
+                <div className="truncate font-mono text-[12px] font-semibold text-white max-w-[300px]">
                   {selectionHud.headline}
                 </div>
                 {selectionHud.subline && (
-                  <div className="max-w-[285px] truncate font-mono text-[11px] text-sky-200/85">
+                  <div
+                    className={
+                      selectionHud.source === 'glossary'
+                        ? 'max-w-[320px] whitespace-normal text-[11.5px] font-medium leading-snug text-sky-200'
+                        : 'max-w-[285px] truncate font-mono text-[11px] text-sky-200/85'
+                    }
+                  >
                     {selectionHud.subline}
+                  </div>
+                )}
+                {selectionHud.source === 'glossary' && selectionHud.explanation && (
+                  <div className="max-w-[320px] whitespace-normal line-clamp-2 text-[11px] leading-relaxed text-slate-300/90">
+                    {selectionHud.explanation}
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1.5 border-l border-white/15 pl-2.5">
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={handleCopySelection}
-                className="inline-flex h-7 items-center gap-1 rounded-[7px] border border-white/15 bg-white/10 px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-white/20 cursor-pointer"
-              >
-                {copiedSel ? (
-                  <>
-                    <Check className="h-3 w-3 text-emerald-300" />
-                    <span className="text-emerald-300">Đã copy</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3 w-3" />
-                    <span>Copy</span>
-                  </>
-                )}
-              </button>
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={handleSearchSelection}
-                className="inline-flex h-7 items-center gap-1 rounded-[7px] bg-sky-500 px-2.5 text-[11px] font-semibold text-slate-950 transition-colors hover:bg-sky-400 cursor-pointer"
-              >
-                <Search className="h-3 w-3" />
-                <span>Tìm</span>
-              </button>
-            </div>
+            {selectionHud.source === 'glossary' ? (
+              <div className="flex shrink-0 items-center gap-1.5 border-l border-white/15 pl-2.5">
+                <a
+                  href={selectionHud.glossaryHref || withBase('/glossary')}
+                  className="inline-flex h-7 items-center gap-1 rounded-[7px] bg-sky-500 px-2.5 text-[11px] font-semibold text-slate-950 transition-colors hover:bg-sky-400"
+                >
+                  <BookMarked className="h-3 w-3" />
+                  <span>Từ điển</span>
+                </a>
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectionHud(null);
+                  }}
+                  aria-label="Đóng định nghĩa"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-[7px] border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex shrink-0 items-center gap-1.5 border-l border-white/15 pl-2.5">
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={handleCopySelection}
+                  className="inline-flex h-7 items-center gap-1 rounded-[7px] border border-white/15 bg-white/10 px-2.5 text-[11px] font-semibold text-white transition-colors hover:bg-white/20 cursor-pointer"
+                >
+                  {copiedSel ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-300" />
+                      <span className="text-emerald-300">Đã copy</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={handleSearchSelection}
+                  className="inline-flex h-7 items-center gap-1 rounded-[7px] bg-sky-500 px-2.5 text-[11px] font-semibold text-slate-950 transition-colors hover:bg-sky-400 cursor-pointer"
+                >
+                  <Search className="h-3 w-3" />
+                  <span>Tìm</span>
+                </button>
+              </div>
+            )}
           </div>
           <span className="ccna-sel-hud__arrow" aria-hidden="true" />
         </div>

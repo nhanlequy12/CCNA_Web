@@ -23,20 +23,52 @@ export interface SubnetStats {
   bestStreak: number;
 }
 
+export type ExamMode = 'mini' | 'medium' | 'full' | 'retry';
+
 export interface ExamHistoryEntry {
   id: string;
   date: string;
-  mode: 'mini' | 'full';
+  mode: ExamMode;
   scorePercent: number;
   totalQuestions: number;
   correctQuestions: number;
   byDomain: Record<string, { correct: number; total: number }>;
 }
 
+export interface RoadmapPrefs {
+  examDate?: string;
+  weeks: number;
+  hoursPerWeek: number;
+  level: 'beginner' | 'intermediate' | 'review';
+}
+
+export interface PlacementResult {
+  date: string;
+  scorePercent: number;
+  recommendedStartSlug: string;
+  recommendedLevel: 'beginner' | 'intermediate' | 'review';
+  weakDomains: string[];
+  byDomain: Record<string, { correct: number; total: number }>;
+}
+
+export type LessonStatus = 'unstarted' | 'in-progress' | 'review' | 'done';
+
+export interface LessonMastery {
+  theory: boolean;
+  lab: boolean;
+  practice: 'none' | 'partial' | 'pass' | 'review';
+  practiceCorrect: number;
+  practiceTotal: number;
+  status: LessonStatus;
+}
+
 export interface StudyProgressState {
   version: number;
   completedLessons: string[]; // lesson slugs
+  theoryReadLessons: string[]; // lesson slugs explicitly read
+  needsReviewLessons: string[]; // lesson slugs flagged for review
   completedLabs: string[]; // lesson slugs
+  completedSimScenarios: string[]; // PacketLabSimulator scenario IDs
   practicalLabSteps: Record<string, string[]>; // optional real-world lab step IDs
   quizAttempts: Record<string, QuizAttempt>;
   cliDrillsDone: string[];
@@ -45,6 +77,8 @@ export interface StudyProgressState {
   notes: Record<string, string>; // keyed by lesson slug
   subnetStats: SubnetStats;
   examHistory: ExamHistoryEntry[];
+  roadmapPrefs?: RoadmapPrefs;
+  placementResult?: PlacementResult;
   updatedAt: string;
 }
 
@@ -81,9 +115,12 @@ export function addDaysIso(days: number): string {
 
 export function createEmptyProgress(): StudyProgressState {
   return {
-    version: 1,
+    version: 2,
     completedLessons: [],
+    theoryReadLessons: [],
+    needsReviewLessons: [],
     completedLabs: [],
+    completedSimScenarios: [],
     practicalLabSteps: {},
     quizAttempts: {},
     cliDrillsDone: [],
@@ -165,7 +202,10 @@ function sanitizeProgress(raw: unknown): StudyProgressState {
         .map((e) => ({
           id: e.id as string,
           date: typeof e.date === 'string' ? e.date : todayIso(),
-          mode: e.mode === 'full' ? 'full' : 'mini',
+          mode:
+            e.mode === 'full' || e.mode === 'medium' || e.mode === 'retry'
+              ? e.mode
+              : 'mini',
           scorePercent: toFiniteNumber(e.scorePercent),
           totalQuestions: toFiniteNumber(e.totalQuestions),
           correctQuestions: toFiniteNumber(e.correctQuestions),
@@ -175,10 +215,39 @@ function sanitizeProgress(raw: unknown): StudyProgressState {
         }))
     : [];
 
+  let roadmapPrefs: RoadmapPrefs | undefined;
+  if (isPlainRecord(raw.roadmapPrefs)) {
+    const lvl = raw.roadmapPrefs.level;
+    roadmapPrefs = {
+      examDate: typeof raw.roadmapPrefs.examDate === 'string' ? raw.roadmapPrefs.examDate : undefined,
+      weeks: Math.max(2, Math.min(30, Math.round(toFiniteNumber(raw.roadmapPrefs.weeks, 14)))),
+      hoursPerWeek: Math.max(2, Math.min(40, Math.round(toFiniteNumber(raw.roadmapPrefs.hoursPerWeek, 10)))),
+      level: lvl === 'intermediate' || lvl === 'review' ? lvl : 'beginner',
+    };
+  }
+
+  let placementResult: PlacementResult | undefined;
+  if (isPlainRecord(raw.placementResult) && typeof raw.placementResult.recommendedStartSlug === 'string') {
+    const recLvl = raw.placementResult.recommendedLevel;
+    placementResult = {
+      date: typeof raw.placementResult.date === 'string' ? raw.placementResult.date : todayIso(),
+      scorePercent: toFiniteNumber(raw.placementResult.scorePercent),
+      recommendedStartSlug: raw.placementResult.recommendedStartSlug,
+      recommendedLevel: recLvl === 'intermediate' || recLvl === 'review' ? recLvl : 'beginner',
+      weakDomains: toStringArray(raw.placementResult.weakDomains),
+      byDomain: isPlainRecord(raw.placementResult.byDomain)
+        ? (raw.placementResult.byDomain as Record<string, { correct: number; total: number }>)
+        : {},
+    };
+  }
+
   return {
-    version: toFiniteNumber(raw.version, 1),
+    version: toFiniteNumber(raw.version, 2),
     completedLessons: toStringArray(raw.completedLessons),
+    theoryReadLessons: toStringArray(raw.theoryReadLessons),
+    needsReviewLessons: toStringArray(raw.needsReviewLessons),
     completedLabs: toStringArray(raw.completedLabs),
+    completedSimScenarios: toStringArray(raw.completedSimScenarios),
     practicalLabSteps,
     quizAttempts,
     cliDrillsDone: toStringArray(raw.cliDrillsDone),
@@ -187,6 +256,8 @@ function sanitizeProgress(raw: unknown): StudyProgressState {
     notes,
     subnetStats,
     examHistory,
+    roadmapPrefs,
+    placementResult,
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : empty.updatedAt,
   };
 }
@@ -222,9 +293,149 @@ export function toggleLessonComplete(slug: string): StudyProgressState {
   const completedLessons = exists
     ? state.completedLessons.filter((s) => s !== slug)
     : [...state.completedLessons, slug];
-  const next = { ...state, completedLessons };
+  const needsReviewLessons = exists
+    ? state.needsReviewLessons
+    : state.needsReviewLessons.filter((s) => s !== slug);
+  const next = { ...state, completedLessons, needsReviewLessons };
   saveProgress(next);
   return next;
+}
+
+export function markTheoryRead(slug: string, read = true): StudyProgressState {
+  const state = loadProgress();
+  const exists = state.theoryReadLessons.includes(slug);
+  if (read && exists) return state;
+  if (!read && !exists) return state;
+  const theoryReadLessons = read
+    ? [...state.theoryReadLessons, slug]
+    : state.theoryReadLessons.filter((s) => s !== slug);
+  const next = { ...state, theoryReadLessons };
+  saveProgress(next);
+  return next;
+}
+
+export function toggleNeedsReview(slug: string, force?: boolean): StudyProgressState {
+  const state = loadProgress();
+  const exists = state.needsReviewLessons.includes(slug);
+  const want = force ?? !exists;
+  if (want === exists) return state;
+  const needsReviewLessons = want
+    ? [...state.needsReviewLessons, slug]
+    : state.needsReviewLessons.filter((s) => s !== slug);
+  const next = { ...state, needsReviewLessons };
+  saveProgress(next);
+  return next;
+}
+
+export function markSimScenarioDone(scenarioId: string): StudyProgressState {
+  const state = loadProgress();
+  if (state.completedSimScenarios.includes(scenarioId)) return state;
+  const next = {
+    ...state,
+    completedSimScenarios: [...state.completedSimScenarios, scenarioId],
+  };
+  saveProgress(next);
+  return next;
+}
+
+export function saveRoadmapPrefs(prefs: RoadmapPrefs): StudyProgressState {
+  const state = loadProgress();
+  const next = { ...state, roadmapPrefs: prefs };
+  saveProgress(next);
+  return next;
+}
+
+export function savePlacementResult(result: PlacementResult): StudyProgressState {
+  const state = loadProgress();
+  const next = { ...state, placementResult: result };
+  saveProgress(next);
+  return next;
+}
+
+/**
+ * Returns question IDs where user answered wrongly and has NOT yet corrected them.
+ */
+export function getPendingWrongQuestionIds(state: StudyProgressState): string[] {
+  return Object.values(state.quizAttempts)
+    .filter((a) => a.wrongCount > 0 && !a.lastCorrect)
+    .sort((a, b) => b.wrongCount - a.wrongCount)
+    .map((a) => a.questionId);
+}
+
+export function getLessonMastery(
+  state: StudyProgressState,
+  slug: string,
+  objectiveCode: string,
+  quizIds: string[] = [],
+  tsIds: string[] = [],
+  cliIds: string[] = []
+): LessonMastery {
+  const isCompleted = state.completedLessons.includes(slug);
+  const theory = isCompleted || state.theoryReadLessons.includes(slug);
+  const lab = state.completedLabs.includes(slug);
+
+  const relevantAttempts =
+    quizIds.length > 0
+      ? quizIds.map((id) => state.quizAttempts[id]).filter((a): a is QuizAttempt => Boolean(a))
+      : Object.values(state.quizAttempts).filter((a) => a.objectiveCode === objectiveCode);
+
+  const totalQuiz = quizIds.length > 0 ? quizIds.length : relevantAttempts.length;
+  const lastCorrectCount = relevantAttempts.filter((a) => a.lastCorrect).length;
+  const hasPendingWrong = relevantAttempts.some((a) => a.wrongCount > 0 && !a.lastCorrect);
+  const tsDoneCount = tsIds.filter((id) => state.troubleshootDone.includes(id)).length;
+  const cliDoneCount = cliIds.filter((id) => state.cliDrillsDone.includes(id)).length;
+
+  let practice: LessonMastery['practice'] = 'none';
+  if (relevantAttempts.length > 0) {
+    const rate = lastCorrectCount / relevantAttempts.length;
+    if (hasPendingWrong || rate < 0.7) {
+      practice = 'review';
+    } else if (totalQuiz > 0 && relevantAttempts.length >= totalQuiz) {
+      practice = 'pass';
+    } else {
+      practice = 'partial';
+    }
+  } else if (tsDoneCount > 0 || cliDoneCount > 0) {
+    practice = 'partial';
+  }
+
+  const flaggedReview = state.needsReviewLessons.includes(slug);
+  const hasNote = Boolean(state.notes[slug]?.trim());
+  const hasAnySignal =
+    theory || lab || relevantAttempts.length > 0 || tsDoneCount > 0 || cliDoneCount > 0 || hasNote;
+
+  let status: LessonStatus = 'unstarted';
+  if (flaggedReview || practice === 'review') {
+    status = 'review';
+  } else if (isCompleted) {
+    status = 'done';
+  } else if (hasAnySignal) {
+    status = 'in-progress';
+  }
+
+  return {
+    theory,
+    lab,
+    practice,
+    practiceCorrect: lastCorrectCount,
+    practiceTotal: totalQuiz,
+    status,
+  };
+}
+
+export function getDomainAccuracy(
+  state: StudyProgressState,
+  objectiveCodes: string[]
+): { correct: number; attempted: number; percent: number | null } {
+  const codeSet = new Set(objectiveCodes);
+  const attempts = Object.values(state.quizAttempts).filter((a) => codeSet.has(a.objectiveCode));
+  if (attempts.length === 0) return { correct: 0, attempted: 0, percent: null };
+  const correct = attempts.filter((a) => a.lastCorrect).length;
+  return {
+    correct,
+    attempted: attempts.length,
+    percent: Math.round((correct / attempts.length) * 100),
+  };
 }
 
 export function toggleLabComplete(slug: string): StudyProgressState {
@@ -382,8 +593,17 @@ export function importProgressJson(jsonText: string): { ok: boolean; error?: str
       return { ok: false, error: 'File JSON không đúng định dạng đối tượng.' };
     }
 
-    const arrayKeys = ['completedLessons', 'completedLabs', 'cliDrillsDone', 'troubleshootDone', 'examHistory'];
-    const objectKeys = ['flashcards', 'quizAttempts', 'notes', 'practicalLabSteps', 'subnetStats'];
+    const arrayKeys = [
+      'completedLessons',
+      'theoryReadLessons',
+      'needsReviewLessons',
+      'completedLabs',
+      'completedSimScenarios',
+      'cliDrillsDone',
+      'troubleshootDone',
+      'examHistory',
+    ];
+    const objectKeys = ['flashcards', 'quizAttempts', 'notes', 'practicalLabSteps', 'subnetStats', 'roadmapPrefs', 'placementResult'];
 
     const hasKnownKey = [...arrayKeys, ...objectKeys].some((k) => k in parsed);
     if (!hasKnownKey) {

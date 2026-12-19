@@ -1,0 +1,52 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TroubleshootingHub from '@/components/TroubleshootingHub';
+import { ALL_TROUBLESHOOT } from '@/data/exercises';
+import { withBase } from '@/lib/url';
+---
+
+<BaseLayout
+  title="Hub Tìm lỗi 6 tầng CCNA 200-301 v2.0"
+  description="Luyện kỹ năng chẩn đoán sự cố mạng theo lộ trình 6 tầng tăng dần cho CCNA 200-301 v2.0 với chú thích cột output, gợi ý 3 tầng không trừ điểm và cầu nối thực hành Packet Lab."
+  activeNav="labs"
+>
+  <div class="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-14 space-y-8">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-3xl space-y-2.5">
+        <div class="inline-flex flex-wrap items-center gap-2 text-xs font-mono">
+          <span class="rounded-[7px] border border-blue-500/35 bg-[var(--accent-blue-soft)] px-2.5 py-1 font-semibold text-[var(--accent-blue)]">
+            6-Tier Progressive Troubleshooting Hub
+          </span>
+          <span class="text-muted tabular-nums">
+            {ALL_TROUBLESHOOT.length} tình huống thực chiến · Tầng 1 → Tầng 6
+          </span>
+        </div>
+        <h1 class="text-[30px] sm:text-[44px] font-semibold leading-[1.08] tracking-[-0.04em] text-ink">
+          Hub Tìm lỗi 6 tầng CCNA 200-301 v2.0
+        </h1>
+        <p class="text-[14px] sm:text-[15px] leading-relaxed text-muted">
+          Rèn phản xạ đọc lệnh <code class="font-mono text-xs text-ink">show</code>, khoanh vùng nguyên nhân gốc rễ theo phương pháp Bottom-Up từ Cáp/RF (Tầng 1) đến Lỗi liên tầng &amp; NetOps (Tầng 6). Tự phân tích bằng ngôn ngữ của bạn, dùng gợi ý tăng dần không trừ điểm và luyện tay trực tiếp trên Packet Lab Simulator.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a
+          href={withBase('/cheat-sheet')}
+          aria-label="Mở Cheat Sheet CLI và 8 bảng số liệu CCNA"
+          class="rbp-btn-secondary h-10 rounded-[10px] px-3.5 text-xs sm:text-sm"
+        >
+          Mở Cheat Sheet CLI
+        </a>
+        <a
+          href={withBase('/labs#simulator')}
+          aria-label="Mở Phòng Lab đấu dây mạng tương tác"
+          class="rbp-btn-primary h-10 rounded-[10px] px-4 text-xs sm:text-sm"
+        >
+          Mở Packet Lab Simulator →
+        </a>
+      </div>
+    </header>
+
+    <TroubleshootingHub client:load />
+  </div>
+</BaseLayout>

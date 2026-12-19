@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+  analyzeIpv4Cidr,
   cidrToMaskInt,
   compressIpv6,
   computeModifiedEui64,
@@ -17,15 +18,28 @@ import {
   type SimDevice,
   type SimLink,
 } from '../src/lib/packetEngine.ts';
-import { executeDeviceCli } from '../src/lib/packetCli.ts';
+import {
+  executeDeviceCli,
+  formatIosPrompt,
+  getCliCompletions,
+  type CliSessionState,
+} from '../src/lib/packetCli.ts';
 import { searchDocuments, type SearchableDoc } from '../src/lib/fuzzySearch.ts';
 import {
+  createEmptyProgress,
+  getDomainAccuracy,
+  getLessonMastery,
+  getPendingWrongQuestionIds,
   importProgressJson,
   loadProgress,
+  markSimScenarioDone,
+  markTheoryRead,
+  recordQuizResult,
   reviewFlashcard,
   saveProgress,
   todayIso,
-  createEmptyProgress,
+  toggleLessonComplete,
+  toggleNeedsReview,
 } from '../src/lib/storage.ts';
 
 function mockBrowserStorage(throwOnSet = false) {
@@ -359,4 +373,156 @@ test('labs CLI produces authentic Cisco IOS 6-column tables and Windows CMD ipco
   assert.match(ipcfg, /Windows IP Configuration/);
   assert.match(ipcfg, /IPv4 Address[.\s]+:\s*192\.168\.10\.11/);
   assert.match(ipcfg, /Default Gateway[.\s]+:\s*192\.168\.10\.1/);
+});
+
+/* ================================================================
+   6. New M01–M24 Pure Logic Verification Tests
+   ================================================================ */
+test('analyzeIpv4Cidr computes 32-bit binary split, wildcard mask, and magic number accurately', () => {
+  const a = analyzeIpv4Cidr('10.10.20.5/28');
+  assert.equal(a.valid, true);
+  assert.equal(a.network, '10.10.20.0');
+  assert.equal(a.broadcast, '10.10.20.15');
+  assert.equal(a.firstHost, '10.10.20.1');
+  assert.equal(a.lastHost, '10.10.20.14');
+  assert.equal(a.usableHosts, 14);
+  assert.equal(a.mask, '255.255.255.240');
+  assert.equal(a.wildcard, '0.0.0.15');
+  assert.equal(a.blockSize, 16);
+  assert.equal(a.bits32.length, 32);
+  assert.equal(a.bits32.filter((b) => b.isNetwork).length, 28);
+  assert.equal(a.bits32.filter((b) => !b.isNetwork).length, 4);
+
+  const b = analyzeIpv4Cidr('192.168.1.40 255.255.255.224');
+  assert.equal(b.valid, true);
+  assert.equal(b.cidr, 27);
+  assert.equal(b.wildcard, '0.0.0.31');
+  assert.equal(b.network, '192.168.1.32');
+
+  // Non-contiguous mask must be rejected
+  assert.equal(analyzeIpv4Cidr('192.168.1.1 255.255.0.255').valid, false);
+});
+
+test('4-state lesson mastery, pending wrong queue (!lastCorrect), and domain accuracy', () => {
+  mockBrowserStorage(false);
+  const slug = '1-3-troubleshoot-ipv4-va-subnetting';
+
+  // Starts unstarted
+  let st = loadProgress();
+  assert.equal(getLessonMastery(st, slug, '1.3', ['q1', 'q2']).status, 'unstarted');
+
+  // Marking theory read moves to in-progress
+  st = markTheoryRead(slug, true);
+  assert.equal(getLessonMastery(st, slug, '1.3', ['q1', 'q2']).status, 'in-progress');
+
+  // Answering a quiz wrongly puts question in pending wrong queue & flags lesson as review
+  st = recordQuizResult('q1', '1.3', false);
+  assert.deepEqual(getPendingWrongQuestionIds(st), ['q1']);
+  assert.equal(getLessonMastery(st, slug, '1.3', ['q1', 'q2']).status, 'review');
+
+  // Correcting q1 clears pending wrong queue immediately!
+  st = recordQuizResult('q1', '1.3', true);
+  assert.deepEqual(getPendingWrongQuestionIds(st), []);
+  st = recordQuizResult('q2', '1.3', true);
+  assert.equal(getDomainAccuracy(st, ['1.3']).percent, 100);
+
+  // Explicit done & manual review flag
+  st = toggleLessonComplete(slug);
+  assert.equal(getLessonMastery(st, slug, '1.3', ['q1', 'q2']).status, 'done');
+  st = toggleNeedsReview(slug, true);
+  assert.equal(getLessonMastery(st, slug, '1.3', ['q1', 'q2']).status, 'review');
+
+  // Sim scenario completion persistence
+  st = markSimScenarioDone('s1-basic-lan');
+  assert.equal(st.completedSimScenarios.includes('s1-basic-lan'), true);
+});
+
+test('Cisco IOS CLI mode hierarchy, completions, and live show ip route / arp / mac address-table', () => {
+  const r1: SimDevice = {
+    id: 'r1',
+    name: 'R1',
+    kind: 'router',
+    x: 0,
+    y: 0,
+    ports: [
+      { id: 'gi0/0', name: 'Gi0/0', media: 'rj45', adminUp: true, ip: '192.168.10.1', mask: '255.255.255.0' },
+    ],
+  };
+  const sw1: SimDevice = {
+    id: 'sw1',
+    name: 'SW1',
+    kind: 'switch',
+    x: 100,
+    y: 0,
+    ports: [
+      { id: 'fa0/1', name: 'Fa0/1', media: 'rj45', adminUp: true, mode: 'access', vlan: 10 },
+      { id: 'fa0/2', name: 'Fa0/2', media: 'rj45', adminUp: true, mode: 'access', vlan: 10 },
+    ],
+  };
+  const pc1: SimDevice = {
+    id: 'pc1',
+    name: 'PC1',
+    kind: 'pc',
+    x: 200,
+    y: 0,
+    gateway: '192.168.10.1',
+    ports: [{ id: 'fa0', name: 'Fa0', media: 'rj45', adminUp: true, ip: '192.168.10.10', mask: '255.255.255.0' }],
+  };
+  const links: SimLink[] = [
+    { id: 'l1', cable: 'straight', fromDeviceId: 'r1', fromPortId: 'gi0/0', toDeviceId: 'sw1', toPortId: 'fa0/1' },
+    { id: 'l2', cable: 'straight', fromDeviceId: 'pc1', fromPortId: 'fa0', toDeviceId: 'sw1', toPortId: 'fa0/2' },
+  ];
+
+  // Mode transitions: user (>) -> priv (#) -> config -> config-if -> end (#)
+  let sess: CliSessionState = { mode: 'user' };
+  assert.equal(formatIosPrompt(r1, sess), 'R1>');
+  sess = executeDeviceCli('enable', r1, [r1, sw1, pc1], links, true, null, sess).nextSession!;
+  assert.equal(formatIosPrompt(r1, sess), 'R1#');
+  sess = executeDeviceCli('conf t', r1, [r1, sw1, pc1], links, true, null, sess).nextSession!;
+  assert.equal(formatIosPrompt(r1, sess), 'R1(config)#');
+  sess = executeDeviceCli('interface gi0/0', r1, [r1, sw1, pc1], links, true, null, sess).nextSession!;
+  assert.equal(formatIosPrompt(r1, sess), 'R1(config-if)#');
+  sess = executeDeviceCli('end', r1, [r1, sw1, pc1], links, true, null, sess).nextSession!;
+  assert.equal(formatIosPrompt(r1, sess), 'R1#');
+
+  // Context completions in priv mode
+  const comp = getCliCompletions(r1, 'show ip', sess);
+  assert.equal(comp.matches.length > 0, true);
+
+  // Live topology-derived show ip route / show arp / show mac address-table
+  const routeOut = executeDeviceCli('show ip route', r1, [r1, sw1, pc1], links, true, null, sess).output.join('\n');
+  assert.match(routeOut, /192\.168\.10\.0\/24/);
+  assert.match(routeOut, /192\.168\.10\.1\/32/);
+
+  const arpOut = executeDeviceCli('show arp', r1, [r1, sw1, pc1], links, true, null, sess).output.join('\n');
+  assert.match(arpOut, /192\.168\.10\.1/);
+
+  const macOut = executeDeviceCli('show mac address-table', sw1, [r1, sw1, pc1], links, true, null, { mode: 'priv' }).output.join('\n');
+  assert.match(macOut, /Mac Address/i);
+  assert.match(macOut, /DYNAMIC/i);
+});
+
+test('fuzzy search supports extended cli, lab, and section doc types', () => {
+  const docs: SearchableDoc[] = [
+    {
+      id: 'cli-ospf',
+      type: 'cli',
+      code: '3.3',
+      title: 'auto-cost reference-bandwidth 10000',
+      url: '/cheat-sheet',
+      excerpt: 'Chỉnh băng thông chuẩn OSPF cho link 10G',
+      keywords: 'ospf cost reference bandwidth 10g router',
+    },
+    {
+      id: 'lab-roas',
+      type: 'lab',
+      code: '2.1',
+      title: '[Mô phỏng] Router-on-a-Stick',
+      url: '/labs?scenario=roas#simulator',
+      excerpt: 'Định tuyến giữa các VLAN qua subinterface 802.1Q',
+      keywords: 'roas vlan trunk subinterface',
+    },
+  ];
+  assert.equal(searchDocuments(docs, 'refrence bandwith')[0]?.id, 'cli-ospf');
+  assert.equal(searchDocuments(docs, 'subinterfce')[0]?.id, 'lab-roas');
 });

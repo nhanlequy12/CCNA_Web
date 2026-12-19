@@ -10,13 +10,14 @@ import {
   BLUEPRINT_OBJECTIVES,
   DOMAINS,
   OFFICIAL_BLUEPRINT_META,
+  isNewV2Objective,
   type CoverageStatus,
   type DomainId,
 } from '@/data/blueprint';
 import { getExerciseCountsByObjective } from '@/data/exercises';
 import { PACKET_SCENARIOS } from '@/data/packetScenarios';
 import { PRACTICAL_LABS } from '@/data/practicalLabs';
-import { loadProgress, type StudyProgressState } from '@/lib/storage';
+import { getLessonMastery, loadProgress, type StudyProgressState } from '@/lib/storage';
 import { withBase } from '@/lib/url';
 
 export default function BlueprintMapView() {
@@ -47,16 +48,25 @@ export default function BlueprintMapView() {
     };
   }, []);
 
-  const renderStatus = (status: CoverageStatus, lessonSlug: string | null) => {
-    const userDone = lessonSlug && progress?.completedLessons.includes(lessonSlug);
+  const renderStatus = (status: CoverageStatus, lessonSlug: string | null, objectiveCode: string) => {
+    const mastery =
+      lessonSlug && progress ? getLessonMastery(progress, lessonSlug, objectiveCode) : null;
+    const masteryLabel =
+      mastery?.status === 'done'
+        ? { text: 'Bạn đã học xong', cls: 'text-[var(--status-ok)]' }
+        : mastery?.status === 'review'
+          ? { text: 'Cần ôn lại', cls: 'text-[var(--status-warn)]' }
+          : mastery?.status === 'in-progress'
+            ? { text: 'Đang học dở', cls: 'text-[var(--accent-blue)]' }
+            : null;
     if (status === 'done') {
       return (
         <div className="flex flex-col gap-1">
           <span className="inline-flex w-fit items-center gap-1 rounded-[7px] border border-emerald-500/25 bg-[var(--status-ok-soft)] px-2 py-0.5 text-xs font-medium text-[var(--status-ok)]">
             <CheckCircle2 className="h-3.5 w-3.5" /> Đã biên soạn
           </span>
-          {userDone && (
-            <span className="text-[11px] font-medium text-[var(--accent-blue)]">Bạn đã học xong</span>
+          {masteryLabel && (
+            <span className={`text-[11px] font-medium ${masteryLabel.cls}`}>{masteryLabel.text}</span>
           )}
         </div>
       );
@@ -200,6 +210,13 @@ export default function BlueprintMapView() {
                       <span className="inline-block rounded-[6px] border border-blue-500/30 bg-[var(--accent-blue-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--accent-blue)]">
                         {obj.code}
                       </span>
+                      {isNewV2Objective(obj.code) && (
+                        <div className="mt-1.5">
+                          <span className="inline-block rounded-[5px] border border-emerald-500/30 bg-[var(--status-ok-soft)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--status-ok)]">
+                            Mới v2.0
+                          </span>
+                        </div>
+                      )}
                       <div className="mt-1.5 font-mono text-[11px] text-muted">
                         {domain.weight > 0 ? `D${domain.code[0]} · ${domain.weight}%` : 'GĐ 0'}
                       </div>
@@ -266,7 +283,7 @@ export default function BlueprintMapView() {
                     </td>
 
                     <td className="px-4 py-4 align-top">
-                      {renderStatus(obj.status, obj.lessonSlug)}
+                      {renderStatus(obj.status, obj.lessonSlug, obj.code)}
                     </td>
                   </tr>
                 );

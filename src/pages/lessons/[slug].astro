@@ -3,8 +3,13 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import LessonModeBar from '@/components/LessonModeBar';
 import LessonPracticePanel from '@/components/LessonPracticePanel';
-import { BLUEPRINT_OBJECTIVES, getDomainById } from '@/data/blueprint';
+import PacketFlowPlayer from '@/components/PacketFlowPlayer';
+import SubnetVisualizer from '@/components/SubnetVisualizer';
+import Domain5MicroLab from '@/components/Domain5MicroLabs';
+import { BLUEPRINT_OBJECTIVES, getDomainById, isNewV2Objective } from '@/data/blueprint';
 import { getPracticeForLesson } from '@/data/exercises';
+import { getPacketFlowByLessonSlug } from '@/data/packetFlows';
+import { GLOSSARY } from '@/data/glossary';
 import { withBase } from '@/lib/url';
 
 export async function getStaticPaths() {
@@ -22,6 +27,7 @@ const { entry, slug } = Astro.props;
 const { Content, headings } = await render(entry);
 const domain = getDomainById(entry.data.domainId);
 const practice = getPracticeForLesson(slug);
+const isNewV2 = isNewV2Objective(entry.data.objectiveCode);
 
 const authoredObjectives = BLUEPRINT_OBJECTIVES.filter((o) => o.lessonSlug !== null);
 const currentIndex = authoredObjectives.findIndex((o) => o.lessonSlug === slug);
@@ -41,6 +47,77 @@ const theoryTocHeadings = headings.filter((h) => {
   if (!m) return true;
   return !['5', '6', '7', '9'].includes(m[1]);
 });
+
+const hasPacketFlow = Boolean(getPacketFlowByLessonSlug(slug));
+const showSubnetVisualizer = slug === '1-3-troubleshoot-ipv4-va-subnetting';
+const showDomain5MicroLab = [
+  '5-1-vai-tro-agentic-ai-trong-netops',
+  '5-2-thiet-ke-prompt-generative-ai-netops',
+  '5-5-tu-dong-hoa-mang-voi-ansible',
+].includes(slug);
+
+// Build-time extraction of core CLI commands from Section 4 (zero runtime JS)
+function extractSection4Commands(markdown: string): string[] {
+  const sec4Start = markdown.search(/^##\s+4\./m);
+  if (sec4Start === -1) return [];
+  const afterSec4 = markdown.slice(sec4Start);
+  const nextSec = afterSec4.slice(5).search(/^##\s+5\./m);
+  const sec4 = nextSec === -1 ? afterSec4 : afterSec4.slice(0, nextSec + 5);
+  const cmds: string[] = [];
+  const seen = new Set<string>();
+  const codeBlockRe = /```(?:cisco|bash|powershell|sh|yaml)?\r?\n([\s\S]*?)```/g;
+  let m: RegExpExecArray | null;
+  while ((m = codeBlockRe.exec(sec4)) !== null) {
+    const lines = m[1].split(/\r?\n/);
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line || line.startsWith('!') || line.startsWith('#')) continue;
+      // Extract command after Cisco prompt or standalone IOS/host command
+      const promptMatch = line.match(/^(?:[A-Za-z0-9._-]+(?:\([^)]+\))?[>#]|C:\\[^>]*>|\$)\s*(.+)$/);
+      const cmd = promptMatch ? promptMatch[1].trim() : line;
+      if (
+        cmd.length < 4 ||
+        cmd.length > 74 ||
+        /^(Interface|Protocol|Codes:|Gateway|Vlan|Port|Flags|Name|Address|Internet|Ethernet|Destination|Active|Total|Line|---|\d+\s)/i.test(cmd)
+      ) {
+        continue;
+      }
+      if (!seen.has(cmd)) {
+        seen.add(cmd);
+        cmds.push(cmd);
+      }
+      if (cmds.length >= 8) return cmds;
+    }
+  }
+  return cmds;
+}
+
+const extractedCliCommands = extractSection4Commands(entry.body ?? '');
+
+// Match lesson keyTerms to canonical Glossary entries (for clickable summary chips)
+const glossaryLookup = new Map<string, string>();
+for (const g of GLOSSARY) {
+  glossaryLookup.set(g.term.toLowerCase(), g.term);
+  const acronym = g.term.match(/^([A-Za-z0-9/.-]+)\s*\(/);
+  if (acronym) glossaryLookup.set(acronym[1].toLowerCase(), g.term);
+}
+
+const summaryKeyTerms = (entry.data.keyTerms ?? []).slice(0, 10).map((raw) => {
+  const canonical =
+    glossaryLookup.get(raw.toLowerCase()) ??
+    GLOSSARY.find(
+      (g) =>
+        g.term.toLowerCase().includes(raw.toLowerCase()) ||
+        raw.toLowerCase().includes(g.term.toLowerCase())
+    )?.term ??
+    null;
+  return { label: raw, canonical };
+});
+
+const relatedScenarioId = practice.troubleshoot.find((t) => t.relatedScenarioId)?.relatedScenarioId;
+const labDeepLink = relatedScenarioId
+  ? withBase(`/labs?scenario=${encodeURIComponent(relatedScenarioId)}#simulator`)
+  : withBase('/labs#simulator');
 ---
 
 <BaseLayout
@@ -49,13 +126,19 @@ const theoryTocHeadings = headings.filter((h) => {
   activeNav="lessons"
 >
   <div class="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-10">
-    <!-- Breadcrumb -->
-    <nav class="mb-5 flex flex-wrap items-center gap-2 text-xs text-muted" aria-label="Đường dẫn">
+    <!-- Breadcrumb (M01: clickable Domain link) -->
+    <nav class="mb-5 flex flex-wrap items-center gap-2 text-xs text-muted print:hidden" aria-label="Đường dẫn">
       <a href={withBase('/')} class="hover:text-ink transition-colors">Tổng quan</a>
       <span>/</span>
       <a href={withBase('/lessons')} class="hover:text-ink transition-colors">Bài học</a>
       <span>/</span>
-      <span class="text-ink font-medium">{domain.code} · {domain.titleVi}</span>
+      <a
+        href={withBase(`/lessons?domain=${domain.id}`)}
+        aria-label={`Xem tất cả bài học thuộc ${domain.code} ${domain.titleVi}`}
+        class="text-ink font-medium hover:text-[var(--accent-blue)] transition-colors"
+      >
+        {domain.code} · {domain.titleVi}
+      </a>
     </nav>
 
     <div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_270px] lg:items-start">
@@ -68,9 +151,18 @@ const theoryTocHeadings = headings.filter((h) => {
               <span class="rounded-[7px] border border-blue-500/40 bg-[var(--accent-blue-soft)] px-2.5 py-0.5 font-semibold text-[var(--accent-blue)]">
                 Bài {entry.data.objectiveCode}
               </span>
-              <span class="rounded-[7px] border border-[var(--hairline)] bg-[var(--control-soft)] px-2.5 py-0.5 text-muted">
+              {isNewV2 && (
+                <span class="rounded-[7px] border border-emerald-500/35 bg-[var(--status-ok-soft)] px-2 py-0.5 text-[11px] font-sans font-medium text-[var(--status-ok)]">
+                  Mới ở v2.0
+                </span>
+              )}
+              <a
+                href={withBase(`/lessons?domain=${domain.id}`)}
+                aria-label={`Lọc bài học theo ${domain.titleVi}`}
+                class="rounded-[7px] border border-[var(--hairline)] bg-[var(--control-soft)] px-2.5 py-0.5 text-muted hover:text-ink transition-colors"
+              >
                 {domain.titleVi}
-              </span>
+              </a>
               <span class="text-muted tabular-nums">~{entry.data.estimatedMinutes} phút</span>
               {entry.data.labTools.map((tool) => (
                 <span class="rounded-[7px] border border-[var(--hairline)] bg-[var(--shell-bg)] px-2 py-0.5 text-[11px] font-sans text-muted">
@@ -94,18 +186,129 @@ const theoryTocHeadings = headings.filter((h) => {
             )}
           </header>
 
-          <!-- Sticky Segmented Mode Bar (Lý thuyết | Lab & Lỗi | Bài tập | Flashcard | Ghi chú) -->
+          <!-- Sticky Segmented Mode Bar (M03 Drawer + M23 3-part Mastery Pill) -->
           <LessonModeBar
             client:load
             lessonSlug={slug}
+            objectiveCode={entry.data.objectiveCode}
             practiceCount={totalPracticeCount}
             flashcardCount={practice.flashcards.length}
           />
+
+          <!-- Mobile / Tablet Collapsible TOC (M05, < lg only) -->
+          <details class="lg:hidden mt-5 rounded-[14px] border border-[var(--hairline)] bg-[var(--shell-bg)] px-4 py-2.5 print:hidden">
+            <summary class="cursor-pointer select-none text-xs font-semibold uppercase tracking-wider text-ink">
+              Mục lục bài học ({theoryTocHeadings.length} mục lý thuyết)
+            </summary>
+            <ul class="mt-2.5 space-y-1 border-t border-[var(--hairline)] pt-2.5 text-xs">
+              {theoryTocHeadings.map((h) => (
+                <li>
+                  <a
+                    href={`#${h.slug}`}
+                    aria-label={h.text}
+                    data-toc-theory
+                    class="block rounded-[8px] px-2 py-1.5 text-muted hover:bg-[var(--control-bg)] hover:text-ink"
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
 
           <!-- Markdown Body (auto-filtered by CSS according to data-lesson-tab) -->
           <div class="lesson-prose mt-6">
             <Content />
           </div>
+
+          <!-- M18: Animated Traffic Flow Player (Theory tab only on 5 foundational lessons) -->
+          {hasPacketFlow && (
+            <section class="lesson-sec mt-8 print:hidden" data-sec="3" aria-label="Mô phỏng luồng gói tin hoạt hình">
+              <PacketFlowPlayer client:visible lessonSlug={slug} />
+            </section>
+          )}
+
+          <!-- M19: Embedded 32-bit Subnet Visualizer inside Lesson 1.3 -->
+          {showSubnetVisualizer && (
+            <section class="lesson-sec mt-8 print:hidden" data-sec="3" aria-label="Máy tính Subnet 32-bit trực quan">
+              <SubnetVisualizer client:visible initialInput="192.168.10.65/26" compact />
+            </section>
+          )}
+
+          <!-- M21: Specialized Interactive Domain 5.0 Micro-Labs (5.1, 5.2, 5.5) -->
+          {showDomain5MicroLab && (
+            <section class="lesson-sec mt-8 print:hidden" data-sec="4" aria-label="Phòng lab tương tác Domain 5.0">
+              <Domain5MicroLab client:visible lessonSlug={slug} />
+            </section>
+          )}
+
+          <!-- M24: Static Build-Time Quick-Ref Summary Strip below Section 8 (0 KB JS) -->
+          <section
+            class="lesson-sec mt-6 rounded-[18px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-5 space-y-4"
+            data-sec="8"
+            aria-label="Tóm tắt tra cứu nhanh cuối bài"
+          >
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-muted">
+                Tra cứu nhanh sau khi đọc bài {entry.data.objectiveCode}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 print:hidden">
+                <a
+                  href={labDeepLink}
+                  aria-label="Mở Lab mô phỏng đấu dây cho bài này"
+                  class="rounded-[8px] border border-blue-500/35 bg-[var(--accent-blue-soft)] px-2.5 py-1 text-xs font-medium text-[var(--accent-blue)] hover:opacity-90 transition-opacity"
+                >
+                  Mở Lab mô phỏng →
+                </a>
+                <a
+                  href={withBase('/cheat-sheet')}
+                  aria-label="Mở Cheat Sheet CLI bản in"
+                  class="rounded-[8px] border border-[var(--hairline)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-ink hover:bg-[var(--control-bg)] transition-colors"
+                >
+                  Cheat Sheet bản in
+                </a>
+              </div>
+            </div>
+
+            {summaryKeyTerms.length > 0 && (
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-medium text-muted">
+                  Thuật ngữ chính (bấm từ có gạch chấm để xem nghĩa nhanh):
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  {summaryKeyTerms.map((item) =>
+                    item.canonical ? (
+                      <button
+                        type="button"
+                        class="ccna-gloss-term rounded-[7px] border border-[var(--hairline)] bg-[var(--bg)] px-2 py-0.5 text-xs font-medium text-ink"
+                        data-gloss-term={item.canonical}
+                        aria-label={`Xem định nghĩa ${item.canonical}`}
+                      >
+                        {item.label}
+                      </button>
+                    ) : (
+                      <span class="rounded-[7px] border border-[var(--hairline)] bg-[var(--bg)] px-2 py-0.5 text-xs text-muted">
+                        {item.label}
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
+            )}
+
+            {extractedCliCommands.length > 0 && (
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-medium text-muted">Lệnh tiêu biểu trong bài:</div>
+                <div class="grid gap-1.5 sm:grid-cols-2">
+                  {extractedCliCommands.map((cmd) => (
+                    <code class="block truncate rounded-[8px] border border-[var(--hairline)] bg-[var(--bg)] px-2.5 py-1.5 font-mono text-[11px] text-ink">
+                      {cmd}
+                    </code>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
 
           <!-- Interactive Practice / Lab Footer / Flashcard / Notes Panel -->
           <LessonPracticePanel
@@ -119,7 +322,7 @@ const theoryTocHeadings = headings.filter((h) => {
           />
 
           <!-- Prev / Next Navigation -->
-          <nav class="mt-10 grid gap-3 border-t border-[var(--hairline)] pt-6 sm:grid-cols-2" aria-label="Chuyển bài học">
+          <nav class="mt-10 grid gap-3 border-t border-[var(--hairline)] pt-6 sm:grid-cols-2 print:hidden" aria-label="Chuyển bài học">
             {prevObj ? (
               <a
                 href={withBase(`/lessons/${prevObj.lessonSlug}`)}
@@ -151,8 +354,8 @@ const theoryTocHeadings = headings.filter((h) => {
         </article>
       </div>
 
-      <!-- Sticky Right Sidebar TOC + Quick Mode Buttons -->
-      <aside class="hidden lg:block sticky top-[125px] space-y-4">
+      <!-- Sticky Right Sidebar TOC + Quick Mode Buttons (M05 Scroll-Spy) -->
+      <aside class="hidden lg:block sticky top-[125px] space-y-4 print:hidden">
         <div class="rbp-shell">
           <div class="rbp-inner p-4 space-y-3">
             <h2
@@ -161,13 +364,14 @@ const theoryTocHeadings = headings.filter((h) => {
             >
               Mục lục lý thuyết
             </h2>
-            <ul class="space-y-0.5 text-xs">
+            <ul class="space-y-0.5 text-xs" id="lesson-toc-list">
               {theoryTocHeadings.map((h) => (
                 <li>
                   <a
                     href={`#${h.slug}`}
                     aria-label={h.text}
                     data-toc-theory
+                    data-toc-slug={h.slug}
                     class="block rounded-[8px] px-2.5 py-1.5 text-muted transition-colors hover:bg-[var(--control-bg)] hover:text-ink"
                   >
                     {h.text}
@@ -242,6 +446,49 @@ const theoryTocHeadings = headings.filter((h) => {
           }
         });
       });
+
+      // M05: Lightweight IntersectionObserver Scroll-Spy for Sticky Right TOC
+      var tocLinks = Array.from(document.querySelectorAll('#lesson-toc-list [data-toc-slug]'));
+      if (tocLinks.length > 0 && 'IntersectionObserver' in window) {
+        var setActive = function (slug) {
+          tocLinks.forEach(function (el) {
+            var isMatch = el.getAttribute('data-toc-slug') === slug;
+            el.classList.toggle('bg-[var(--accent-blue-soft)]', isMatch);
+            el.classList.toggle('text-[var(--accent-blue)]', isMatch);
+            el.classList.toggle('font-medium', isMatch);
+            el.classList.toggle('text-muted', !isMatch);
+          });
+        };
+
+        var headings = tocLinks
+          .map(function (el) {
+            var s = el.getAttribute('data-toc-slug');
+            return s ? document.getElementById(s) : null;
+          })
+          .filter(Boolean);
+
+        if (headings.length > 0) {
+          setActive(headings[0].id);
+          var io = new IntersectionObserver(
+            function (entries) {
+              var visible = entries
+                .filter(function (e) {
+                  return e.isIntersecting;
+                })
+                .sort(function (a, b) {
+                  return a.boundingClientRect.top - b.boundingClientRect.top;
+                });
+              if (visible.length > 0) {
+                setActive(visible[0].target.id);
+              }
+            },
+            { rootMargin: '-120px 0px -65% 0px', threshold: 0 }
+          );
+          headings.forEach(function (h) {
+            io.observe(h);
+          });
+        }
+      }
     })();
   </script>
 </BaseLayout>

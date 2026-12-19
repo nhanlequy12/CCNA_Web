@@ -162,6 +162,66 @@ Giải thích từng cột:
 - `Dead Time`: đếm ngược từ `00:00:40` (thường nằm giữa `30–40s` do cứ 10s nhận gói Hello lại reset về 40s).
 - Trong `show ipv6 ospf neighbor`, cột thứ 5 là **`Interface ID`** (mã số định danh cổng dạng số nguyên 32-bit của Router hàng xóm, ví dụ `4`) chứ không in trực tiếp địa chỉ IPv6; để xem địa chỉ **Link-Local (`FE80::2`)** mà OSPFv3 dùng giao tiếp láng giềng và làm Next-Hop, bạn chạy **`show ipv6 ospf neighbor detail`** hoặc **`show ipv6 route ospf`**!
 
+### Tinh chỉnh OSPF Cost & Quảng bá Default Route (IOS XE)
+
+Mặc định Cisco IOS XE dùng **Reference Bandwidth = `100 Mbps`** (`Cost = 100 Mbps / Interface BW`, kết quả `< 1` đều bị làm tròn thành `1`), khiến cổng FastEthernet `100 Mbps`, Gigabit `1 Gbps` và `10 Gbps` đều có **cùng `Cost = 1`**! Để OSPF phân biệt chính xác tốc độ liên kết, chỉnh theo 3 kỹ thuật sau:
+
+```cisco
+! 1) Nâng Reference Bandwidth trong mode router (vd: 10000 Mbps = 10 Gbps)
+!    CẢNH BÁO: BẮT BUỘC đặt CÙNG MỘT GIÁ TRỊ trên TẤT CẢ Router trong miền OSPF!
+R1(config)# router ospf 1
+R1(config-router)# auto-cost reference-bandwidth 10000
+% OSPF: Reference bandwidth is changed.
+        Please ensure reference bandwidth is consistent across all routers.
+R1(config-router)# default-information originate
+! (Hoặc dùng `default-information originate always` để ép quảng bá 0.0.0.0/0 ngay cả khi R1 chưa có sẵn default route trong bảng định tuyến)
+R1(config-router)# exit
+
+! Tương tự cho OSPFv3 (IPv6) trong mode ipv6 router ospf:
+R1(config)# ipv6 router ospf 1
+R1(config-rtr)# auto-cost reference-bandwidth 10000
+R1(config-rtr)# default-information originate
+R1(config-rtr)# exit
+
+! 2) Ghi đè Cost thủ công trên từng cổng cụ thể trong mode interface (dải 1–65535)
+!    Cách này ưu tiên cao hơn auto-cost và chỉ ảnh hưởng cục bộ lên cổng đó:
+R1(config)# interface gigabitEthernet 0/1
+R1(config-if)# ip ospf cost 25
+R1(config-if)# ipv6 ospf cost 25
+R1(config-if)# exit
+```
+
+- **`auto-cost reference-bandwidth <Mbps>`:** Nếu chỉ nâng lên `10000` trên `R1` mà quên đổi trên `R2`, `R1` tính cổng 1G có `Cost = 10` còn `R2` vẫn tính `Cost = 1` → gây chọn đường bất đối xứng (suboptimal/asymmetric routing). Với mạng có đường `10 Gbps`, đặt `10000` giúp `10G = Cost 1`, `1G = Cost 10`, `100M = Cost 100`.
+- **`ip ospf cost <1-65535>` / `ipv6 ospf cost <1-65535>`:** Dùng khi muốn ép lưu lượng ưu tiên đường chính hoặc né một đường WAN phụ mà không phải sửa băng thông `bandwidth` của cổng (vì sửa `bandwidth` còn ảnh hưởng tới QoS và SNMP).
+- **`default-information originate` vs `always`:** Không có `always`, Router chỉ phát tán tuyến mặc định `0.0.0.0/0` (hoặc `::/0`) dạng **`O*E2`** vào OSPF khi chính nó **đã có sẵn** một default route hợp lệ trong bảng định tuyến (an toàn hơn — tự ngừng quảng bá nếu đường ra ISP đứt!). Thêm `always` sẽ luôn phát tán default route bất kể bảng định tuyến cục bộ có sẵn hay không.
+
+**Kiểm chứng Cost và Default Route (`Privileged EXEC`):**
+
+```cisco
+R1# show ip ospf interface gigabitEthernet 0/1
+R2# show ip route ospf | include 0.0.0.0
+```
+
+Output mẫu:
+
+```ios-output
+R1# show ip ospf interface gigabitEthernet 0/1
+GigabitEthernet0/1 is up, line protocol is up
+  Internet Address 10.0.12.1/30, Area 0, Attached via Interface Enable
+  Process ID 1, Router ID 1.1.1.1, Network Type POINT_TO_POINT, Cost: 25
+  Topology-MTID    Cost    Disabled    Shutdown      Topology Name
+        0           25        no          no            Base
+  Transmit Delay is 1 sec, State POINT_TO_POINT
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+
+R2# show ip route ospf | include 0.0.0.0
+O*E2  0.0.0.0/0 [110/1] via 10.0.12.1, 00:02:18, GigabitEthernet0/1
+```
+
+Giải thích nhanh:
+- `Network Type POINT_TO_POINT, Cost: 25`: xác nhận lệnh `ip ospf cost 25` trên `Gi0/1` đã ghi đè `Cost: 10` (tính từ `10000 Mbps / 1000 Mbps`). Nếu chưa chỉnh tay trên cổng, dòng này sẽ hiển thị `Cost: 10`.
+- `O*E2  0.0.0.0/0 [110/1]`: ký hiệu `O*E2` khẳng định `R2` đã nhận tuyến mặc định quảng bá qua `default-information originate` từ `R1` với AD `110` và External Type-2 metric mặc định là `1`.
+
 ## 5. Lab thực hành (Packet Tracer + Wireshark)
 
 **Topology:** 3 Router `2911` (`R1`, `R2`, `R3`) cùng nối vào 1 Switch `2960` trên mạng Broadcast `10.0.0.0/24` (`2001:db8:0::/64`), và `R1` nối trực tiếp sang `R4` qua dây chéo trên mạng `10.0.14.0/30` (`2001:db8:14::/64`).
@@ -194,3 +254,5 @@ Hoàn thành 4 câu trắc nghiệm OSPFv2/OSPFv3, 1 bài troubleshooting lệch
 - IETF RFC 2328 — *OSPF Version 2*: [datatracker.ietf.org/doc/html/rfc2328](https://datatracker.ietf.org/doc/html/rfc2328)
 - IETF RFC 5340 — *OSPF for IPv6 (OSPFv3)*: [datatracker.ietf.org/doc/html/rfc5340](https://datatracker.ietf.org/doc/html/rfc5340)
 - Cisco IOS IP Routing: OSPF Configuration Guide — *Configuring OSPF (v2 & v3)*: [cisco.com](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_ospf/configuration/15-mt/iro-15-mt-book/iro-cfg.html)
+- Cisco IOS IP Routing: OSPF Command Reference — *auto-cost reference-bandwidth, ip ospf cost & default-information originate*: [cisco.com](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/iproute_ospf/command/iro-cr-book/ospf-a1.html)
+- Cisco — *OSPF Design Guide (OSPF Cost & Reference Bandwidth)*: [cisco.com](https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/7039-1.html)

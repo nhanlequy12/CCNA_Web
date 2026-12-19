@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { Cable, FlaskConical } from 'lucide-react';
+import { Bug, Cable, FlaskConical } from 'lucide-react';
 import PacketLabSimulator from './PacketLabSimulator';
+import { withBase } from '@/lib/url';
 
 const PracticalLabsView = lazy(() => import('./PracticalLabsView'));
 
@@ -47,6 +48,15 @@ export default function LabsHub({ scenarioCount = 18, practicalLabCount = 15 }: 
           <FlaskConical className="h-4 w-4" />
           {practicalLabCount} Dự án thực chiến doanh nghiệp (Optional)
         </button>
+
+        <a
+          href={withBase('/troubleshoot')}
+          aria-label="Mở Hub Tìm lỗi 6 tầng"
+          className="inline-flex h-11 items-center gap-2 rounded-[12px] border border-[var(--hairline)] bg-[var(--control-soft)] px-4 text-sm font-medium text-ink transition-colors hover:bg-[var(--control-hover)]"
+        >
+          <Bug className="h-4 w-4 text-[var(--accent-blue)]" />
+          Hub Tìm lỗi 6 tầng →
+        </a>
       </div>
 
       {mode === 'simulator' ? (

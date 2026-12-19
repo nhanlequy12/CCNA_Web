@@ -4,13 +4,17 @@ import {
   BookMarked,
   BookOpen,
   Cable,
+  Calendar,
   ChevronDown,
+  ClipboardCheck,
   Compass,
   FileCheck2,
+  FileText,
   FlaskConical,
   Layers,
   Menu,
   Moon,
+  ShieldAlert,
   Sun,
   Target,
   Wrench,
@@ -30,7 +34,7 @@ interface Props {
  * Exact React Bits Pro fixed header stack (105px total):
  * 1) 41px Announcement Bar with animated blue gradient shimmer + code pill
  * 2) 64px Main Navbar with atom-node mark, outlined blue v2.0 badge,
- *    dropdown menus ("Học tập ⌄", "Thực hành ⌄", "Thi thử"),
+ *    dropdown menus ("Học tập ⌄", "Thực hành ⌄", "Blueprint", "Thi thử"),
  *    Search Ctrl K pill, and split white primary CTA ("Học tiếp | ⌄").
  */
 export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Props) {
@@ -98,17 +102,91 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
   }, []);
 
   const learnItems = [
-    { href: withBase('/lessons'), label: 'Chương trình 35 bài học', desc: 'Đủ Giai đoạn 0 & 5 Domain chuẩn 9 phần', icon: BookOpen },
-    { href: withBase('/blueprint'), label: 'Bản đồ Blueprint v2.0', desc: 'Đối chiếu đủ 5 Domain (29 mục tiêu Cisco)', icon: Compass },
-    { href: withBase('/glossary'), label: 'Từ điển thuật ngữ', desc: 'Giải nghĩa thuật ngữ Anh – Việt', icon: BookMarked },
+    {
+      href: withBase('/lessons'),
+      label: '35 Bài học',
+      desc: 'Đủ Giai đoạn 0 & 5 Domain chuẩn 9 phần',
+      icon: BookOpen,
+    },
+    {
+      href: withBase('/blueprint'),
+      label: 'Bản đồ Blueprint',
+      desc: 'Đối chiếu đủ 5 Domain (29 mục tiêu Cisco v2.0)',
+      icon: Compass,
+    },
+    {
+      href: withBase('/roadmap'),
+      label: 'Lộ trình tùy biến',
+      desc: 'Lập lịch học theo ngày thi & quỹ giờ hàng tuần',
+      icon: Calendar,
+    },
+    {
+      href: withBase('/placement'),
+      label: 'Đánh giá đầu vào',
+      desc: 'Kiểm tra nhanh 12 câu xác định bài bắt đầu',
+      icon: ClipboardCheck,
+    },
+    {
+      href: withBase('/cheat-sheet'),
+      label: 'Cheat Sheet CLI (In được)',
+      desc: 'Bảng tra cứu lệnh Cisco IOS, subnet & port A4',
+      icon: FileText,
+    },
+    {
+      href: withBase('/glossary'),
+      label: 'Từ điển thuật ngữ',
+      desc: 'Giải nghĩa 168 thuật ngữ mạng Anh – Việt',
+      icon: BookMarked,
+    },
   ];
 
   const practiceItems = [
-    { href: withBase('/labs#simulator'), label: 'Phòng Lab đấu dây mạng (18 kịch bản)', desc: 'Nối cáp Straight/Cross/Fiber/Console, bật port & Ping trực quan', icon: Cable },
-    { href: withBase('/labs#projects'), label: '15 Dự án thực chiến doanh nghiệp (Optional)', desc: 'Phủ kín GĐ 0 → Domain 5: Wireshark, LACP, OSPF, HSRP, ACL, Ansible', icon: FlaskConical },
-    { href: withBase('/setup'), label: 'Tải & Cài đặt công cụ Cisco', desc: 'Packet Tracer, CML Free, Wireshark, PuTTY, Ansible, GNS3', icon: Wrench },
-    { href: withBase('/subnetting'), label: 'Luyện Subnetting IPv4/IPv6', desc: 'Sinh đề ngẫu nhiên không giới hạn + EUI-64', icon: Target },
-    { href: withBase('/flashcards'), label: 'Flashcard SM-2', desc: 'Lặp lại ngắt quãng cổng, timer, lệnh IOS', icon: Layers },
+    {
+      href: withBase('/labs#simulator'),
+      label: 'Đấu dây Lab & Dự án',
+      desc: '18 kịch bản nối cáp trực quan + 15 dự án thực chiến',
+      icon: Cable,
+    },
+    {
+      href: withBase('/troubleshoot'),
+      label: 'Hub Tìm lỗi 6 tầng',
+      desc: 'Luyện đọc lệnh show & phá giải lỗi từ L1 đến NetOps',
+      icon: ShieldAlert,
+    },
+    {
+      href: withBase('/subnetting'),
+      label: 'Luyện Subnetting',
+      desc: 'Sinh đề IPv4/IPv6 không giới hạn + EUI-64',
+      icon: Target,
+    },
+    {
+      href: withBase('/flashcards'),
+      label: 'Flashcard SM-2',
+      desc: 'Lặp lại ngắt quãng cổng, timer, lệnh IOS',
+      icon: Layers,
+    },
+    {
+      href: withBase('/setup'),
+      label: 'Cài đặt môi trường',
+      desc: 'Packet Tracer, CML Free, Wireshark, PuTTY, Ansible',
+      icon: Wrench,
+    },
+  ];
+
+  const mobileLinks = [
+    { href: withBase('/'), label: 'Tổng quan' },
+    { href: withBase('/lessons'), label: '35 Bài học' },
+    { href: withBase('/blueprint'), label: 'Bản đồ Blueprint' },
+    { href: withBase('/roadmap'), label: 'Lộ trình tùy biến' },
+    { href: withBase('/placement'), label: 'Đánh giá đầu vào' },
+    { href: withBase('/cheat-sheet'), label: 'Cheat Sheet CLI' },
+    { href: withBase('/labs'), label: 'Đấu dây Lab & Dự án' },
+    { href: withBase('/troubleshoot'), label: 'Hub Tìm lỗi 6 tầng' },
+    { href: withBase('/subnetting'), label: 'Luyện Subnet' },
+    { href: withBase('/flashcards'), label: 'Flashcard SM-2' },
+    { href: withBase('/exam'), label: 'Thi thử 120p' },
+    { href: withBase('/setup'), label: 'Cài đặt môi trường' },
+    { href: withBase('/glossary'), label: 'Từ điển thuật ngữ' },
   ];
 
   return (
@@ -117,6 +195,7 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
       <div className="min-h-[41px] border-b border-[var(--hairline)] bg-[var(--bg)] px-4 py-2">
         <a
           href={withBase('/blueprint')}
+          aria-label="Xem Bản đồ Blueprint CCNA 200-301 v2.0 áp dụng từ 03/02/2027"
           className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-2 text-xs sm:text-[13px] tracking-tight text-muted transition-colors hover:text-ink"
         >
           <span className="rbp-sale-text font-semibold">CCNA v2.0 Blueprint</span>
@@ -136,9 +215,9 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
           <div className="flex items-center gap-5">
             <a
               href={withBase('/')}
+              aria-label="Trang chủ CCNA Bits v2.0"
               className="flex items-center gap-2.5 whitespace-nowrap text-ink transition-opacity hover:opacity-85"
             >
-              {/* React Bits orbital-inspired SVG mark */}
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
                 <ellipse cx="12" cy="12" rx="10" ry="4.2" stroke="currentColor" strokeWidth="1.5" />
                 <ellipse cx="12" cy="12" rx="10" ry="4.2" stroke="currentColor" strokeWidth="1.5" transform="rotate(60 12 12)" />
@@ -159,9 +238,12 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
               <div className="relative">
                 <button
                   type="button"
+                  aria-expanded={openMenu === 'learn'}
+                  aria-label="Mở menu Học tập"
                   onClick={() => setOpenMenu(openMenu === 'learn' ? null : 'learn')}
                   className={`inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium tracking-tight transition-colors cursor-pointer ${
-                    ['lessons', 'blueprint', 'glossary'].includes(activeNav) || openMenu === 'learn'
+                    ['lessons', 'blueprint', 'glossary', 'roadmap', 'placement', 'cheat-sheet'].includes(activeNav) ||
+                    openMenu === 'learn'
                       ? 'text-ink bg-[var(--control-soft)]'
                       : 'text-muted hover:text-ink hover:bg-[var(--control-soft)]'
                   }`}
@@ -178,6 +260,7 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
                           <a
                             key={item.href}
                             href={item.href}
+                            aria-label={`${item.label} — ${item.desc}`}
                             onClick={() => setOpenMenu(null)}
                             className="flex items-start gap-3 rounded-[12px] p-2.5 transition-colors hover:bg-[var(--control-bg)]"
                           >
@@ -200,9 +283,12 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
               <div className="relative">
                 <button
                   type="button"
+                  aria-expanded={openMenu === 'practice'}
+                  aria-label="Mở menu Thực hành"
                   onClick={() => setOpenMenu(openMenu === 'practice' ? null : 'practice')}
                   className={`inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium tracking-tight transition-colors cursor-pointer ${
-                    ['labs', 'setup', 'subnetting', 'flashcards'].includes(activeNav) || openMenu === 'practice'
+                    ['labs', 'setup', 'subnetting', 'flashcards', 'troubleshoot'].includes(activeNav) ||
+                    openMenu === 'practice'
                       ? 'text-ink bg-[var(--control-soft)]'
                       : 'text-muted hover:text-ink hover:bg-[var(--control-soft)]'
                   }`}
@@ -219,6 +305,7 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
                           <a
                             key={item.href}
                             href={item.href}
+                            aria-label={`${item.label} — ${item.desc}`}
                             onClick={() => setOpenMenu(null)}
                             className="flex items-start gap-3 rounded-[12px] p-2.5 transition-colors hover:bg-[var(--control-bg)]"
                           >
@@ -311,6 +398,7 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
               </a>
               <button
                 type="button"
+                aria-expanded={openMenu === 'cta'}
                 aria-label="Mở nhanh công cụ"
                 onClick={() => setOpenMenu(openMenu === 'cta' ? null : 'cta')}
                 className="rbp-btn-primary relative h-9 w-8 rounded-r-lg before:absolute before:left-0 before:top-2 before:bottom-2 before:w-px before:bg-[var(--bg)]/20"
@@ -323,27 +411,43 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
                   <div className="rbp-inner p-1.5 space-y-0.5 text-sm">
                     <a
                       href={withBase('/subnetting')}
+                      aria-label="Luyện Subnetting ngay"
+                      onClick={() => setOpenMenu(null)}
                       className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-ink hover:bg-[var(--control-bg)]"
                     >
                       <Target className="h-4 w-4 text-[var(--accent-blue)]" /> Luyện Subnetting ngay
                     </a>
                     <a
                       href={withBase('/flashcards')}
+                      aria-label="Ôn Flashcard SM-2"
+                      onClick={() => setOpenMenu(null)}
                       className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-ink hover:bg-[var(--control-bg)]"
                     >
                       <Layers className="h-4 w-4 text-[var(--accent-blue)]" /> Ôn Flashcard SM-2
                     </a>
                     <a
+                      href={withBase('/troubleshoot')}
+                      aria-label="Hub Tìm lỗi 6 tầng"
+                      onClick={() => setOpenMenu(null)}
+                      className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-ink hover:bg-[var(--control-bg)]"
+                    >
+                      <ShieldAlert className="h-4 w-4 text-[var(--accent-blue)]" /> Hub Tìm lỗi 6 tầng
+                    </a>
+                    <a
                       href={withBase('/exam')}
+                      aria-label="Thi thử 120 phút"
+                      onClick={() => setOpenMenu(null)}
                       className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-ink hover:bg-[var(--control-bg)]"
                     >
                       <FileCheck2 className="h-4 w-4 text-[var(--accent-blue)]" /> Thi thử 120 phút
                     </a>
                     <a
                       href={withBase('/labs')}
+                      aria-label="Đấu dây Lab và dự án thực chiến"
+                      onClick={() => setOpenMenu(null)}
                       className="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-ink hover:bg-[var(--control-bg)]"
                     >
-                      <FlaskConical className="h-4 w-4 text-[var(--accent-blue)]" /> Lab thực tế (Optional)
+                      <FlaskConical className="h-4 w-4 text-[var(--accent-blue)]" /> Đấu dây Lab &amp; Dự án
                     </a>
                   </div>
                 </div>
@@ -353,6 +457,7 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
+              aria-expanded={mobileOpen}
               aria-label="Mở menu điều hướng"
               className="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-lg bg-[var(--control-bg)] text-ink"
             >
@@ -364,22 +469,13 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-b border-[var(--hairline)] bg-[var(--bg)] px-5 py-4 md:hidden">
+        <div className="border-b border-[var(--hairline)] bg-[var(--bg)] px-5 py-4 md:hidden max-h-[calc(100vh-105px)] overflow-y-auto">
           <div className="grid grid-cols-2 gap-2 text-sm">
-            {[
-              { href: withBase('/'), label: 'Tổng quan' },
-              { href: withBase('/lessons'), label: 'Bài học (35)' },
-              { href: withBase('/blueprint'), label: 'Bản đồ Blueprint' },
-              { href: withBase('/labs'), label: 'Lab thực tế (Opt)' },
-              { href: withBase('/setup'), label: 'Cài đặt Lab' },
-              { href: withBase('/subnetting'), label: 'Luyện Subnet' },
-              { href: withBase('/flashcards'), label: 'Flashcard SM-2' },
-              { href: withBase('/exam'), label: 'Thi thử 120p' },
-              { href: withBase('/glossary'), label: 'Thuật ngữ' },
-            ].map((item) => (
+            {mobileLinks.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
+                aria-label={item.label}
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg border border-[var(--hairline)] bg-[var(--control-soft)] px-3 py-2 font-medium text-ink"
               >

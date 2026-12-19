@@ -52,6 +52,26 @@ export const OFFICIAL_BLUEPRINT_META = {
   officialPageUrl: 'https://learningnetwork.cisco.com/s/ccna-exam-topics',
 };
 
+/**
+ * Headline CCNA 200-301 v2.0 additions / major expansions compared to v1.1.
+ */
+export const NEW_V2_OBJECTIVE_CODES = new Set<string>([
+  '1.6',
+  '2.4',
+  '3.3',
+  '4.2',
+  '4.4',
+  '4.7',
+  '5.1',
+  '5.2',
+  '5.3',
+  '5.5',
+]);
+
+export function isNewV2Objective(code: string): boolean {
+  return NEW_V2_OBJECTIVE_CODES.has(code);
+}
+
 export const DOMAINS: DomainInfo[] = [
   {
     id: 'stage-0',

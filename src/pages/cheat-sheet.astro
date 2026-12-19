@@ -1,0 +1,103 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CheatSheetView from '@/components/CheatSheetView';
+import { CLI_CHEAT_CATEGORIES, MASTER_NUMBER_TABLES } from '@/data/cheatSheet';
+import { withBase } from '@/lib/url';
+
+const totalCommands = CLI_CHEAT_CATEGORIES.reduce((sum, c) => sum + c.commands.length, 0);
+---
+
+<BaseLayout
+  title="Cheat Sheet CLI & Bảng số liệu CCNA 200-301 v2.0"
+  description="Trang tra cứu nhanh và in PDF gồm 12 danh mục lệnh Cisco IOS XE/Host CLI cùng 8 bảng số liệu chuẩn phòng thi CCNA 200-301 v2.0."
+  activeNav="blueprint"
+>
+  <div class="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-14 space-y-8 print:max-w-none print:px-0 print:py-0 print:space-y-4">
+    <header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between print:border-b print:border-slate-300 print:pb-3">
+      <div class="max-w-3xl space-y-2.5">
+        <div class="inline-flex flex-wrap items-center gap-2 text-xs font-mono">
+          <span class="rounded-[7px] border border-blue-500/35 bg-[var(--accent-blue-soft)] px-2.5 py-1 font-semibold text-[var(--accent-blue)] print:border-slate-400 print:bg-white print:text-slate-900">
+            CCNA 200-301 v2.0 · Master Reference
+          </span>
+          <span class="text-muted tabular-nums">
+            {CLI_CHEAT_CATEGORIES.length} danh mục · {totalCommands} lệnh CLI · {MASTER_NUMBER_TABLES.length} bảng số liệu
+          </span>
+        </div>
+        <h1 class="text-[30px] sm:text-[44px] font-semibold leading-[1.08] tracking-[-0.04em] text-ink print:text-[22px]">
+          Cheat Sheet CLI &amp; Bảng số liệu CCNA 200-301 v2.0
+        </h1>
+        <p class="text-[14px] sm:text-[15px] leading-relaxed text-muted print:text-xs">
+          Tổng hợp tinh gọn toàn bộ lệnh Cisco IOS XE, Host CLI, Ansible và 8 bảng số liệu bắt buộc nhớ trước ngày thi (Ports, Administrative Distance, Multicast, Default Timers, Syslog 0–7, PoE, Subnetting /24–/32 và IPv6 Prefixes). Hỗ trợ tìm nhanh không dấu và in trực tiếp ra giấy hoặc xuất PDF.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0 print:hidden">
+        <a
+          href={withBase('/troubleshoot')}
+          aria-label="Chuyển sang Hub Tìm lỗi 6 tầng"
+          class="rbp-btn-secondary h-10 rounded-[10px] px-3.5 text-xs sm:text-sm"
+        >
+          Hub Tìm lỗi 6 tầng →
+        </a>
+        <a
+          href={withBase('/blueprint')}
+          aria-label="Quay lại Bản đồ Blueprint CCNA v2.0"
+          class="rbp-btn-secondary h-10 rounded-[10px] px-3.5 text-xs sm:text-sm"
+        >
+          Bản đồ Blueprint
+        </a>
+      </div>
+    </header>
+
+    <CheatSheetView client:load />
+  </div>
+</BaseLayout>
+
+<style is:global>
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    html,
+    body {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      font-size: 11px !important;
+      line-height: 1.4 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body > header,
+    body > footer,
+    .ccna-scroll-beam,
+    .ccna-cursor-fx,
+    .ccna-sel-hud,
+    .ccna-radial-wheel,
+    astro-dev-toolbar {
+      display: none !important;
+    }
+
+    main {
+      padding-top: 0 !important;
+    }
+
+    .rbp-shell,
+    .rbp-inner {
+      background: #ffffff !important;
+      box-shadow: none !important;
+    }
+
+    thead {
+      display: table-header-group;
+    }
+
+    tr,
+    article {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+</style>

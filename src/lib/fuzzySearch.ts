@@ -1,6 +1,6 @@
 export interface SearchableDoc {
   id: string;
-  type: 'lesson' | 'blueprint' | 'glossary' | 'setup';
+  type: 'lesson' | 'blueprint' | 'glossary' | 'lab' | 'cli' | 'section' | 'setup';
   title: string;
   code?: string;
   url: string;

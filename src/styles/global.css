@@ -1170,3 +1170,265 @@
 .ios-ok { color: #34d399; font-weight: 600; }
 .ios-warn { color: #fbbf24; font-weight: 600; }
 .ios-kw { color: #fdba74; }
+
+/* Inline Clickable Glossary Term (Build-time Rehype M24) */
+.ccna-gloss-term {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  line-height: inherit;
+  text-align: inherit;
+  cursor: help;
+  border-bottom: 1px dotted var(--accent-blue);
+  transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+.ccna-gloss-term:hover,
+.ccna-gloss-term:focus-visible {
+  color: var(--accent-blue);
+  border-bottom-color: var(--accent-blue);
+  border-bottom-style: solid;
+  background-color: var(--accent-blue-soft);
+}
+
+.ccna-gloss-term:focus-visible {
+  outline: 2px solid var(--accent-blue);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   High-Contrast A4 Print Stylesheet (M08)
+   ========================================================= */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 15mm;
+  }
+
+  :root,
+  .dark {
+    color-scheme: light !important;
+    --bg: #ffffff;
+    --fg: #09090b;
+    --ink: #09090b;
+    --fg-muted: #3f3f46;
+    --muted: #3f3f46;
+    --fg-subtle: #52525b;
+    --shell-bg: #ffffff;
+    --shell-hover: #ffffff;
+    --control-bg: #f4f4f5;
+    --control-hover: #f4f4f5;
+    --control-soft: #fafafa;
+    --hairline: #d4d4d8;
+    --hairline-strong: #a1a1aa;
+    --accent-blue: #1d4ed8;
+    --accent-blue-soft: #f4f4f5;
+    --cli-bg: #ffffff;
+    --cli-header: #f4f4f5;
+    --cli-border: #a1a1aa;
+  }
+
+  /* Hide non-print site chrome, fixed navigation, HUD & decorative overlays */
+  header,
+  footer,
+  body > astro-island:has(nav[aria-label="Điều hướng chính"]),
+  nav[aria-label="Điều hướng chính"],
+  nav[aria-label="Chuyển bài học"],
+  .ccna-cursor-fx,
+  .ccna-scroll-beam,
+  [data-tactical-hud],
+  astro-dev-toolbar,
+  .print\:hidden,
+  aside {
+    display: none !important;
+  }
+
+  /* Keep semantic content headers (lesson & page titles) inside <main> */
+  main header,
+  article > header {
+    display: block !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
+
+  main {
+    padding-top: 0 !important;
+  }
+
+  .grid:has(> aside) {
+    display: block !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .rbp-shell,
+  .rbp-shell-lg,
+  .rbp-inner,
+  .rbp-inner-lg {
+    background: #ffffff !important;
+    border-color: #d4d4d8 !important;
+    border-radius: 6px !important;
+  }
+
+  .rbp-shell,
+  .rbp-shell-lg {
+    padding: 0 !important;
+  }
+
+  .rbp-deck-card::before,
+  .rbp-deck-card::after {
+    display: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: #09090b !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  table,
+  .rbp-shell,
+  pre,
+  .lesson-sec,
+  .cisco-code-wrap,
+  blockquote {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lesson-prose,
+  .lesson-prose p,
+  .lesson-prose ul,
+  .lesson-prose ol,
+  .lesson-prose li,
+  .lesson-prose strong {
+    color: #09090b !important;
+    max-width: 100% !important;
+  }
+
+  .lesson-prose a {
+    color: #09090b !important;
+    text-decoration: underline;
+  }
+
+  .lesson-prose table {
+    border: 1px solid #a1a1aa !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .lesson-prose th {
+    background: #f4f4f5 !important;
+    color: #09090b !important;
+    border-bottom: 1px solid #a1a1aa !important;
+  }
+
+  .lesson-prose td {
+    color: #09090b !important;
+    border-bottom: 1px solid #d4d4d8 !important;
+  }
+
+  .lesson-prose blockquote,
+  .lesson-sec[data-sec="8"],
+  .lesson-sources-details {
+    background: #ffffff !important;
+    border: 1px solid #d4d4d8 !important;
+  }
+
+  .cisco-code-wrap {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .cisco-code-inner {
+    background: #ffffff !important;
+    color: #09090b !important;
+    border: 1px solid #a1a1aa !important;
+    border-radius: 6px !important;
+  }
+
+  .cisco-code-bar {
+    background: #f4f4f5 !important;
+    color: #3f3f46 !important;
+    border-bottom: 1px solid #d4d4d8 !important;
+  }
+
+  .cisco-code-bar button {
+    display: none !important;
+  }
+
+  pre,
+  .cisco-code-pre {
+    background: #ffffff !important;
+    color: #09090b !important;
+    border: 1px solid #a1a1aa !important;
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    font-size: 9pt !important;
+    line-height: 1.48 !important;
+  }
+
+  .cisco-code-pre {
+    border: none !important;
+  }
+
+  code,
+  .lesson-prose :not(pre) > code {
+    background: #f4f4f5 !important;
+    color: #09090b !important;
+    border: 1px solid #d4d4d8 !important;
+  }
+
+  pre code,
+  .cisco-code-pre code {
+    background: transparent !important;
+    color: #09090b !important;
+    border: none !important;
+  }
+
+  .ios-prompt,
+  .ios-cmd,
+  .ios-ip,
+  .ios-comment,
+  .ios-err,
+  .ios-ok,
+  .ios-warn,
+  .ios-kw {
+    color: #09090b !important;
+  }
+
+  .lesson-prose svg {
+    background: #ffffff !important;
+    border: 1px solid #d4d4d8 !important;
+  }
+
+  .ccna-gloss-term {
+    border-bottom: none !important;
+    background: transparent !important;
+    color: inherit !important;
+  }
+}

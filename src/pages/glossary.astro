@@ -1,67 +1,251 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { GLOSSARY } from '@/data/glossary';
+import { GLOSSARY, type GlossaryEntry } from '@/data/glossary';
+import { normalizeVi } from '@/lib/fuzzySearch';
+import { withBase } from '@/lib/url';
+
+const CATEGORY_ORDER: GlossaryEntry['category'][] = [
+  'Nền tảng',
+  'Hạ tầng',
+  'IPv4/IPv6',
+  'Wireless',
+  'DHCP & Client',
+  'CLI',
+  'Switching',
+  'Routing',
+  'Bảo mật & Dịch vụ',
+  'AI & Tự động hóa',
+];
+
+const countMap = new Map<string, number>();
+for (const item of GLOSSARY) {
+  countMap.set(item.category, (countMap.get(item.category) ?? 0) + 1);
+}
+
+const orderedCategories: { name: string; count: number }[] = [];
+for (const cat of CATEGORY_ORDER) {
+  const count = countMap.get(cat) ?? 0;
+  if (count > 0) orderedCategories.push({ name: cat, count });
+}
+for (const [cat, count] of countMap.entries()) {
+  if (!CATEGORY_ORDER.includes(cat as GlossaryEntry['category'])) {
+    orderedCategories.push({ name: cat, count });
+  }
+}
 ---
 
 <BaseLayout
   title="Từ điển thuật ngữ mạng Anh – Việt"
-  description="Giải nghĩa tiếng Việt chuẩn xác cho các thuật ngữ kỹ thuật mạng tiếng Anh xuất hiện trong chương trình CCNA 200-301 v2.0."
+  description="Giải nghĩa tiếng Việt chuẩn xác cho 168 thuật ngữ kỹ thuật mạng tiếng Anh xuất hiện trong chương trình CCNA 200-301 v2.0."
   activeNav="glossary"
 >
-  <div class="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16 space-y-8">
+  <div class="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16 space-y-6">
     <header class="max-w-3xl space-y-3">
       <h1 class="text-[32px] sm:text-[46px] font-semibold leading-[1.06] tracking-[-0.04em] text-ink">
         Từ điển thuật ngữ mạng
       </h1>
       <p class="text-[15px] sm:text-base leading-relaxed text-muted">
-        Giữ nguyên thuật ngữ tiếng Anh chuẩn Cisco để quen với đề thi &amp; tài liệu gốc, kèm nghĩa tiếng Việt ngắn gọn ngay từ lần gặp đầu tiên.
+        Trọn bộ <strong class="font-medium text-ink tabular-nums">{GLOSSARY.length}</strong> thuật ngữ tiếng Anh chuẩn Cisco kèm nghĩa tiếng Việt ngắn gọn, hỗ trợ tìm kiếm không dấu và liên kết thẳng về bài học gốc.
       </p>
     </header>
 
     <div class="rbp-shell">
       <div class="rbp-inner p-3">
+        <label for="glossary-filter" class="sr-only">
+          Tìm kiếm thuật ngữ mạng không dấu hoặc tiếng Anh
+        </label>
         <input
           id="glossary-filter"
           type="text"
-          placeholder="Lọc nhanh thuật ngữ: ví dụ 'ARP', 'Duplex', 'EUI-64', 'DORA', 'CRC'..."
+          placeholder="Lọc nhanh không dấu: ví dụ 'dinh tuyen', 'ARP', 'Duplex', 'EUI-64', 'DORA', 'Ansible'..."
           class="w-full rounded-[12px] bg-transparent px-3 py-2 text-sm text-ink placeholder:text-muted focus:outline-none"
         />
       </div>
     </div>
 
-    <div id="glossary-list" class="grid gap-4 md:grid-cols-2">
-      {GLOSSARY.map((item) => (
-        <div
-          class="glossary-item rbp-shell rbp-shell-interactive"
-          data-search={`${item.term} ${item.viMeaning} ${item.explanation} ${item.objectiveCode} ${item.category}`.toLowerCase()}
+    <!-- Category Filter Chips (All + 10 categories with count badges) -->
+    <div
+      id="glossary-categories"
+      role="group"
+      aria-label="Lọc thuật ngữ theo nhóm chủ đề"
+      class="flex flex-wrap items-center gap-2"
+    >
+      <button
+        type="button"
+        data-cat="all"
+        aria-pressed="true"
+        aria-label={`Hiển thị tất cả ${GLOSSARY.length} thuật ngữ`}
+        class="glossary-cat-btn inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-transparent bg-[var(--fg)] px-3 text-xs font-medium text-[var(--bg)] transition-colors cursor-pointer"
+      >
+        <span>Tất cả</span>
+        <span class="glossary-cat-count rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums bg-[var(--bg)]/20 text-[var(--bg)]">
+          {GLOSSARY.length}
+        </span>
+      </button>
+
+      {orderedCategories.map((cat) => (
+        <button
+          type="button"
+          data-cat={cat.name}
+          aria-pressed="false"
+          aria-label={`Lọc nhóm ${cat.name} (${cat.count} thuật ngữ)`}
+          class="glossary-cat-btn inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[var(--hairline)] bg-[var(--control-soft)] px-3 text-xs font-medium text-ink transition-colors hover:bg-[var(--control-hover)] cursor-pointer"
         >
-          <div class="rbp-inner h-full p-5 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <h2 class="font-mono text-sm font-semibold text-ink">{item.term}</h2>
-              <span class="shrink-0 rounded-[6px] border border-blue-500/35 bg-[var(--accent-blue-soft)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--accent-blue)]">
-                {item.objectiveCode}
-              </span>
-            </div>
-            <p class="text-xs font-medium text-[var(--accent-blue)]">{item.viMeaning}</p>
-            <p class="text-xs text-muted leading-relaxed">{item.explanation}</p>
-          </div>
-        </div>
+          <span>{cat.name}</span>
+          <span class="glossary-cat-count rounded border border-[var(--hairline)] bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted">
+            {cat.count}
+          </span>
+        </button>
       ))}
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+      <p class="tabular-nums">
+        Đang hiển thị <strong id="glossary-visible-count" class="font-medium text-ink">{GLOSSARY.length}</strong> / {GLOSSARY.length} thuật ngữ
+      </p>
+      <p>Nhấn mã mục tiêu trên mỗi thẻ để mở bài học gốc.</p>
+    </div>
+
+    <div id="glossary-list" class="grid gap-4 md:grid-cols-2">
+      {GLOSSARY.map((item) => {
+        const lessonHref = withBase(
+          item.lessonSlug ? `/lessons/${item.lessonSlug}` : '/lessons'
+        );
+        const normalizedHaystack = normalizeVi(
+          `${item.term} ${item.viMeaning} ${item.explanation} ${item.objectiveCode} ${item.category}`
+        );
+        return (
+          <div
+            class="glossary-item rbp-shell rbp-shell-interactive"
+            data-cat={item.category}
+            data-search={normalizedHaystack}
+          >
+            <div class="rbp-inner h-full p-5 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <h2 class="font-mono text-sm font-semibold text-ink">{item.term}</h2>
+                <a
+                  href={lessonHref}
+                  aria-label={`Mở bài học ${item.objectiveCode} liên quan đến thuật ngữ ${item.term}`}
+                  class="shrink-0 inline-flex items-center gap-1 rounded-[6px] border border-blue-500/35 bg-[var(--accent-blue-soft)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--accent-blue)] transition-colors hover:border-blue-500/70"
+                >
+                  Bài {item.objectiveCode} ↗
+                </a>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <p class="text-xs font-medium text-[var(--accent-blue)]">{item.viMeaning}</p>
+                <span class="rounded-[5px] border border-[var(--hairline)] bg-[var(--control-soft)] px-1.5 py-0.5 text-[10px] text-muted">
+                  {item.category}
+                </span>
+              </div>
+              <p class="text-xs text-muted leading-relaxed">{item.explanation}</p>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+
+    <div
+      id="glossary-empty"
+      class="hidden rounded-[18px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-8 text-center space-y-3"
+    >
+      <p class="text-sm font-medium text-ink">Không tìm thấy thuật ngữ phù hợp với bộ lọc hiện tại.</p>
+      <button
+        id="glossary-reset"
+        type="button"
+        class="rbp-btn-secondary h-9 rounded-[10px] px-4 text-xs"
+      >
+        Xóa bộ lọc &amp; hiển thị tất cả
+      </button>
     </div>
   </div>
 
   <script is:inline>
     (function () {
       var input = document.getElementById('glossary-filter');
-      var items = document.querySelectorAll('.glossary-item');
+      var items = Array.prototype.slice.call(document.querySelectorAll('.glossary-item'));
+      var catBtns = Array.prototype.slice.call(document.querySelectorAll('.glossary-cat-btn'));
+      var visibleCountEl = document.getElementById('glossary-visible-count');
+      var emptyEl = document.getElementById('glossary-empty');
+      var resetBtn = document.getElementById('glossary-reset');
       if (!input) return;
-      input.addEventListener('input', function () {
-        var q = input.value.trim().toLowerCase();
+
+      var activeCat = 'all';
+
+      function normalizeViClient(str) {
+        return String(str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd');
+      }
+
+      function updateCatButtons() {
+        catBtns.forEach(function (btn) {
+          var isActive = btn.getAttribute('data-cat') === activeCat;
+          btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+          var badge = btn.querySelector('.glossary-cat-count');
+          if (isActive) {
+            btn.className =
+              'glossary-cat-btn inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-transparent bg-[var(--fg)] px-3 text-xs font-medium text-[var(--bg)] transition-colors cursor-pointer';
+            if (badge) {
+              badge.className =
+                'glossary-cat-count rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums bg-[var(--bg)]/20 text-[var(--bg)]';
+            }
+          } else {
+            btn.className =
+              'glossary-cat-btn inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[var(--hairline)] bg-[var(--control-soft)] px-3 text-xs font-medium text-ink transition-colors hover:bg-[var(--control-hover)] cursor-pointer';
+            if (badge) {
+              badge.className =
+                'glossary-cat-count rounded border border-[var(--hairline)] bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-muted';
+            }
+          }
+        });
+      }
+
+      function applyFilter() {
+        var q = normalizeViClient(input.value.trim());
+        var terms = q ? q.split(/\s+/).filter(Boolean) : [];
+        var shown = 0;
+
         items.forEach(function (el) {
+          var cat = el.getAttribute('data-cat') || '';
           var hay = el.getAttribute('data-search') || '';
-          el.style.display = !q || hay.indexOf(q) !== -1 ? '' : 'none';
+          var matchCat = activeCat === 'all' || cat === activeCat;
+          var matchQuery =
+            terms.length === 0 ||
+            terms.every(function (t) {
+              return hay.indexOf(t) !== -1;
+            });
+          var visible = matchCat && matchQuery;
+          el.style.display = visible ? '' : 'none';
+          if (visible) shown += 1;
+        });
+
+        if (visibleCountEl) visibleCountEl.textContent = String(shown);
+        if (emptyEl) {
+          emptyEl.classList.toggle('hidden', shown > 0);
+        }
+      }
+
+      catBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat') || 'all';
+          updateCatButtons();
+          applyFilter();
         });
       });
+
+      input.addEventListener('input', applyFilter);
+
+      if (resetBtn) {
+        resetBtn.addEventListener('click', function () {
+          input.value = '';
+          activeCat = 'all';
+          updateCatButtons();
+          applyFilter();
+          input.focus();
+        });
+      }
     })();
   </script>
 </BaseLayout>

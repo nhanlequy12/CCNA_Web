@@ -2,18 +2,27 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   ArrowUpRight,
+  Calendar,
   Check,
+  CheckCircle2,
+  CheckSquare,
   ChevronRight,
+  ClipboardCheck,
   Download,
+  FileText,
   FileWarning,
   Layers,
   Minus,
   Plus,
   RotateCcw,
+  ShieldAlert,
   Sparkles,
+  Square,
   Target,
   Terminal,
   Upload,
+  X,
+  XCircle,
 } from 'lucide-react';
 import {
   BLUEPRINT_OBJECTIVES,
@@ -21,12 +30,16 @@ import {
   WEEKLY_ROADMAP,
   type DomainId,
 } from '@/data/blueprint';
-import type { QuizQuestion } from '@/data/exercises';
+import type { QuizOptionId, QuizQuestion } from '@/data/exercises';
 import {
   createEmptyProgress,
   exportProgressJson,
+  getDomainAccuracy,
+  getLessonMastery,
+  getPendingWrongQuestionIds,
   importProgressJson,
   loadProgress,
+  recordQuizResult,
   resetProgress,
   todayIso,
   type StudyProgressState,
@@ -73,6 +86,24 @@ const DOMAIN_MINI_PREVIEW: Record<
   },
 };
 
+function isMultiQuiz(q: QuizQuestion): boolean {
+  return Array.isArray(q.correctIds) && q.correctIds.length >= 2;
+}
+
+function getExpectedIds(q: QuizQuestion): QuizOptionId[] {
+  return isMultiQuiz(q) ? [...q.correctIds!].sort() : [q.correctId];
+}
+
+function isSelectionCorrect(q: QuizQuestion, selected: QuizOptionId[]): boolean {
+  if (selected.length === 0) return false;
+  if (isMultiQuiz(q)) {
+    const uniq = [...new Set(selected)].sort();
+    const expected = getExpectedIds(q);
+    return uniq.length === expected.length && uniq.every((v, i) => v === expected[i]);
+  }
+  return selected[0] === q.correctId;
+}
+
 interface DashboardProps {
   quizCount: number;
   troubleshootCount: number;
@@ -93,6 +124,13 @@ export default function DashboardView({
   const [rackRevealed, setRackRevealed] = useState(true);
   const rackRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Inline Wrong-Answer Retry Stepper state (M23)
+  const [retryOpen, setRetryOpen] = useState(false);
+  const [retryQueueIds, setRetryQueueIds] = useState<string[]>([]);
+  const [retryPos, setRetryPos] = useState(0);
+  const [retryPicked, setRetryPicked] = useState<QuizOptionId[]>([]);
+  const [retrySubmitted, setRetrySubmitted] = useState(false);
 
   useEffect(() => {
     const el = rackRef.current;
@@ -122,11 +160,11 @@ export default function DashboardView({
     return () => window.removeEventListener('ccna-progress-updated', handler);
   }, []);
 
-  // Lazy-load 185 KB exercises dataset ONLY when user actually has wrong quiz attempts to review
+  // Lazy-load exercises dataset ONLY when user actually has uncorrected wrong quiz attempts
   useEffect(() => {
     if (!progress || quizCatalog) return;
-    const hasWrong = Object.values(progress.quizAttempts).some((a) => a.wrongCount > 0);
-    if (!hasWrong) return;
+    const pendingWrongIds = getPendingWrongQuestionIds(progress);
+    if (pendingWrongIds.length === 0) return;
     let cancelled = false;
     import('@/data/exercises')
       .then((mod) => {
@@ -147,12 +185,17 @@ export default function DashboardView({
       const authored = objs.filter((o) => o.lessonSlug !== null);
       const completed = authored.filter((o) => p.completedLessons.includes(o.lessonSlug!));
       const pct = objs.length === 0 ? 0 : Math.round((completed.length / objs.length) * 100);
+      const accuracy = getDomainAccuracy(
+        p,
+        objs.map((o) => o.code)
+      );
       return {
         domain,
         totalObjectives: objs.length,
         authoredCount: authored.length,
         completedCount: completed.length,
         pct,
+        accuracy,
       };
     });
 
@@ -161,22 +204,28 @@ export default function DashboardView({
       return !st || st.dueDate <= today;
     }).length;
 
+    const pendingWrongIds = getPendingWrongQuestionIds(p);
+    const pendingWrongCount = pendingWrongIds.length;
+
     const weakQuestions = quizCatalog
-      ? Object.values(p.quizAttempts)
-          .filter((a) => a.wrongCount > 0)
-          .sort((a, b) => b.wrongCount - a.wrongCount)
-          .slice(0, 5)
-          .map((attempt) => ({
-            attempt,
-            question: quizCatalog.find((q) => q.id === attempt.questionId),
+      ? pendingWrongIds
+          .map((qId) => ({
+            attempt: p.quizAttempts[qId],
+            question: quizCatalog.find((q) => q.id === qId),
           }))
-          .filter((item) => Boolean(item.question))
+          .filter(
+            (item): item is { attempt: StudyProgressState['quizAttempts'][string]; question: QuizQuestion } =>
+              Boolean(item.attempt && item.question)
+          )
       : [];
 
     const totalAuthored = BLUEPRINT_OBJECTIVES.filter((o) => o.lessonSlug !== null).length;
     const totalDone = p.completedLessons.length;
     const nextLesson = BLUEPRINT_OBJECTIVES.find(
       (o) => o.lessonSlug && !p.completedLessons.includes(o.lessonSlug)
+    );
+    const reviewLesson = BLUEPRINT_OBJECTIVES.find(
+      (o) => o.lessonSlug && getLessonMastery(p, o.lessonSlug, o.code).status === 'review'
     );
     const subnetAcc =
       p.subnetStats.totalAnswered > 0
@@ -187,13 +236,128 @@ export default function DashboardView({
       p,
       domainStats,
       dueFlashcardsCount,
+      pendingWrongIds,
+      pendingWrongCount,
       weakQuestions,
       totalAuthored,
       totalDone,
       nextLesson,
+      reviewLesson,
       subnetAcc,
     };
   }, [progress, flashcardIds, quizCatalog]);
+
+  // Smart "Hôm nay học gì" Spotlight priority
+  const spotlight = useMemo(() => {
+    if (stats.reviewLesson || stats.pendingWrongCount > 0) {
+      if (stats.reviewLesson) {
+        return {
+          badge: 'Hôm nay học gì · Ưu tiên ôn lại',
+          title: `Ôn lại Bài ${stats.reviewLesson.code}`,
+          subtitle:
+            stats.pendingWrongCount > 0
+              ? `${stats.reviewLesson.lessonTitle} · Còn ${stats.pendingWrongCount} câu sai chưa sửa`
+              : stats.reviewLesson.lessonTitle,
+          ctaHref: withBase(`/lessons/${stats.reviewLesson.lessonSlug}#bai-tap`),
+          ctaLabel: `Ôn lại bài ${stats.reviewLesson.code}`,
+          secondaryHref: stats.pendingWrongCount > 0 ? withBase('/exam?mode=retry') : null,
+          secondaryLabel:
+            stats.pendingWrongCount > 0
+              ? `Gỡ nhanh ${stats.pendingWrongCount} câu sai →`
+              : null,
+        };
+      }
+      return {
+        badge: 'Hôm nay học gì · Ưu tiên gỡ lỗi',
+        title: `Sửa ${stats.pendingWrongCount} câu sai`,
+        subtitle: 'Làm lại các câu từng chọn nhầm để vá lỗ hổng trước khi chuyển sang bài tiếp theo.',
+        ctaHref: withBase('/exam?mode=retry'),
+        ctaLabel: `Ôn ${stats.pendingWrongCount} câu sai ngay`,
+        secondaryHref: stats.nextLesson ? withBase(`/lessons/${stats.nextLesson.lessonSlug}`) : null,
+        secondaryLabel: stats.nextLesson ? `Hoặc học tiếp Bài ${stats.nextLesson.code} →` : null,
+      };
+    }
+
+    if (stats.dueFlashcardsCount > 0) {
+      return {
+        badge: 'Hôm nay học gì · Flashcard đến hạn',
+        title: `${stats.dueFlashcardsCount} thẻ SM-2 đến hạn`,
+        subtitle: stats.nextLesson
+          ? `Ôn nhanh bộ thẻ hôm nay rồi học tiếp Bài ${stats.nextLesson.code}: ${stats.nextLesson.lessonTitle}`
+          : 'Ôn trọn bộ thẻ đến hạn hôm nay để giữ trí nhớ dài hạn cho đề thi CCNA.',
+        ctaHref: withBase('/flashcards'),
+        ctaLabel: `Ôn ${stats.dueFlashcardsCount} Flashcard ngay`,
+        secondaryHref: stats.nextLesson ? withBase(`/lessons/${stats.nextLesson.lessonSlug}`) : null,
+        secondaryLabel: stats.nextLesson ? `Vào thẳng Bài ${stats.nextLesson.code} →` : null,
+      };
+    }
+
+    return {
+      badge: stats.totalDone === 0 ? 'Hôm nay học gì · GĐ 0' : 'Hôm nay học gì',
+      title: stats.nextLesson ? `Bài ${stats.nextLesson.code}` : 'Hoàn thành 35/35 bài',
+      subtitle: stats.nextLesson
+        ? stats.nextLesson.lessonTitle
+        : 'Bạn đã học trọn bộ Giai đoạn 0 & 5 Domain CCNA 200-301 v2.0!',
+      ctaHref: withBase(stats.nextLesson ? `/lessons/${stats.nextLesson.lessonSlug}` : '/exam'),
+      ctaLabel: !stats.nextLesson
+        ? 'Làm đề thi thử 120 phút'
+        : stats.totalDone === 0
+          ? `Bắt đầu bài ${stats.nextLesson.code}`
+          : `Học tiếp bài ${stats.nextLesson.code}`,
+      secondaryHref: null,
+      secondaryLabel: null,
+    };
+  }, [stats]);
+
+  const startInlineRetry = () => {
+    if (stats.pendingWrongIds.length === 0) return;
+    setRetryQueueIds([...stats.pendingWrongIds]);
+    setRetryPos(0);
+    setRetryPicked([]);
+    setRetrySubmitted(false);
+    setRetryOpen(true);
+  };
+
+  const activeRetryQuestion = useMemo(() => {
+    if (!retryOpen || !quizCatalog) return null;
+    const qId = retryQueueIds[retryPos];
+    if (!qId) return null;
+    return quizCatalog.find((q) => q.id === qId) ?? null;
+  }, [retryOpen, quizCatalog, retryQueueIds, retryPos]);
+
+  const handleRetryOption = (q: QuizQuestion, optId: QuizOptionId) => {
+    if (retrySubmitted) return;
+    if (isMultiQuiz(q)) {
+      setRetryPicked((prev) =>
+        prev.includes(optId) ? prev.filter((id) => id !== optId) : [...prev, optId]
+      );
+      return;
+    }
+    const nextPicked: QuizOptionId[] = [optId];
+    setRetryPicked(nextPicked);
+    setRetrySubmitted(true);
+    const ok = isSelectionCorrect(q, nextPicked);
+    setProgress(recordQuizResult(q.id, q.objectiveCode, ok));
+  };
+
+  const handleRetryMultiSubmit = (q: QuizQuestion) => {
+    if (retrySubmitted || retryPicked.length === 0) return;
+    setRetrySubmitted(true);
+    const ok = isSelectionCorrect(q, retryPicked);
+    setProgress(recordQuizResult(q.id, q.objectiveCode, ok));
+  };
+
+  const handleRetryNext = () => {
+    if (retryPos + 1 < retryQueueIds.length) {
+      setRetryPos((p) => p + 1);
+      setRetryPicked([]);
+      setRetrySubmitted(false);
+    } else {
+      setRetryOpen(false);
+      setRetryPicked([]);
+      setRetrySubmitted(false);
+    }
+  };
 
   const handleExport = () => {
     const json = exportProgressJson();
@@ -229,6 +393,7 @@ export default function DashboardView({
       return;
     }
     setProgress(resetProgress());
+    setRetryOpen(false);
     setStatusMsg({ type: 'ok', text: 'Đã đặt lại toàn bộ tiến độ về 0.' });
   };
 
@@ -289,7 +454,6 @@ export default function DashboardView({
       <div className="mx-auto max-w-[1440px] px-5 sm:px-8 space-y-24 sm:space-y-28">
         {/* =================================================================
             SECTION 2: "35 Mục tiêu. Một lộ trình." — Stacked-Deck Shelves
-            (Exact pro.reactbits.dev step_19_shot_1.png)
         ================================================================= */}
         <section className="rbp-shell-lg">
           <div className="rbp-inner-lg p-6 sm:p-10 space-y-10">
@@ -315,87 +479,123 @@ export default function DashboardView({
               data-revealed={rackRevealed ? 'true' : 'false'}
               className="ccna-rack-grid grid gap-6 pt-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
             >
-              {stats.domainStats.map(({ domain, totalObjectives, authoredCount, completedCount, pct }, rackIdx) => {
-                const preview = DOMAIN_MINI_PREVIEW[domain.id];
-                const isReady = authoredCount > 0;
-                const targetHref = withBase(isReady ? '/lessons' : '/blueprint');
-                return (
-                  <a
-                    key={domain.id}
-                    href={targetHref}
-                    style={{ '--rack-i': rackIdx } as React.CSSProperties}
-                    className="ccna-rack-card group flex flex-col justify-between gap-5"
-                  >
-                    {/* Stacked-Deck Top Silhouette Preview */}
-                    <div className="rbp-deck-card" data-tilt-card="true">
-                      <div className="relative h-32 overflow-hidden rounded-[14px] border border-[var(--hairline)] bg-[var(--cli-bg)] p-3.5 flex flex-col justify-between transition-colors group-hover:border-[var(--hairline-strong)]">
-                        <div
-                          className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full blur-2xl opacity-30 transition-opacity group-hover:opacity-55"
-                          style={{ backgroundColor: preview.accent }}
-                        />
-                        <div className="flex items-center justify-between">
-                          <span data-cipher="true" className="font-mono text-[10px] font-semibold text-white/55">
-                            {preview.badge}
-                          </span>
-                          <span
-                            className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
-                              isReady
-                                ? 'bg-emerald-500/15 text-emerald-300'
-                                : 'bg-white/[0.06] text-white/45'
-                            }`}
-                          >
-                            {isReady ? 'Đã mở' : 'Chưa mở'}
-                          </span>
-                        </div>
-                        <div className="space-y-1 font-mono text-[10.5px] leading-tight text-white/75">
-                          {preview.lines.map((line, i) => (
-                            <div key={i} className="truncate">
-                              {line}
-                            </div>
-                          ))}
+              {stats.domainStats.map(
+                ({ domain, totalObjectives, authoredCount, completedCount, pct, accuracy }, rackIdx) => {
+                  const preview = DOMAIN_MINI_PREVIEW[domain.id];
+                  const isReady = authoredCount > 0;
+                  const targetHref = withBase(
+                    isReady ? `/lessons?domain=${domain.id}` : '/blueprint'
+                  );
+                  return (
+                    <a
+                      key={domain.id}
+                      href={targetHref}
+                      aria-label={`Mở danh sách bài học ${domain.code} ${domain.titleVi}`}
+                      style={{ '--rack-i': rackIdx } as React.CSSProperties}
+                      className="ccna-rack-card group flex flex-col justify-between gap-5"
+                    >
+                      {/* Stacked-Deck Top Silhouette Preview */}
+                      <div className="rbp-deck-card" data-tilt-card="true">
+                        <div className="relative h-32 overflow-hidden rounded-[14px] border border-[var(--hairline)] bg-[var(--cli-bg)] p-3.5 flex flex-col justify-between transition-colors group-hover:border-[var(--hairline-strong)]">
+                          <div
+                            className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full blur-2xl opacity-30 transition-opacity group-hover:opacity-55"
+                            style={{ backgroundColor: preview.accent }}
+                          />
+                          <div className="flex items-center justify-between">
+                            <span data-cipher="true" className="font-mono text-[10px] font-semibold text-white/55">
+                              {preview.badge}
+                            </span>
+                            <span
+                              className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-medium ${
+                                isReady
+                                  ? 'bg-emerald-500/15 text-emerald-300'
+                                  : 'bg-white/[0.06] text-white/45'
+                              }`}
+                            >
+                              {isReady ? 'Đã mở' : 'Chưa mở'}
+                            </span>
+                          </div>
+                          <div className="space-y-1 font-mono text-[10.5px] leading-tight text-white/75">
+                            {preview.lines.map((line, i) => (
+                              <div key={i} className="truncate">
+                                {line}
+                              </div>
+                            ))}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Stat Number + Domain Name + Progress Bar */}
-                    <div className="space-y-2">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[36px] font-medium leading-none tracking-[-0.045em] text-ink tabular-nums">
-                          {domain.weight > 0 ? `${domain.weight}%` : 'GĐ 0'}
-                        </span>
-                        <span className="font-mono text-xs text-muted tabular-nums">
-                          {isReady ? `${completedCount}/${totalObjectives}` : `${totalObjectives} mục`}
-                        </span>
-                      </div>
-                      <div>
-                        <div className="text-sm font-semibold text-ink group-hover:text-[var(--accent-blue)] transition-colors line-clamp-1">
-                          {domain.code} · {domain.titleVi.replace('Giai đoạn 0 – ', '')}
+                      {/* Stat Number + Domain Name + Progress Bar + Accuracy Micro-Bar */}
+                      <div className="space-y-2">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-[36px] font-medium leading-none tracking-[-0.045em] text-ink tabular-nums">
+                            {domain.weight > 0 ? `${domain.weight}%` : 'GĐ 0'}
+                          </span>
+                          <span className="font-mono text-xs text-muted tabular-nums">
+                            {isReady ? `${completedCount}/${totalObjectives}` : `${totalObjectives} mục`}
+                          </span>
                         </div>
-                        <div className="mt-0.5 text-xs text-muted line-clamp-1">
-                          {domain.titleEn}
+                        <div>
+                          <div className="text-sm font-semibold text-ink group-hover:text-[var(--accent-blue)] transition-colors line-clamp-1">
+                            {domain.code} · {domain.titleVi.replace('Giai đoạn 0 – ', '')}
+                          </div>
+                          <div className="mt-0.5 text-xs text-muted line-clamp-1">
+                            {domain.titleEn}
+                          </div>
                         </div>
+                        <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--control-bg)]">
+                          <div
+                            className="h-full rounded-full transition-all duration-300"
+                            style={{
+                              width: `${pct}%`,
+                              backgroundColor: preview.accent,
+                            }}
+                          />
+                        </div>
+
+                        {accuracy.attempted > 0 && accuracy.percent !== null && (
+                          <div className="space-y-1 pt-0.5">
+                            <div className="flex items-center justify-between font-mono text-[10px] text-muted tabular-nums">
+                              <span>Độ chính xác</span>
+                              <span
+                                className={
+                                  accuracy.percent >= 80
+                                    ? 'text-[var(--status-ok)]'
+                                    : accuracy.percent >= 60
+                                      ? 'text-[var(--status-warn)]'
+                                      : 'text-[var(--status-err)]'
+                                }
+                              >
+                                {accuracy.percent}% ({accuracy.correct}/{accuracy.attempted})
+                              </span>
+                            </div>
+                            <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--control-bg)]">
+                              <div
+                                className="h-full rounded-full transition-all duration-300"
+                                style={{
+                                  width: `${accuracy.percent}%`,
+                                  backgroundColor:
+                                    accuracy.percent >= 80
+                                      ? 'var(--status-ok)'
+                                      : accuracy.percent >= 60
+                                        ? 'var(--status-warn)'
+                                        : 'var(--status-err)',
+                                }}
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
-                      <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--control-bg)]">
-                        <div
-                          className="h-full rounded-full transition-all duration-300"
-                          style={{
-                            width: `${pct}%`,
-                            backgroundColor: preview.accent,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </a>
-                );
-              })}
+                    </a>
+                  );
+                }
+              )}
             </div>
           </div>
         </section>
 
         {/* =================================================================
             SECTION 3: 3-COLUMN ACTION / QUEUE CARDS
-            (Exact pro.reactbits.dev step_66.png Pricing Trio Architecture:
-             Card 1 Standard | Card 2 Standard | Card 3 Featured Spotlight!)
         ================================================================= */}
         <section className="space-y-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -512,7 +712,7 @@ export default function DashboardView({
               </div>
             </div>
 
-            {/* Card 3: Featured Spotlight Card (Exact Ultimate Card style from step_66.png!) */}
+            {/* Card 3: Smart "Hôm nay học gì" Featured Spotlight Card */}
             <div className="rbp-shell rbp-shell-interactive">
               <div className="rbp-inner relative h-full overflow-hidden p-6 sm:p-7 flex flex-col justify-between gap-6">
                 <SpotlightMosaicCanvas />
@@ -523,18 +723,16 @@ export default function DashboardView({
                       <Sparkles className="h-4 w-4" />
                     </div>
                     <span className="rounded-[10px] border border-[var(--hairline)] bg-[var(--bg)]/90 px-3 py-1 text-xs font-medium text-[var(--accent-blue)]">
-                      {stats.totalDone === 0 ? 'Xuất phát · GĐ 0' : 'Ưu tiên hôm nay'}
+                      {spotlight.badge}
                     </span>
                   </div>
 
                   <div>
                     <h3 className="text-[26px] font-medium leading-9 tracking-[-0.035em] text-ink">
-                      {stats.nextLesson ? `Bài ${stats.nextLesson.code}` : 'Hoàn thành 35/35 bài'}
+                      {spotlight.title}
                     </h3>
                     <p className="mt-1 text-sm text-muted line-clamp-2">
-                      {stats.nextLesson
-                        ? stats.nextLesson.lessonTitle
-                        : 'Bạn đã học trọn bộ Giai đoạn 0 & 5 Domain CCNA 200-301 v2.0!'}
+                      {spotlight.subtitle}
                     </p>
                   </div>
 
@@ -564,46 +762,54 @@ export default function DashboardView({
                   </div>
                 </div>
 
-                <a
-                  href={withBase(stats.nextLesson ? `/lessons/${stats.nextLesson.lessonSlug}` : '/exam')}
-                  className="rbp-btn-primary relative z-10 h-[52px] w-full rounded-[16px] text-sm"
-                >
-                  {!stats.nextLesson
-                    ? 'Làm đề thi thử 120 phút'
-                    : stats.totalDone === 0
-                      ? `Bắt đầu bài ${stats.nextLesson.code}`
-                      : `Học tiếp bài ${stats.nextLesson.code}`}{' '}
-                  <ChevronRight className="h-4 w-4" />
-                </a>
+                <div className="relative z-10 space-y-2">
+                  <a
+                    href={spotlight.ctaHref}
+                    className="rbp-btn-primary h-[52px] w-full rounded-[16px] text-sm"
+                  >
+                    {spotlight.ctaLabel} <ChevronRight className="h-4 w-4" />
+                  </a>
+                  {spotlight.secondaryHref && spotlight.secondaryLabel && (
+                    <a
+                      href={spotlight.secondaryHref}
+                      className="block text-center text-xs font-medium text-muted hover:text-[var(--accent-blue)] transition-colors"
+                    >
+                      {spotlight.secondaryLabel}
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         {/* =================================================================
-            SECTION 4: LIVE INTERFERENCE RIBBONS SHOWCASE + WEAK QUESTIONS
-            (Exact pro.reactbits.dev step_6_shot_3.png split architecture)
+            SECTION 4: LIVE INTERFERENCE RIBBONS SHOWCASE + INLINE WRONG QUEUE
         ================================================================= */}
         <section className="grid gap-5 lg:grid-cols-12">
-          {/* Left: Dark Code/Activity Panel (5 cols) */}
+          {/* Left: Wrong-Answer Queue & Inline Retry Stepper (5 cols) */}
           <div className="lg:col-span-5 rbp-shell">
             <div className="rbp-inner h-full p-5 sm:p-6 flex flex-col justify-between gap-5">
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-xs font-medium text-ink">
                       Câu hay làm sai &amp; Chẩn đoán nhanh
                     </span>
-                    {stats.weakQuestions.length === 0 && (
+                    {stats.pendingWrongCount === 0 ? (
                       <span className="rounded-[6px] border border-emerald-500/35 bg-[var(--status-ok-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--status-ok)]">
                         0 câu sai
                       </span>
+                    ) : (
+                      <span className="rounded-[6px] border border-rose-500/35 bg-[var(--status-err-soft)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--status-err)] tabular-nums">
+                        {stats.pendingWrongCount} chưa sửa
+                      </span>
                     )}
                   </div>
-                  <FileWarning className="h-4 w-4 text-[var(--status-warn)]" />
+                  <FileWarning className="h-4 w-4 shrink-0 text-[var(--status-warn)]" />
                 </div>
 
-                {stats.weakQuestions.length === 0 ? (
+                {stats.pendingWrongCount === 0 && !retryOpen ? (
                   <div className="space-y-3">
                     <div className="rounded-[14px] border border-[var(--cli-border)] bg-[var(--cli-bg)] overflow-hidden">
                       <div className="flex items-center justify-between border-b border-[var(--cli-border)] bg-[var(--cli-header)] px-3 py-1.5">
@@ -631,26 +837,188 @@ export default function DashboardView({
                       </pre>
                     </div>
                     <p className="text-xs leading-relaxed text-muted">
-                      Hiện chưa có câu nào làm sai. Khi bạn trả lời sai trong bài học hoặc đề thi thử, hệ thống sẽ gom danh sách tại đây để ôn lại đúng lỗ hổng.
+                      Hiện chưa có câu nào làm sai chưa sửa. Khi bạn trả lời sai trong bài học hoặc đề thi thử, hệ thống sẽ gom danh sách tại đây và tự xóa ngay khi bạn làm đúng lại.
                     </p>
                   </div>
-                ) : (
-                  <div className="space-y-2">
-                    {stats.weakQuestions.map(({ attempt, question }) => (
-                      <a
-                        key={attempt.questionId}
-                        href={withBase(`/lessons/${question!.lessonSlug}#bai-tap`)}
-                        className="block rounded-[12px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-3 transition-colors hover:border-[var(--hairline-strong)]"
-                      >
-                        <div className="flex items-center justify-between font-mono text-[11px]">
-                          <span className="text-[var(--accent-blue)]">Mục tiêu {attempt.objectiveCode}</span>
-                          <span className="text-[var(--status-err)] tabular-nums">Sai {attempt.wrongCount} lần</span>
+                ) : retryOpen && activeRetryQuestion ? (
+                  /* Inline Interactive Wrong-Answer Retry Stepper */
+                  (() => {
+                    const q = activeRetryQuestion;
+                    const multi = isMultiQuiz(q);
+                    const expectedIds = getExpectedIds(q);
+                    const expectedSet = new Set<QuizOptionId>(expectedIds);
+                    const answeredOk = retrySubmitted && isSelectionCorrect(q, retryPicked);
+
+                    return (
+                      <div className="rounded-[14px] border border-[var(--hairline-strong)] bg-[var(--shell-bg)] p-3.5 space-y-3">
+                        <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                          <span className="text-[var(--accent-blue)] tabular-nums">
+                            Câu {retryPos + 1}/{retryQueueIds.length} · Mục tiêu {q.objectiveCode}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setRetryOpen(false)}
+                            aria-label="Đóng ôn nhanh câu sai"
+                            className="inline-flex items-center gap-1 text-muted hover:text-ink cursor-pointer"
+                          >
+                            <X className="h-3.5 w-3.5" /> Đóng
+                          </button>
                         </div>
-                        <p className="mt-1 text-xs font-medium text-ink line-clamp-2">
-                          {question!.question}
+
+                        <p className="text-xs font-medium text-ink leading-relaxed">
+                          {q.question}
                         </p>
+
+                        {multi && (
+                          <div className="font-mono text-[10px] font-semibold text-[var(--accent-blue)]">
+                            Chọn đúng {expectedIds.length} đáp án ({retryPicked.length}/{expectedIds.length})
+                          </div>
+                        )}
+
+                        <div className="space-y-1.5">
+                          {q.options.map((opt) => {
+                            const selected = retryPicked.includes(opt.id);
+                            const isCorrectOpt = expectedSet.has(opt.id);
+                            let cls =
+                              'border-[var(--hairline)] bg-[var(--bg)] text-ink hover:border-[var(--hairline-strong)]';
+                            if (!retrySubmitted && multi && selected) {
+                              cls = 'border-blue-500/50 bg-[var(--accent-blue-soft)] text-ink';
+                            } else if (retrySubmitted) {
+                              if (isCorrectOpt) {
+                                cls = 'border-emerald-500/45 bg-[var(--status-ok-soft)] text-ink';
+                              } else if (selected && !isCorrectOpt) {
+                                cls = 'border-rose-500/45 bg-[var(--status-err-soft)] text-ink';
+                              } else {
+                                cls = 'border-[var(--hairline)] bg-[var(--bg)]/60 text-muted';
+                              }
+                            }
+
+                            return (
+                              <button
+                                key={opt.id}
+                                type="button"
+                                disabled={retrySubmitted}
+                                onClick={() => handleRetryOption(q, opt.id)}
+                                className={`w-full rounded-[10px] border px-3 py-2 text-left text-xs transition-colors ${
+                                  retrySubmitted ? 'cursor-default' : 'cursor-pointer'
+                                } ${cls}`}
+                              >
+                                <div className="flex items-start gap-2">
+                                  {multi && (
+                                    <span className="mt-0.5 shrink-0" aria-hidden="true">
+                                      {selected ? (
+                                        <CheckSquare className="h-3.5 w-3.5 text-[var(--accent-blue)]" />
+                                      ) : (
+                                        <Square className="h-3.5 w-3.5 text-muted" />
+                                      )}
+                                    </span>
+                                  )}
+                                  <span className="font-mono font-semibold text-muted shrink-0">
+                                    {opt.id}.
+                                  </span>
+                                  <span className="flex-1">{opt.text}</span>
+                                  {retrySubmitted && isCorrectOpt && (
+                                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--status-ok)] mt-0.5" />
+                                  )}
+                                  {retrySubmitted && selected && !isCorrectOpt && (
+                                    <XCircle className="h-3.5 w-3.5 shrink-0 text-[var(--status-err)] mt-0.5" />
+                                  )}
+                                </div>
+                                {retrySubmitted && (isCorrectOpt || selected) && (
+                                  <p className="mt-1.5 border-t border-[var(--hairline)] pt-1.5 text-[11px] leading-relaxed text-ink/85">
+                                    {opt.explanation}
+                                  </p>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {multi && !retrySubmitted && (
+                          <button
+                            type="button"
+                            disabled={retryPicked.length !== expectedIds.length}
+                            onClick={() => handleRetryMultiSubmit(q)}
+                            className={`rbp-btn-primary h-8 w-full rounded-[9px] text-xs ${
+                              retryPicked.length !== expectedIds.length
+                                ? 'opacity-50 cursor-not-allowed'
+                                : ''
+                            }`}
+                          >
+                            Kiểm tra đáp án
+                          </button>
+                        )}
+
+                        {retrySubmitted && (
+                          <div className="flex items-center justify-between gap-2 pt-1">
+                            <span
+                              className={`text-[11px] font-medium ${
+                                answeredOk
+                                  ? 'text-[var(--status-ok)]'
+                                  : 'text-[var(--status-err)]'
+                              }`}
+                            >
+                              {answeredOk
+                                ? 'Đã sửa đúng — đã xóa khỏi hàng đợi lỗi!'
+                                : 'Chưa đúng — sẽ giữ lại để ôn tiếp.'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={handleRetryNext}
+                              className="rbp-btn-primary h-8 rounded-[9px] px-3 text-xs shrink-0"
+                            >
+                              {retryPos + 1 < retryQueueIds.length ? 'Câu tiếp →' : 'Hoàn tất'}
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()
+                ) : (
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={!quizCatalog}
+                        onClick={startInlineRetry}
+                        className="rbp-btn-primary h-9 rounded-[10px] px-3.5 text-xs flex-1"
+                      >
+                        Ôn nhanh {stats.pendingWrongCount} câu sai chưa sửa ngay tại đây
+                      </button>
+                      <a
+                        href={withBase('/exam?mode=retry')}
+                        aria-label="Mở chế độ đề thi ôn lại câu làm sai"
+                        className="rbp-btn-secondary h-9 rounded-[10px] px-3 text-xs shrink-0"
+                      >
+                        Đề ôn lỗi ↗
                       </a>
-                    ))}
+                    </div>
+
+                    {!quizCatalog ? (
+                      <p className="text-xs text-muted">Đang tải danh sách câu sai…</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {stats.weakQuestions.slice(0, 5).map(({ attempt, question }) => (
+                          <a
+                            key={attempt.questionId}
+                            href={withBase(`/lessons/${question.lessonSlug}#bai-tap`)}
+                            className="block rounded-[12px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-3 transition-colors hover:border-[var(--hairline-strong)]"
+                          >
+                            <div className="flex items-center justify-between font-mono text-[11px]">
+                              <span className="text-[var(--accent-blue)]">
+                                Mục tiêu {attempt.objectiveCode}
+                              </span>
+                              <span className="text-[var(--status-err)] tabular-nums">
+                                Sai {attempt.wrongCount} lần
+                              </span>
+                            </div>
+                            <p className="mt-1 text-xs font-medium text-ink line-clamp-2">
+                              {question.question}
+                            </p>
+                          </a>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -685,7 +1053,7 @@ export default function DashboardView({
                   </p>
                 </div>
 
-                {/* Floating mini inspector widget mirroring step_6_shot_3.png */}
+                {/* Floating mini inspector widget */}
                 <div className="w-full sm:w-56 rounded-[14px] border border-white/10 bg-[#0A0A0A]/85 p-3.5 backdrop-blur-md space-y-3 text-xs">
                   <div className="flex items-center justify-between text-white/90 font-medium">
                     <span>Signal Inspector</span>
@@ -720,6 +1088,12 @@ export default function DashboardView({
                   Thi thử 120 phút (5 Domain) <ArrowRight className="h-3.5 w-3.5" />
                 </a>
                 <a
+                  href={withBase('/troubleshoot')}
+                  className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-white/15 bg-white/[0.08] px-4 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-white/[0.14]"
+                >
+                  Hub Tìm lỗi 6 tầng
+                </a>
+                <a
                   href={withBase('/labs')}
                   className="inline-flex h-10 items-center gap-2 rounded-[10px] border border-white/15 bg-white/[0.08] px-4 text-xs sm:text-sm font-medium text-white transition-colors hover:bg-white/[0.14]"
                 >
@@ -731,14 +1105,14 @@ export default function DashboardView({
         </section>
 
         {/* =================================================================
-            SECTION 5: 3-COLUMN SETUP BENTO (Exact step_19_shot_3.png)
+            SECTION 5: 3-COLUMN SETUP BENTO
         ================================================================= */}
         <SetupBento />
 
         {/* =================================================================
-            SECTION 6: COMPARE / QUICK JUMP STRIP (Exact step_83_shot_1.png top)
+            SECTION 6: COMPARE / QUICK JUMP STRIP + NEW TOOLS STRIP
         ================================================================= */}
-        <section className="rbp-shell">
+        <section className="rbp-shell space-y-1.5">
           <div className="grid gap-1.5 md:grid-cols-3">
             <a
               href={withBase('/labs')}
@@ -777,14 +1151,71 @@ export default function DashboardView({
               Đối chiếu toàn bộ 29 mục tiêu v2.0 <ArrowRight className="h-4 w-4 text-muted" />
             </a>
           </div>
+
+          <div className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-4">
+            <a
+              href={withBase('/placement')}
+              className="rbp-inner flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--control-soft)]"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <ClipboardCheck className="h-4 w-4 shrink-0 text-[var(--accent-blue)]" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-ink truncate">Đánh giá đầu vào</div>
+                  <div className="text-[11px] text-muted truncate">12 câu xác định điểm bắt đầu</div>
+                </div>
+              </div>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted" />
+            </a>
+
+            <a
+              href={withBase('/roadmap')}
+              className="rbp-inner flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--control-soft)]"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Calendar className="h-4 w-4 shrink-0 text-[var(--accent-blue)]" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-ink truncate">Lộ trình tùy biến</div>
+                  <div className="text-[11px] text-muted truncate">Tự chia lịch theo ngày thi</div>
+                </div>
+              </div>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted" />
+            </a>
+
+            <a
+              href={withBase('/troubleshoot')}
+              className="rbp-inner flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--control-soft)]"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <ShieldAlert className="h-4 w-4 shrink-0 text-[var(--status-warn)]" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-ink truncate">Hub Tìm lỗi 6 tầng</div>
+                  <div className="text-[11px] text-muted truncate">Luyện đọc output từ L1 → NetOps</div>
+                </div>
+              </div>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted" />
+            </a>
+
+            <a
+              href={withBase('/cheat-sheet')}
+              className="rbp-inner flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[var(--control-soft)]"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <FileText className="h-4 w-4 shrink-0 text-[var(--status-ok)]" />
+                <div className="min-w-0">
+                  <div className="text-xs font-semibold text-ink truncate">Cheat Sheet CLI (A4)</div>
+                  <div className="text-[11px] text-muted truncate">Bảng lệnh IOS, Subnet &amp; Port</div>
+                </div>
+              </div>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-muted" />
+            </a>
+          </div>
         </section>
 
         {/* =================================================================
             SECTION 7: ASYMMETRIC ROADMAP ACCORDION + BACKUP CONTROLS
-            (Exact pro.reactbits.dev "Before you go Pro" step_83_shot_1.png)
         ================================================================= */}
         <section className="grid gap-10 lg:grid-cols-12 lg:items-start">
-          {/* Left: Heading + 2 Dark Action Cards (Export / Import Backup) */}
+          {/* Left: Heading + Custom Roadmap CTA + 2 Dark Action Cards */}
           <div className="lg:col-span-5 space-y-6">
             <div className="space-y-3">
               <h2 className="text-[30px] sm:text-[42px] font-semibold leading-[1.08] tracking-[-0.04em] text-ink">
@@ -793,6 +1224,14 @@ export default function DashboardView({
               <p className="text-[15px] leading-relaxed text-muted">
                 Dành 8–10 giờ/tuần (~1,5 giờ mỗi ngày). Toàn bộ tiến độ, ghi chú và lịch SM-2 nằm trong <code className="font-mono text-xs text-ink">localStorage</code> — xuất file JSON định kỳ để mang sang máy khác.
               </p>
+              <div className="pt-1">
+                <a
+                  href={withBase('/roadmap')}
+                  className="rbp-btn-primary h-10 rounded-[10px] px-4 text-xs sm:text-sm"
+                >
+                  Mở bộ tạo lộ trình tùy biến →
+                </a>
+              </div>
             </div>
 
             <div className="space-y-2.5">
@@ -859,7 +1298,7 @@ export default function DashboardView({
             </div>
           </div>
 
-          {/* Right: Exact pro.reactbits.dev FAQ-style Hairline Accordion for 14-Week Roadmap */}
+          {/* Right: Hairline Accordion for 14-Week Roadmap */}
           <div className="lg:col-span-7 space-y-3">
             <div className="rbp-shell">
               <div className="rbp-inner divide-y divide-[var(--hairline)] overflow-hidden">

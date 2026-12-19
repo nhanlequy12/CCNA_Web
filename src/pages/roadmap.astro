@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import RoadmapPlanner from '@/components/RoadmapPlanner';
+---
+
+<BaseLayout
+  title="Lộ trình học CCNA 200-301 v2.0"
+  description="Lập kế hoạch học tập CCNA 200-301 v2.0 cá nhân hóa theo ngày thi mục tiêu, số giờ học mỗi tuần, trình độ hiện tại và kết quả đánh giá đầu vào."
+  activeNav="blueprint"
+>
+  <div class="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 space-y-8">
+    <header class="max-w-3xl space-y-3">
+      <h1 class="text-[32px] sm:text-[46px] font-semibold leading-[1.06] tracking-[-0.04em] text-ink">
+        Lộ trình học CCNA 200-301 v2.0
+      </h1>
+      <p class="text-[15px] sm:text-base leading-relaxed text-muted">
+        Tự động chia lịch học từng tuần theo ngày thi mục tiêu, quỹ thời gian và trình độ xuất phát — tích hợp trạng thái 4 mức của từng bài học, mục tiêu <em class="text-ink">Mới ở v2.0</em>, Domain Mini-Test và các mốc Lab thực hành.
+      </p>
+    </header>
+
+    <RoadmapPlanner client:load />
+  </div>
+</BaseLayout>

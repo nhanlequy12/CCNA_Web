@@ -54,6 +54,24 @@ Cho bất kỳ IP/CIDR nào — ví dụ tìm thông tin mạng của **`172.16.
      - **Mạng kế tiếp:** `172.16.75.192` → **Broadcast** = mạng kế tiếp trừ 1 = `172.16.75.191`
      - **Dải Host khả dụng:** `172.16.75.129` đến `172.16.75.190` (`2^6 - 2 = 62` host).
 
+### Bảng tra nhanh Magic Number, Subnet Mask & Wildcard Mask (`/24–/32`)
+
+| CIDR | Subnet Mask | Wildcard Mask | Magic Number (Block Size) | Host khả dụng | Ứng dụng thực tế |
+|---|---|---|---|---|---|
+| `/24` | `255.255.255.0` | `0.0.0.255` | `256` *(octet 3 nhảy `1`)* | `254` | Mạng LAN văn phòng tiêu chuẩn (1 VLAN cỡ vừa) |
+| `/25` | `255.255.255.128` | `0.0.0.127` | `128` | `126` | Phòng ban lớn (~65–120 máy trạm) |
+| `/26` | `255.255.255.192` | `0.0.0.63` | `64` | `62` | Phòng ban vừa (~35–60 máy), tầng làm việc nhỏ |
+| `/27` | `255.255.255.224` | `0.0.0.31` | `32` | `30` | Nhóm làm việc nhỏ, dải IP quản trị Switch/AP |
+| `/28` | `255.255.255.240` | `0.0.0.15` | `16` | `14` | Cụm máy chủ DMZ nhỏ, dải Public IP thuê ISP |
+| `/29` | `255.255.255.248` | `0.0.0.7` | `8` | `6` | Đoạn nối Router/Firewall biên cần 3–6 IP |
+| `/30` | `255.255.255.252` | `0.0.0.3` | `4` | `2` | Liên kết điểm-điểm (Point-to-Point) giữa 2 Router (chuẩn CCNA) |
+| `/31` | `255.255.255.254` | `0.0.0.1` | `2` | `2` *(RFC 3021)* | Liên kết Point-to-Point tiết kiệm IP (dùng cả 2 địa chỉ) |
+| `/32` | `255.255.255.255` | `0.0.0.0` | `1` | `1` *(Host/Loopback)* | Giao diện Loopback, Router ID, Host Route & ACL khớp đúng 1 IP |
+
+**Mẹo dùng Magic Number tìm Network ID & Broadcast trong 5 giây:**
+- **Tìm Network ID:** Lấy bội số lớn nhất của **Magic Number** mà nhỏ hơn hoặc bằng giá trị octet thú vị của IP (ví dụ `192.168.1.77/27` có Magic Number `32` → bội gần nhất `<= 77` là `64` → **Network ID là `.64`**).
+- **Tìm Broadcast & Wildcard:** Lấy `Network ID + Magic Number - 1` ra ngay **Broadcast** (`64 + 32 - 1 = 95` → **`.95`**, dải host khả dụng `.65 – .94`); đồng thời **Wildcard Mask ở octet thú vị = `Magic Number - 1`** (`31`), áp dụng thẳng cho OSPF `network` và IPv4 ACL!
+
 ### Minh họa thiết kế VLSM (Chia từ lớn đến nhỏ!)
 
 **Quy tắc vàng của VLSM:** Luôn sắp xếp các phòng ban theo số lượng host **từ lớn nhất xuống nhỏ nhất** rồi cấp phát nối tiếp để không bao giờ bị trùng dải (overlap).

@@ -26,6 +26,17 @@ Router `R1` có cổng LAN `G0/0` (`192.168.10.1/24`) và cổng WAN `G0/1` (`10
 
 ## 3. Giải thích khái niệm & Bảng tra cứu chẩn đoán
 
+### Quy trình xử lý sự cố 6 bước chuẩn Cisco (Structured Troubleshooting Methodology)
+
+Thay vì "đoán mò rồi sửa đại" dễ làm sập thêm dịch vụ khác, kỹ sư mạng tuân thủ đúng vòng lặp **6 bước có cấu trúc chuẩn Cisco**:
+
+1. **Define the Problem (Xác định vấn đề):** Mô tả chính xác triệu chứng (ai bị ảnh hưởng — 1 máy, cả 1 VLAN hay toàn chi nhánh; bắt đầu từ lúc nào; ứng dụng nào lỗi, dịch vụ nào vẫn chạy bình thường).
+2. **Gather Information (Thu thập thông tin):** Chạy các lệnh chỉ-đọc (`show logging`, `show ip interface brief`, `show interfaces`, `show mac address-table`, `show ip route`), kiểm tra máy trạm (`ipconfig`/`ip addr`) và bắt gói **PCAP** — tuyệt đối chưa thay đổi cấu hình ở bước này.
+3. **Analyze Information (Phân tích dữ liệu):** So sánh dữ liệu thu được với trạng thái hoạt động chuẩn (baseline), sơ đồ CDP/LLDP và lịch sử thay đổi gần nhất.
+4. **Eliminate Potential Causes (Loại trừ nguyên nhân không liên quan):** Kết hợp các phương pháp khoanh vùng theo OSI bên dưới để gạt bỏ nhanh những tầng đã chứng minh hoạt động tốt.
+5. **Propose a Hypothesis (Đề xuất giả thuyết nguyên nhân gốc):** Chọn 1 nguyên nhân có xác suất cao nhất, lên kế hoạch chỉnh sửa tối thiểu **kèm kế hoạch Rollback** (sao lưu cấu hình trước khi sửa để hoàn tác ngay nếu không đúng bệnh hoặc phát sinh tác dụng phụ).
+6. **Test Hypothesis & Document (Kiểm thử giả thuyết & Ghi chép):** Thay đổi **từng yếu tố một** rồi kiểm chứng ngay bằng `ping` / Extended Ping / `show`. Nếu giả thuyết sai → **Rollback lập tức về trạng thái cũ** và quay lại bước 4–5; nếu sửa xong → lưu `copy running-config startup-config` và ghi biên bản nguyên nhân gốc (RCA) vào tài liệu vận hành.
+
 ### 3 phương pháp khoanh vùng sự cố theo mô hình OSI
 - **Bottom-Up (Từ dưới lên — Layer 1 → Layer 7):** Kiểm tra cáp, đèn link, speed/duplex trước rồi mới tới VLAN, IP, Routing và Ứng dụng — cực hợp khi nghi hỏng vật lý/cáp.
 - **Top-Down (Từ trên xuống — Layer 7 → Layer 1):** Kiểm tra trình duyệt/ứng dụng/DNS trước rồi đi xuống TCP, IP, Layer 2 — hợp khi chỉ 1 ứng dụng lỗi nhưng mạng vẫn ping thông.
@@ -156,6 +167,62 @@ Tracing the route to 10.0.30.10
 
 Giải thích: Gói tin nảy qua lại giữa `.12.2` (`R2`) và `.12.1` (`R1`) cho tới khi cạn 30 hop → dấu hiệu 100% của **vòng lặp định tuyến (Routing Loop)** do cấu hình static route trỏ ngược về nhau!
 
+### C. 2 Mẫu đọc gói tin Wireshark / PCAP thực tế
+
+Khi các lệnh `show` vẫn chưa đủ khẳng định gói tin bị rơi ở đâu, kỹ sư sẽ thu thập tệp **PCAP** (qua **SPAN / Port Mirroring** trên Switch hoặc trực tiếp trên máy trạm) rồi đọc từng lớp header trong Wireshark:
+
+#### Mẫu 1 — Decode Frame 802.1Q VLAN Tag (`TPID 0x8100`, `VLAN ID 20`) + ARP Request (`ff:ff:ff:ff:ff:ff`)
+
+Display Filter khuyên dùng: `vlan.id == 20 && arp`
+
+```ios-output
+No.  Time      Source             Destination        Protocol  Info
+1    0.000000  00:50:56:a1:20:15  ff:ff:ff:ff:ff:ff  ARP       Who has 192.168.20.1? Tell 192.168.20.15
+2    1.001420  00:50:56:a1:20:15  ff:ff:ff:ff:ff:ff  ARP       Who has 192.168.20.1? Tell 192.168.20.15
+3    2.003105  00:50:56:a1:20:15  ff:ff:ff:ff:ff:ff  ARP       Who has 192.168.20.1? Tell 192.168.20.15
+
+▼ Frame 1: 64 bytes on wire
+▼ Ethernet II, Src: 00:50:56:a1:20:15, Dst: Broadcast (ff:ff:ff:ff:ff:ff)
+    Destination: Broadcast (ff:ff:ff:ff:ff:ff)
+    Source: 00:50:56:a1:20:15
+    Type: 802.1Q Virtual LAN (0x8100)
+▼ 802.1Q Virtual LAN, PRI: 0, DEI: 0, ID: 20
+    000. .... .... .... = Priority: Best Effort (default) (0)
+    ...0 .... .... .... = DEI: Ineligible (0)
+    .... 0000 0001 0100 = ID: 20
+    Type: ARP (0x0806)
+▼ Address Resolution Protocol (request)
+    Opcode: request (1)
+    Sender IP address: 192.168.20.15
+    Target MAC address: 00:00:00:00:00:00
+    Target IP address: 192.168.20.1
+```
+
+**Đọc bằng chứng chẩn đoán:**
+- Header `Type: 802.1Q Virtual LAN (0x8100)` kèm `ID: 20` xác nhận frame thực sự đang được gắn thẻ **VLAN 20** trên đường Trunk, và `ARP Request` broadcast (`ff:ff:ff:ff:ff:ff`) hỏi Gateway `192.168.20.1` lặp lại 3 lần liên tiếp nhưng **0 ARP Reply**.
+- Kết luận khoanh vùng ngay vào **Layer 2 / Inter-VLAN**: kiểm tra `switchport trunk allowed vlan` (thiếu VLAN 20 trên Trunk), **lệch Native VLAN** khiến frame gắn thẻ/không gắn thẻ rơi nhầm VLAN ở đầu đối diện, hoặc giao diện Gateway (SVI `interface vlan 20` / Router subinterface `.20`) đang `down` hay gán nhầm VLAN ID.
+
+#### Mẫu 2 — Decode chuỗi DNS Query → `NXDOMAIN` và TCP `SYN → [RST, ACK]`
+
+Display Filter khuyên dùng: `dns.flags.rcode != 0 || tcp.flags.reset == 1`
+
+```ios-output
+# (a) Chuỗi DNS Query -> NXDOMAIN (Rcode = 3)
+No.  Time      Source         Destination   Protocol  Info
+14   0.112004  192.168.10.25  10.0.0.53     DNS       Standard query 0x4a1f A app-moi.corp.local
+15   0.114890  10.0.0.53      192.168.10.25 DNS       Standard query response 0x4a1f No such name A app-moi.corp.local
+   └─ Domain Name System (response): Reply code: No such name (3) [NXDOMAIN]
+
+# (b) Chuỗi TCP SYN -> [RST, ACK]
+No.  Time      Source         Destination   Protocol  Info
+21   1.402110  192.168.10.25  10.0.20.50    TCP       51422 → 443 [SYN] Seq=0 Win=64240 Len=0 MSS=1460
+22   1.403655  10.0.20.50     192.168.10.25 TCP       443 → 51422 [RST, ACK] Seq=1 Ack=1 Win=0 Len=0
+```
+
+**Đọc bằng chứng chẩn đoán:**
+- **Ở chuỗi (a) `DNS → NXDOMAIN`:** Gói trả lời từ `10.0.0.53` về tới máy trạm chỉ sau `2.8 ms` → kết nối L1–L3 và dịch vụ DNS UDP `53` **hoàn toàn thông suốt**; mã lỗi `Reply code: No such name (3)` chứng minh 100% bản ghi `A` của `app-moi.corp.local` chưa được tạo trên DNS Server hoặc người dùng gõ sai chính tả tên miền!
+- **Ở chuỗi (b) `TCP SYN → [RST, ACK]`:** Gói `[SYN]` từ cổng nguồn `51422` đi tới `10.0.20.50:443` và nhận ngay phản hồi `[RST, ACK]` sau `1.5 ms` → **định tuyến Layer 3 hai chiều hoàn toàn bình thường**, nhưng tiến trình HTTPS cổng `443` trên máy chủ đích đang tắt/chưa lắng nghe, hoặc Firewall/ACL chủ động phát gói Reset từ chối phiên (phân biệt với ACL/Firewall **drop im lặng**: khi bị drop im lặng sẽ chỉ thấy `SYN` lặp lại kèm dòng `[TCP Retransmission]` mà không có `RST`!).
+
 ## 5. Lab thực hành (Packet Tracer + Wireshark)
 
 **Topology:** `PC1 (192.168.10.10/24)` ↔ `R1 (G0/0: .10.1 | G0/1: 10.0.12.1/30)` ↔ `R2 (G0/1: 10.0.12.2/30 | G0/0: 10.0.20.1/24)` ↔ `PC2 (10.0.20.10/24)`.
@@ -188,6 +255,7 @@ Hoàn thành 3 câu trắc nghiệm (Extended Ping, ký hiệu `ping` IOS & phâ
 
 ## 9. Nguồn tham khảo
 
+- Cisco — *Troubleshooting Overview & Structured Troubleshooting Methodology*: [cisco.com](https://www.cisco.com/c/en/us/support/docs/ios-nx-os-software/ios-software-releases-121-mainline/12778-troubleshooting-main.html)
 - Cisco — *Understand the Extended Ping and Extended Traceroute Commands*: [cisco.com](https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13730-ext-ping-trace.html)
 - Cisco IOS System Management Command Reference — *show logging & logging buffered*: [cisco.com](https://www.cisco.com/c/en/us/td/docs/ios-xml/ios/esm/command/esm-cr-book.html)
-- Wireshark User's Guide — *Analyzing Packet Captures (ARP, ICMP, TCP RST)*: [wireshark.org/docs/wsug_html_chunked](https://www.wireshark.org/docs/wsug_html_chunked/)
+- Wireshark User's Guide — *Analyzing Packet Captures & Building Display Filter Expressions*: [wireshark.org/docs/wsug_html_chunked](https://www.wireshark.org/docs/wsug_html_chunked/ChWorkBuildDisplayFilterSection.html)
