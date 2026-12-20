@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Search,
@@ -97,7 +97,11 @@ export default function SearchModal() {
     [docs, filterGroup]
   );
 
-  const results = useMemo(() => searchDocuments(filteredPool, query, 20), [query, filteredPool]);
+  const deferredQuery = useDeferredValue(query);
+  const results = useMemo(
+    () => searchDocuments(filteredPool, deferredQuery, 20),
+    [deferredQuery, filteredPool]
+  );
 
   useEffect(() => {
     setActiveIdx(0);

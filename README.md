@@ -9,7 +9,7 @@
 [![Astro 5](https://img.shields.io/badge/Astro-5.x-7c3aed?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build/)
 [![React 19](https://img.shields.io/badge/React-19-0891b2?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-2563eb?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Tests](https://img.shields.io/badge/Unit_Tests-15%2F15_PASS-16a34a?style=for-the-badge&logo=node.js&logoColor=white)](#kiem-thu-va-xay-dung)
+[![Tests](https://img.shields.io/badge/Unit_Tests-31%2F31_PASS-16a34a?style=for-the-badge&logo=node.js&logoColor=white)](#kiem-thu-va-xay-dung)
 
 <p>
   <a href="https://nhanlequy12.github.io/CCNA_Web/"><strong>Mở web học ngay</strong></a>
@@ -64,7 +64,7 @@ Thay vì liệt kê từng nút bấm, đây là những phần làm cho việc 
 - **Hub Tìm lỗi 6 tầng.** 42 tình huống đọc output `show` đi từ cáp/cổng (Tầng 1) lên lỗi liên tầng và NetOps (Tầng 6). Mỗi bài có bảng chú thích cột output có thể mở/đóng, gợi ý 3 tầng không trừ điểm, lối thoát mềm gắn cờ `Ôn lại`, và link nhảy thẳng sang kịch bản lab tương ứng.
 - **Ngân hàng thi thử và luyện tập.** 241 câu trắc nghiệm (227 câu chính thức D1–D5, 31 câu Multi-Select kiểu Choose TWO/THREE), 23 bài gõ lệnh CLI, 127 flashcard SM-2 chấm ngay trong bài học, và 168 thuật ngữ có tìm kiếm không dấu. Trang `/exam` hỗ trợ 4 mức đề (`100/60/30/20` câu), khóa cảnh báo rời trang khi đang thi, xác nhận câu bỏ trống trước khi nộp, và gom riêng các câu sai chưa sửa để làm lại.
 - **Công cụ phụ trợ gọn nhẹ.** Máy tính Subnet tách 32-bit nhị phân 2 màu + 8 chế độ tạo đề IPv4/IPv6/EUI-64/Wildcard không giới hạn, bộ tạo lộ trình `/roadmap` tính lịch theo ngày thi và số giờ mỗi tuần, bài đánh giá đầu vào `/placement` 20 câu, và trang `/cheat-sheet` 12 nhóm lệnh (153 lệnh) + 8 bảng số liệu tối ưu sẵn in A4/PDF.
-- **Tra cứu nhanh toàn site.** `Ctrl+K` tìm mờ không dấu, tự sửa lỗi gõ (`Bitwwise` vẫn ra `Bitwise`) trên 639 mục offline (bài học, lab, lệnh CLI, thuật ngữ, mục bài, blueprint, cài đặt). Trong bài học, thuật ngữ quan trọng có gạch chấm mảnh, bấm vào là hiện nghĩa ngay.
+- **Tra cứu nhanh toàn site.** `Ctrl+K` tìm mờ không dấu, tự sửa lỗi gõ (`Bitwwise` vẫn ra `Bitwise`) trên 569 mục offline (bài học, lab, lệnh CLI, thuật ngữ, mục bài, blueprint, cài đặt). Trong bài học, thuật ngữ quan trọng có gạch chấm mảnh, bấm vào là hiện nghĩa ngay.
 
 <img src="./assets/readme/terminal-demo.svg" alt="Animated Cisco IOS XE terminal replay" width="100%" />
 
@@ -117,7 +117,7 @@ Mở `http://localhost:4321/` trên trình duyệt.
 
 ```bash
 npm run check   # kiểm tra TypeScript (tsc --noEmit)
-npm test        # chạy 15 unit test (IPv4/IPv6, storage, SM-2, simulator, CLI, fuzzy search)
+npm test        # chạy 31 unit test (IPv4/IPv6, storage, SM-2, simulator, CLI, thi thử, lộ trình, fuzzy search)
 npm run build   # build 48 trang tĩnh vào dist/
 npm run preview # xem thử bản build cục bộ
 ```
@@ -139,7 +139,7 @@ CCNA/
 │   ├── lib/                   # ipv4, packetEngine, packetCli, storage, fuzzySearch
 │   ├── pages/                 # 14 template Astro -> 48 trang tĩnh + search-index.json
 │   └── styles/global.css      # Token Light/Dark, layout bài học, @media print
-├── tests/core.test.ts         # 15 unit test thuần bằng node:test
+├── tests/                     # 31 unit test thuần bằng node:test (core, sim, flows, storage)
 └── astro.config.mjs           # rehypeWrapLessonSections, rehypeInlineGlossary, manualChunks
 ```
 

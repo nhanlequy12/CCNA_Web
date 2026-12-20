@@ -30,36 +30,55 @@ export function damerauDistance(a: string, b: string, maxDist = 2): number {
   if (Math.abs(m - n) > maxDist) return maxDist + 1;
   if (a === b) return 0;
 
-  const dp: number[][] = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
-  for (let i = 0; i <= m; i++) dp[i][0] = i;
-  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  // Three rolling rows (i-2, i-1, i) instead of a full matrix: this runs per token per keystroke.
+  let prev2 = new Array<number>(n + 1).fill(0);
+  let prev = new Array<number>(n + 1);
+  let cur = new Array<number>(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
 
   for (let i = 1; i <= m; i++) {
-    let rowMin = maxDist + 1;
+    cur[0] = i;
+    let rowMin = i;
     for (let j = 1; j <= n; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      let val = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + cost
-      );
+      let val = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-        val = Math.min(val, dp[i - 2][j - 2] + 1);
+        val = Math.min(val, prev2[j - 2] + 1);
       }
-      dp[i][j] = val;
+      cur[j] = val;
       if (val < rowMin) rowMin = val;
     }
     if (rowMin > maxDist) return maxDist + 1;
+    [prev2, prev, cur] = [prev, cur, prev2];
   }
 
-  return dp[m][n];
+  return prev[n];
 }
 
 function tokenize(normStr: string): string[] {
   return normStr.split(/[^a-z0-9./-]+/).filter((w) => w.length >= 2);
 }
 
-function scoreTermAgainstDoc(term: string, hayTitle: string, hayAll: string, tokens: string[]): number {
+type PreparedDoc = { hayTitle: string; hayAll: string; tokens: Set<string> };
+
+// Normalizing ~640 docs on every keystroke cost 60-220 ms; docs are immutable, so prepare each once.
+const preparedCache = new WeakMap<SearchableDoc, PreparedDoc>();
+
+function prepareDoc(doc: SearchableDoc): PreparedDoc {
+  let prepared = preparedCache.get(doc);
+  if (!prepared) {
+    const hayAll = normalizeVi(`${doc.code ?? ''} ${doc.title} ${doc.excerpt} ${doc.keywords}`);
+    prepared = {
+      hayTitle: normalizeVi(`${doc.code ?? ''} ${doc.title}`),
+      hayAll,
+      tokens: new Set(tokenize(hayAll)),
+    };
+    preparedCache.set(doc, prepared);
+  }
+  return prepared;
+}
+
+function scoreTermAgainstDoc(term: string, hayTitle: string, hayAll: string, tokens: Set<string>): number {
   if (hayTitle.includes(term)) return 10;
   if (hayAll.includes(term)) return 5;
 
@@ -117,9 +136,7 @@ export function searchDocuments<T extends SearchableDoc>(
   const scored: { doc: T; score: number }[] = [];
 
   for (const doc of docs) {
-    const hayTitle = normalizeVi(`${doc.code ?? ''} ${doc.title}`);
-    const hayAll = normalizeVi(`${doc.code ?? ''} ${doc.title} ${doc.excerpt} ${doc.keywords}`);
-    const tokens = tokenize(hayAll);
+    const { hayTitle, hayAll, tokens } = prepareDoc(doc);
 
     let total = 0;
     let matchedCount = 0;

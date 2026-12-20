@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { BLUEPRINT_OBJECTIVES } from '@/data/blueprint';
 import { GLOSSARY } from '@/data/glossary';
 import { PRACTICAL_LABS } from '@/data/practicalLabs';
@@ -35,15 +35,13 @@ function extractFullLessonKeywords(body: string): string {
   return words.join(' ');
 }
 
-function slugifyHeading(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s-]/gu, '')
-    .trim()
-    .replace(/\s+/g, '-');
-}
-
-function extractH2Sections(body: string, slug: string, code: string, lessonTitle: string) {
+// Uses Astro's own heading slugs so section URLs always match the rendered ids.
+function extractH2Sections(
+  headings: { depth: number; slug: string; text: string }[],
+  slug: string,
+  code: string,
+  lessonTitle: string
+) {
   const out: {
     id: string;
     type: 'section';
@@ -53,13 +51,14 @@ function extractH2Sections(body: string, slug: string, code: string, lessonTitle
     excerpt: string;
     keywords: string;
   }[] = [];
-  const matches = body.matchAll(/^##\s+(.+)$/gm);
   let idx = 0;
-  for (const m of matches) {
-    const heading = m[1].trim();
+  for (const h of headings) {
+    if (h.depth !== 2) continue;
+    const heading = h.text.trim();
     const numMatch = heading.match(/^(\d+)\.\s/);
-    if (numMatch && ['7', '8', '9'].includes(numMatch[1])) continue;
-    const anchor = slugifyHeading(heading);
+    // 5-6 live in the Lab tab and 7 in Practice, hidden when the lesson opens on Theory; 8-9 are summary/sources
+    if (numMatch && ['5', '6', '7', '8', '9'].includes(numMatch[1])) continue;
+    const anchor = h.slug;
     out.push({
       id: `sec-${slug}-${idx++}`,
       type: 'section',
@@ -76,10 +75,15 @@ function extractH2Sections(body: string, slug: string, code: string, lessonTitle
 export const GET: APIRoute = async () => {
   const lessons = await getCollection('lessons');
 
-  const sectionDocs = lessons.flatMap((l) => {
-    const slug = l.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
-    return extractH2Sections(l.body ?? '', slug, l.data.objectiveCode, l.data.title);
-  });
+  const sectionDocs = (
+    await Promise.all(
+      lessons.map(async (l) => {
+        const slug = l.id.split('/').pop()!.replace(/\.(md|mdx)$/, '');
+        const { headings } = await render(l);
+        return extractH2Sections(headings, slug, l.data.objectiveCode, l.data.title);
+      })
+    )
+  ).flat();
 
   const cliDocs = CLI_CHEAT_CATEGORIES.flatMap((cat) =>
     cat.commands.map((c, idx) => ({
