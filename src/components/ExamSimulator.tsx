@@ -36,6 +36,7 @@ import {
   type StudyProgressState,
 } from '@/lib/storage';
 import { withBase } from '@/lib/url';
+import { scoreExam, secondsUntil } from '@/lib/examScoring';
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -182,6 +183,7 @@ export default function ExamSimulator() {
   const hasFinishedRef = useRef(false);
   const allowUnloadRef = useRef(false);
   const didCheckQueryRef = useRef(false);
+  const deadlineRef = useRef(0);
 
   answersRef.current = answers;
   questionsRef.current = questions;
@@ -229,6 +231,7 @@ export default function ExamSimulator() {
     setAnswers({});
     setFlagged({});
     setCurrentIdx(0);
+    deadlineRef.current = Date.now() + durationSeconds * 1000;
     setSecondsLeft(durationSeconds);
     setPendingLeaveHref(null);
     setShowSubmitModal(false);
@@ -283,37 +286,13 @@ export default function ExamSimulator() {
     setPendingLeaveHref(null);
 
     const qs = questionsRef.current;
-    const ans = answersRef.current;
-    const byDomain: Record<string, { correct: number; total: number }> = {};
-    let correct = 0;
-
     const state = loadProgress();
-    const nowIso = new Date().toISOString();
-    const nextQuizAttempts = { ...state.quizAttempts };
-
-    qs.forEach((q) => {
-      if (!byDomain[q.domainId]) byDomain[q.domainId] = { correct: 0, total: 0 };
-      byDomain[q.domainId].total += 1;
-      const selected = ans[q.id];
-      const isRight = isQuizAnswerCorrect(q, selected);
-      if (isRight) {
-        correct += 1;
-        byDomain[q.domainId].correct += 1;
-      }
-      if (selected && selected.length > 0) {
-        const prev = nextQuizAttempts[q.id];
-        nextQuizAttempts[q.id] = {
-          questionId: q.id,
-          objectiveCode: q.objectiveCode,
-          correctCount: (prev?.correctCount ?? 0) + (isRight ? 1 : 0),
-          wrongCount: (prev?.wrongCount ?? 0) + (isRight ? 0 : 1),
-          lastCorrect: isRight,
-          lastAttemptAt: nowIso,
-        };
-      }
-    });
-
-    const scorePercent = qs.length === 0 ? 0 : Math.round((correct / qs.length) * 100);
+    const { correct, scorePercent, byDomain, quizAttempts: nextQuizAttempts } = scoreExam(
+      qs,
+      answersRef.current,
+      state.quizAttempts,
+      new Date().toISOString()
+    );
     const nextHistory = [
       {
         id: `exam-${Date.now()}`,
@@ -344,10 +323,14 @@ export default function ExamSimulator() {
   // Countdown timer
   useEffect(() => {
     if (phase !== 'running') return;
-    const timer = window.setInterval(() => {
-      setSecondsLeft((s) => Math.max(0, s - 1));
-    }, 1000);
-    return () => window.clearInterval(timer);
+    // Wall-clock based: interval ticks are throttled in hidden tabs / during sleep.
+    const tick = () => setSecondsLeft(secondsUntil(deadlineRef.current, Date.now()));
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', tick);
+    };
   }, [phase]);
 
   useEffect(() => {
