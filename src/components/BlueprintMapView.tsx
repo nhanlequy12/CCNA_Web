@@ -14,13 +14,19 @@ import {
   type CoverageStatus,
   type DomainId,
 } from '@/data/blueprint';
-import { getExerciseCountsByObjective } from '@/data/exercises';
+import type { ExerciseCounts } from '@/data/exerciseTypes';
 import { PACKET_SCENARIOS } from '@/data/packetScenarios';
 import { PRACTICAL_LABS } from '@/data/practicalLabs';
 import { getLessonMastery, loadProgress, type StudyProgressState } from '@/lib/storage';
 import { withBase } from '@/lib/url';
 
-export default function BlueprintMapView() {
+interface Props {
+  countsByObjective: Record<string, ExerciseCounts>;
+}
+
+const ZERO_COUNTS: ExerciseCounts = { quizzes: 0, troubleshoot: 0, cliDrills: 0, flashcards: 0 };
+
+export default function BlueprintMapView({ countsByObjective }: Props) {
   const [domainFilter, setDomainFilter] = useState<DomainId | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<CoverageStatus | 'all'>('all');
   const [progress, setProgress] = useState<StudyProgressState | null>(null);
@@ -202,7 +208,7 @@ export default function BlueprintMapView() {
             </thead>
             <tbody className="divide-y divide-[var(--hairline)]">
               {filtered.map((obj) => {
-                const counts = getExerciseCountsByObjective(obj.code);
+                const counts = countsByObjective[obj.code] ?? ZERO_COUNTS;
                 const domain = DOMAINS.find((d) => d.id === obj.domainId)!;
                 return (
                   <tr key={obj.code} className="hover:bg-[var(--control-soft)] transition-colors">

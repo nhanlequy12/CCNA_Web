@@ -1,104 +1,27 @@
-import type { DomainId } from './blueprint';
+export {
+  isMultiSelectQuiz,
+  getExpectedQuizIds,
+  isQuizAnswerCorrect,
+  type QuizOptionId,
+  type QuizOption,
+  type QuizQuestion,
+  type OutputColumnLegend,
+  type TroubleshootTier,
+  type TroubleshootCase,
+  type CliDrill,
+  type FlashcardItem,
+  type ExerciseCounts,
+  type LessonExerciseIds,
+} from './exerciseTypes';
 
-export type QuizOptionId = 'A' | 'B' | 'C' | 'D' | 'E';
-
-export interface QuizOption {
-  id: QuizOptionId;
-  text: string;
-  explanation: string; // Explains why right OR why wrong
-}
-
-export interface QuizQuestion {
-  id: string;
-  objectiveCode: string;
-  domainId: DomainId;
-  lessonSlug: string;
-  question: string;
-  codeSnippet?: string;
-  options: QuizOption[];
-  correctId: QuizOptionId;
-  /** When present (length >= 2), question is Multi-Select (Choose TWO/THREE). */
-  correctIds?: QuizOptionId[];
-  /** Transparent tag for topics newly added or substantially expanded in CCNA 200-301 v2.0. */
-  isNewV2?: boolean;
-  sourceNote?: string;
-}
-
-export function isMultiSelectQuiz(q: QuizQuestion): boolean {
-  return Array.isArray(q.correctIds) && q.correctIds.length >= 2;
-}
-
-export function getExpectedQuizIds(q: QuizQuestion): QuizOptionId[] {
-  return isMultiSelectQuiz(q) ? [...q.correctIds!].sort() : [q.correctId];
-}
-
-export function isQuizAnswerCorrect(
-  q: QuizQuestion,
-  selected: QuizOptionId | QuizOptionId[] | undefined
-): boolean {
-  if (!selected) return false;
-  if (isMultiSelectQuiz(q)) {
-    const arr = Array.isArray(selected) ? [...new Set(selected)].sort() : [selected];
-    const expected = getExpectedQuizIds(q);
-    return arr.length === expected.length && arr.every((v, i) => v === expected[i]);
-  }
-  const single = Array.isArray(selected) ? selected[0] : selected;
-  return single === q.correctId;
-}
-
-export interface OutputColumnLegend {
-  column: string;
-  meaning: string;
-}
-
-export type TroubleshootTier = 1 | 2 | 3 | 4 | 5 | 6;
-
-export interface TroubleshootCase {
-  id: string;
-  objectiveCode: string;
-  domainId: DomainId;
-  lessonSlug: string;
-  title: string;
-  scenario: string;
-  commandUsed: string;
-  showOutput: string;
-  questionPrompt: string;
-  hint: string;
-  /** Optional 3-tier progressive hints (falls back to [hint]). */
-  hints?: string[];
-  /** Optional collapsible legend explaining columns/flags in showOutput. */
-  columnLegend?: OutputColumnLegend[];
-  /** Progressive troubleshooting tier: 1 L1, 2 Host IP, 3 L2 VLAN/STP, 4 Routing, 5 Services/Sec, 6 Multi-fault/NetOps. */
-  tier?: TroubleshootTier;
-  /** Deep-link target scenario ID in PacketLabSimulator. */
-  relatedScenarioId?: string;
-  rootCause: string;
-  fixCommands: string;
-  verificationCommand: string;
-}
-
-export interface CliDrill {
-  id: string;
-  objectiveCode: string;
-  domainId: DomainId;
-  lessonSlug: string;
-  title: string;
-  promptMode: string;
-  requirements: string[];
-  expectedLines: string[];
-  acceptableAliases?: Record<string, string[]>;
-  explanation: string;
-}
-
-export interface FlashcardItem {
-  id: string;
-  objectiveCode: string;
-  domainId: DomainId;
-  lessonSlug: string;
-  front: string;
-  back: string;
-  tag: string;
-}
+import type {
+  CliDrill,
+  ExerciseCounts,
+  FlashcardItem,
+  LessonExerciseIds,
+  QuizQuestion,
+  TroubleshootCase,
+} from './exerciseTypes';
 
 import {
   STAGE0_QUIZZES,
@@ -209,11 +132,36 @@ export function getPracticeForLesson(slug: string) {
   };
 }
 
-export function getExerciseCountsByObjective(code: string) {
+export function getExerciseCountsByObjective(code: string): ExerciseCounts {
   return {
     quizzes: ALL_QUIZZES.filter((q) => q.objectiveCode === code).length,
     troubleshoot: ALL_TROUBLESHOOT.filter((t) => t.objectiveCode === code).length,
     cliDrills: ALL_CLI_DRILLS.filter((d) => d.objectiveCode === code).length,
     flashcards: ALL_FLASHCARDS.filter((f) => f.objectiveCode === code).length,
   };
+}
+
+export function getAllExerciseCountsByObjective(): Record<string, ExerciseCounts> {
+  const map: Record<string, ExerciseCounts> = {};
+  const ensure = (code: string) => {
+    if (!map[code]) map[code] = { quizzes: 0, troubleshoot: 0, cliDrills: 0, flashcards: 0 };
+    return map[code];
+  };
+  for (const q of ALL_QUIZZES) ensure(q.objectiveCode).quizzes += 1;
+  for (const t of ALL_TROUBLESHOOT) ensure(t.objectiveCode).troubleshoot += 1;
+  for (const c of ALL_CLI_DRILLS) ensure(c.objectiveCode).cliDrills += 1;
+  for (const f of ALL_FLASHCARDS) ensure(f.objectiveCode).flashcards += 1;
+  return map;
+}
+
+export function getExerciseIdsByLessonSlug(): Record<string, LessonExerciseIds> {
+  const map: Record<string, LessonExerciseIds> = {};
+  const ensure = (slug: string) => {
+    if (!map[slug]) map[slug] = { quizIds: [], tsIds: [], cliIds: [] };
+    return map[slug];
+  };
+  for (const q of ALL_QUIZZES) ensure(q.lessonSlug).quizIds.push(q.id);
+  for (const t of ALL_TROUBLESHOOT) ensure(t.lessonSlug).tsIds.push(t.id);
+  for (const c of ALL_CLI_DRILLS) ensure(c.lessonSlug).cliIds.push(c.id);
+  return map;
 }

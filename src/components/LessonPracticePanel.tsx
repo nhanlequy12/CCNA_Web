@@ -26,7 +26,7 @@ import {
   type QuizOptionId,
   type QuizQuestion,
   type TroubleshootCase,
-} from '@/data/exercises';
+} from '@/data/exerciseTypes';
 import CiscoCliBlock from './CiscoCliBlock';
 import {
   LESSON_TAB_EVENT,

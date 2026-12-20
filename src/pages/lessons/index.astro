@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import LessonsCatalog from '@/components/LessonsCatalog';
+import { getAllExerciseCountsByObjective } from '@/data/exercises';
+
+const countsByObjective = getAllExerciseCountsByObjective();
 ---
 
 <BaseLayout
@@ -18,6 +21,6 @@ import LessonsCatalog from '@/components/LessonsCatalog';
       </p>
     </header>
 
-    <LessonsCatalog client:load />
+    <LessonsCatalog client:load countsByObjective={countsByObjective} />
   </div>
 </BaseLayout>

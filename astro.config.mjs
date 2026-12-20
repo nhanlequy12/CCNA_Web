@@ -387,6 +387,24 @@ export default defineConfig({
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            const norm = id.replace(/\\/g, '/');
+            if (norm.includes('/src/data/v2-bank-d1-d2')) return 'quiz-bank-d1-d2';
+            if (norm.includes('/src/data/v2-bank-d3-d5')) return 'quiz-bank-d3-d5';
+            if (norm.includes('/src/data/v2-extra-practice')) return 'extra-practice';
+            if (
+              norm.includes('/src/data/stage0-practice') ||
+              /\/src\/data\/domain[1-5]-practice/.test(norm)
+            ) {
+              return 'core-practice';
+            }
+          },
+        },
+      },
+    },
   },
   markdown: {
     remarkPlugins: [remarkPrefixBaseLinks],

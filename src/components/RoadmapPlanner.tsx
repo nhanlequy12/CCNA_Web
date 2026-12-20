@@ -26,7 +26,7 @@ import {
   type BlueprintObjective,
   type DomainId,
 } from '@/data/blueprint';
-import { ALL_CLI_DRILLS, ALL_QUIZZES, ALL_TROUBLESHOOT } from '@/data/exercises';
+import type { LessonExerciseIds } from '@/data/exerciseTypes';
 import {
   createEmptyProgress,
   getDomainAccuracy,
@@ -683,7 +683,11 @@ function CheckpointIcon({ kind }: { kind: PlanCheckpoint['kind'] }) {
   }
 }
 
-export default function RoadmapPlanner() {
+interface RoadmapPlannerProps {
+  lessonExerciseIds: Record<string, LessonExerciseIds>;
+}
+
+export default function RoadmapPlanner({ lessonExerciseIds }: RoadmapPlannerProps) {
   const [progress, setProgress] = useState<StudyProgressState>(() => createEmptyProgress());
   const [prefs, setPrefs] = useState<RoadmapPrefs>(DEFAULT_PREFS);
   const [onlyIncomplete, setOnlyIncomplete] = useState(false);
@@ -710,49 +714,25 @@ export default function RoadmapPlanner() {
     setProgress(updated);
   };
 
-  // Pre-index practice item IDs per lesson slug for accurate 4-state mastery
-  const exerciseIndex = useMemo(() => {
-    const quizMap = new Map<string, string[]>();
-    const tsMap = new Map<string, string[]>();
-    const cliMap = new Map<string, string[]>();
-
-    for (const q of ALL_QUIZZES) {
-      const list = quizMap.get(q.lessonSlug) ?? [];
-      list.push(q.id);
-      quizMap.set(q.lessonSlug, list);
-    }
-    for (const t of ALL_TROUBLESHOOT) {
-      const list = tsMap.get(t.lessonSlug) ?? [];
-      list.push(t.id);
-      tsMap.set(t.lessonSlug, list);
-    }
-    for (const c of ALL_CLI_DRILLS) {
-      const list = cliMap.get(c.lessonSlug) ?? [];
-      list.push(c.id);
-      cliMap.set(c.lessonSlug, list);
-    }
-
-    return { quizMap, tsMap, cliMap };
-  }, []);
-
   const masteryMap = useMemo(() => {
     const map = new Map<string, LessonMastery>();
     for (const obj of BLUEPRINT_OBJECTIVES) {
       if (!obj.lessonSlug) continue;
+      const ids = lessonExerciseIds[obj.lessonSlug];
       map.set(
         obj.lessonSlug,
         getLessonMastery(
           progress,
           obj.lessonSlug,
           obj.code,
-          exerciseIndex.quizMap.get(obj.lessonSlug) ?? [],
-          exerciseIndex.tsMap.get(obj.lessonSlug) ?? [],
-          exerciseIndex.cliMap.get(obj.lessonSlug) ?? []
+          ids?.quizIds ?? [],
+          ids?.tsIds ?? [],
+          ids?.cliIds ?? []
         )
       );
     }
     return map;
-  }, [progress, exerciseIndex]);
+  }, [progress, lessonExerciseIds]);
 
   const placement = progress.placementResult;
 

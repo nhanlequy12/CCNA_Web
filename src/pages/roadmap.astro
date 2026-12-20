@@ -1,6 +1,9 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import RoadmapPlanner from '@/components/RoadmapPlanner';
+import { getExerciseIdsByLessonSlug } from '@/data/exercises';
+
+const lessonExerciseIds = getExerciseIdsByLessonSlug();
 ---
 
 <BaseLayout
@@ -18,6 +21,6 @@ import RoadmapPlanner from '@/components/RoadmapPlanner';
       </p>
     </header>
 
-    <RoadmapPlanner client:load />
+    <RoadmapPlanner client:load lessonExerciseIds={lessonExerciseIds} />
   </div>
 </BaseLayout>
