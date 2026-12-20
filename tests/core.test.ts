@@ -107,6 +107,21 @@ test('importProgressJson rejects malformed payloads without corrupting storage',
   );
   assert.equal(res.ok, true);
   assert.deepEqual(loadProgress().completedLessons, ['0-1']);
+
+  // Malformed byDomain scores are dropped/coerced so PlacementTest/Exam views never read null.correct
+  const badScores = { d1: null, d2: 'x', d3: { correct: 'NaN', total: -4 }, d4: { correct: 3, total: 5 } };
+  assert.equal(
+    importProgressJson(
+      JSON.stringify({
+        examHistory: [{ id: 'e1', byDomain: badScores }],
+        placementResult: { recommendedStartSlug: '0-1', byDomain: badScores },
+      })
+    ).ok,
+    true
+  );
+  const expected = { d3: { correct: 0, total: 0 }, d4: { correct: 3, total: 5 } };
+  assert.deepEqual(loadProgress().examHistory[0].byDomain, expected);
+  assert.deepEqual(loadProgress().placementResult?.byDomain, expected);
 });
 
 test('saveProgress does not throw when localStorage quota/privacy blocks writes', () => {

@@ -96,6 +96,19 @@ function toFiniteNumber(val: unknown, fallback = 0): number {
   return typeof val === 'number' && Number.isFinite(val) ? val : fallback;
 }
 
+function toDomainScores(val: unknown): Record<string, { correct: number; total: number }> {
+  const out: Record<string, { correct: number; total: number }> = {};
+  if (!isPlainRecord(val)) return out;
+  for (const [domain, score] of Object.entries(val)) {
+    if (!isPlainRecord(score)) continue;
+    out[domain] = {
+      correct: Math.max(0, toFiniteNumber(score.correct)),
+      total: Math.max(0, toFiniteNumber(score.total)),
+    };
+  }
+  return out;
+}
+
 export function todayIso(): string {
   const d = new Date();
   const y = d.getFullYear();
@@ -209,9 +222,7 @@ function sanitizeProgress(raw: unknown): StudyProgressState {
           scorePercent: toFiniteNumber(e.scorePercent),
           totalQuestions: toFiniteNumber(e.totalQuestions),
           correctQuestions: toFiniteNumber(e.correctQuestions),
-          byDomain: isPlainRecord(e.byDomain)
-            ? (e.byDomain as Record<string, { correct: number; total: number }>)
-            : {},
+          byDomain: toDomainScores(e.byDomain),
         }))
     : [];
 
@@ -235,9 +246,7 @@ function sanitizeProgress(raw: unknown): StudyProgressState {
       recommendedStartSlug: raw.placementResult.recommendedStartSlug,
       recommendedLevel: recLvl === 'intermediate' || recLvl === 'review' ? recLvl : 'beginner',
       weakDomains: toStringArray(raw.placementResult.weakDomains),
-      byDomain: isPlainRecord(raw.placementResult.byDomain)
-        ? (raw.placementResult.byDomain as Record<string, { correct: number; total: number }>)
-        : {},
+      byDomain: toDomainScores(raw.placementResult.byDomain),
     };
   }
 

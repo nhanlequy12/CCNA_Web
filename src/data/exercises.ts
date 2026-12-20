@@ -132,15 +132,6 @@ export function getPracticeForLesson(slug: string) {
   };
 }
 
-export function getExerciseCountsByObjective(code: string): ExerciseCounts {
-  return {
-    quizzes: ALL_QUIZZES.filter((q) => q.objectiveCode === code).length,
-    troubleshoot: ALL_TROUBLESHOOT.filter((t) => t.objectiveCode === code).length,
-    cliDrills: ALL_CLI_DRILLS.filter((d) => d.objectiveCode === code).length,
-    flashcards: ALL_FLASHCARDS.filter((f) => f.objectiveCode === code).length,
-  };
-}
-
 export function getAllExerciseCountsByObjective(): Record<string, ExerciseCounts> {
   const map: Record<string, ExerciseCounts> = {};
   const ensure = (code: string) => {
