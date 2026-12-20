@@ -48,12 +48,19 @@ import {
   type SandboxPreset,
   type ScenarioDifficulty,
 } from '@/data/packetScenarios';
-import type { DomainId } from '@/data/blueprint';
+import { DOMAINS } from '@/data/blueprint';
 import { loadProgress, markSimScenarioDone } from '@/lib/storage';
 import PacketInspector, { DeviceGlyph } from './PacketInspector';
+import ItemPicker, { type PickerGroup } from './ItemPicker';
 
 type ToolMode = 'select' | CableType | 'delete';
-type ScenarioFilter = 'all' | DomainId | 'sandbox';
+// Picker groups in study order; sandbox last.
+const SCENARIO_GROUPS = [
+  ...DOMAINS.map((d) => ({ id: d.id as string, code: d.code, label: d.titleVi.replace('Giai đoạn 0 – ', '') })),
+  { id: 'sandbox', code: '∞', label: 'Tự do · Sandbox' },
+]
+  .map((g) => ({ ...g, scenarios: PACKET_SCENARIOS.filter((s) => s.domainId === g.id) }))
+  .filter((g) => g.scenarios.length > 0);
 
 interface TopoSnapshot {
   devices: SimDevice[];
@@ -278,19 +285,10 @@ function downloadTextFile(filename: string, content: string, mime = 'text/plain;
 const DEFAULT_CLI_SESSION: CliSessionState = { mode: 'user' };
 
 export default function PacketLabSimulator() {
-  const [domainFilter, setDomainFilter] = useState<ScenarioFilter>('all');
   const [scenarioId, setScenarioId] = useState<string>(PACKET_SCENARIOS[0].id);
   const scenario = useMemo(
     () => PACKET_SCENARIOS.find((s) => s.id === scenarioId) ?? PACKET_SCENARIOS[0],
     [scenarioId]
-  );
-
-  const filteredScenarios = useMemo(
-    () =>
-      domainFilter === 'all'
-        ? PACKET_SCENARIOS
-        : PACKET_SCENARIOS.filter((s) => s.domainId === domainFilter),
-    [domainFilter]
   );
 
   const [completedScenarios, setCompletedScenarios] = useState<string[]>([]);
@@ -479,10 +477,7 @@ export default function PacketLabSimulator() {
     const deepId = params.get('scenario');
     if (deepId) {
       const target = PACKET_SCENARIOS.find((s) => s.id === deepId);
-      if (target) {
-        setDomainFilter('all');
-        loadScenario(target.id);
-      }
+      if (target) loadScenario(target.id);
     }
 
     return () => window.removeEventListener('ccna-progress-updated', onProgress);
@@ -924,6 +919,29 @@ export default function PacketLabSimulator() {
     [gradedScenarios, completedScenarios]
   );
 
+  const pickerGroups: PickerGroup[] = useMemo(
+    () =>
+      SCENARIO_GROUPS.map((g) => ({
+        id: g.id,
+        code: g.code,
+        label: g.label,
+        showProgress: g.id !== 'sandbox',
+        items: g.scenarios.map((sc) => ({
+          id: sc.id,
+          badge: sc.badge,
+          title: sc.title,
+          done: g.id !== 'sandbox' && completedScenarios.includes(sc.id),
+          tag:
+            g.id !== 'sandbox' && sc.difficulty ? (
+              <span className={`rounded border px-1.5 py-px text-[10px] font-medium ${getDifficultyClasses(sc.difficulty)}`}>
+                {sc.difficulty}
+              </span>
+            ) : undefined,
+        })),
+      })),
+    [completedScenarios]
+  );
+
   const scenarioHints = useMemo(
     () => (scenario.hints && scenario.hints.length > 0 ? scenario.hints : [scenario.hint]),
     [scenario]
@@ -970,99 +988,17 @@ export default function PacketLabSimulator() {
 
   return (
     <div id="simulator" className="space-y-5">
-      {/* 1. Domain Filter + Progress Counter + Scenario Selector Bar */}
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(
-              [
-                { id: 'all', label: `Tất cả (${PACKET_SCENARIOS.length})` },
-                { id: 'stage-0', label: 'GĐ 0' },
-                { id: 'domain-1', label: 'Domain 1' },
-                { id: 'domain-2', label: 'Domain 2' },
-                { id: 'domain-3', label: 'Domain 3' },
-                { id: 'domain-4', label: 'Domain 4' },
-                { id: 'domain-5', label: 'Domain 5' },
-                { id: 'sandbox', label: 'Tự do' },
-              ] as { id: ScenarioFilter; label: string }[]
-            ).map((f) => {
-              const active = domainFilter === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => {
-                    setDomainFilter(f.id);
-                    const first =
-                      f.id === 'all'
-                        ? PACKET_SCENARIOS[0]
-                        : PACKET_SCENARIOS.find((s) => s.domainId === f.id);
-                    if (first && first.id !== scenarioId && f.id !== 'all') {
-                      loadScenario(first.id);
-                    }
-                  }}
-                  className={`h-8 rounded-[8px] border px-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                    active
-                      ? 'border-[var(--accent-blue)]/50 bg-[var(--accent-blue-soft)] text-[var(--accent-blue)]'
-                      : 'border-[var(--hairline)] bg-[var(--control-soft)] text-muted hover:text-ink'
-                  }`}
-                >
-                  {f.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-emerald-500/35 bg-[var(--status-ok-soft)] px-2.5 py-1 font-mono text-xs font-semibold text-[var(--status-ok)] tabular-nums">
-            <CheckCircle2 className="h-3.5 w-3.5" />
-            {completedGradedCount}/{gradedScenarios.length} đã pass
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
-          {filteredScenarios.map((sc) => {
-            const active = sc.id === scenarioId;
-            const passed = sc.domainId !== 'sandbox' && completedScenarios.includes(sc.id);
-            const diff = sc.difficulty ?? 'Cơ bản';
-            return (
-              <button
-                key={sc.id}
-                type="button"
-                onClick={() => loadScenario(sc.id)}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-[9px] border px-2.5 text-xs font-medium transition-colors cursor-pointer ${
-                  active
-                    ? 'border-transparent bg-[var(--fg)] text-[var(--bg)]'
-                    : passed
-                      ? 'border-emerald-500/40 bg-[var(--status-ok-soft)]/70 text-ink hover:bg-[var(--status-ok-soft)]'
-                      : 'border-[var(--hairline)] bg-[var(--bg)] text-ink hover:bg-[var(--control-hover)]'
-                }`}
-              >
-                {passed && (
-                  <CheckCircle2
-                    className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-emerald-300' : 'text-[var(--status-ok)]'}`}
-                  />
-                )}
-                <span className="font-mono text-[11px]">{sc.badge}</span>
-                {sc.domainId !== 'sandbox' && (
-                  <span
-                    className={`rounded px-1.5 py-0.2 text-[9.5px] font-medium ${
-                      active
-                        ? 'bg-white/15 text-current'
-                        : diff === 'Thử thách'
-                          ? 'bg-[var(--status-warn-soft)] text-[var(--status-warn)]'
-                          : diff === 'Trung cấp'
-                            ? 'bg-[var(--accent-blue-soft)] text-[var(--accent-blue)]'
-                            : 'bg-[var(--control-soft)] text-muted'
-                    }`}
-                  >
-                    {diff}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      {/* 1. Scenario picker: one trigger + prev/next instead of 27 chips */}
+      <ItemPicker
+        groups={pickerGroups}
+        currentId={scenarioId}
+        onSelect={loadScenario}
+        title="Chọn kịch bản lab"
+        changeLabel="Đổi kịch bản"
+        progressText={`${completedGradedCount}/${gradedScenarios.length} đã pass`}
+        prevLabel="Kịch bản trước"
+        nextLabel="Kịch bản tiếp theo"
+      />
 
       {/* Scenario Brief + Progressive Hints + Reference Config + Sandbox Presets + Auto-Verified Goals */}
       <div className="rbp-shell">

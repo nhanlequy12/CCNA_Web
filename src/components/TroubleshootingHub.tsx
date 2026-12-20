@@ -330,20 +330,19 @@ export default function TroubleshootingHub() {
           {/* 6-Tier Selector Pills */}
           <div className="border-t border-[var(--hairline)] pt-4 space-y-2">
             <div className="text-xs font-medium text-muted">Chọn tầng chẩn đoán:</div>
-            <div className="flex flex-wrap gap-2">
+            {/* Segmented tier filter on one row; tier names show on wide screens and in tooltips */}
+            <div className="flex max-w-full w-fit items-center gap-0.5 overflow-x-auto rounded-[12px] border border-[var(--hairline)] bg-[var(--control-soft)] p-1 [scrollbar-width:none]">
               <button
                 type="button"
                 aria-pressed={selectedTier === 'all'}
                 onClick={() => setSelectedTier('all')}
-                className={`inline-flex items-center gap-2 rounded-[10px] border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                  selectedTier === 'all'
-                    ? 'border-blue-500/40 bg-[var(--accent-blue-soft)] text-[var(--accent-blue)]'
-                    : 'border-[var(--hairline)] bg-[var(--bg)] text-muted hover:border-[var(--hairline-strong)] hover:text-ink'
+                className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] px-3 text-xs font-medium transition-colors cursor-pointer ${
+                  selectedTier === 'all' ? 'bg-[var(--bg)] text-ink shadow-sm ring-1 ring-[var(--hairline)]' : 'text-muted hover:text-ink'
                 }`}
               >
                 <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Tất cả 6 tầng</span>
-                <span className="font-mono text-[11px] tabular-nums opacity-85">
+                <span>Tất cả</span>
+                <span className="font-mono text-[10px] text-muted tabular-nums">
                   {totalDone}/{totalCases}
                 </span>
               </button>
@@ -359,21 +358,19 @@ export default function TroubleshootingHub() {
                     key={td.tier}
                     type="button"
                     aria-pressed={active}
+                    aria-label={`Tầng ${td.tier}: ${td.shortTitle} (${doneInTier}/${cases.length})`}
+                    title={`Tầng ${td.tier}: ${td.shortTitle}`}
                     onClick={() => setSelectedTier(td.tier)}
-                    className={`inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                      active
-                        ? 'border-blue-500/45 bg-[var(--accent-blue-soft)] text-[var(--accent-blue)]'
-                        : isTierComplete
-                          ? 'border-emerald-500/35 bg-[var(--status-ok-soft)] text-[var(--status-ok)]'
-                          : 'border-[var(--hairline)] bg-[var(--bg)] text-muted hover:border-[var(--hairline-strong)] hover:text-ink'
+                    className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] px-3 text-xs font-medium transition-colors cursor-pointer ${
+                      active ? 'bg-[var(--bg)] text-ink shadow-sm ring-1 ring-[var(--hairline)]' : 'text-muted hover:text-ink'
                     }`}
                   >
                     {isTierComplete && (
-                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[var(--status-ok)]" aria-hidden="true" />
                     )}
-                    <span className="font-semibold">Tầng {td.tier}:</span>
-                    <span>{td.shortTitle}</span>
-                    <span className="rounded-[6px] bg-[var(--control-bg)] px-1.5 py-0.5 font-mono text-[10.5px] tabular-nums">
+                    <span className="font-semibold">Tầng {td.tier}</span>
+                    <span className="hidden xl:inline">· {td.shortTitle}</span>
+                    <span className="font-mono text-[10px] text-muted tabular-nums">
                       {doneInTier}/{cases.length}
                     </span>
                   </button>

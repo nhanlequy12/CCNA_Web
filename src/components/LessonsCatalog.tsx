@@ -125,8 +125,9 @@ export default function LessonsCatalog({ countsByObjective, lessonExerciseIds }:
   return (
     <div className="space-y-6">
       {/* Compact Domain Filter Pill Bar */}
+      {/* Segmented filter: short labels on one row; full domain names live in the section headers */}
       <div
-        className="flex flex-wrap items-center gap-2"
+        className="flex max-w-full w-fit items-center gap-0.5 overflow-x-auto rounded-[12px] border border-[var(--hairline)] bg-[var(--control-soft)] p-1 [scrollbar-width:none]"
         role="group"
         aria-label="Lọc bài học theo Domain"
       >
@@ -135,13 +136,12 @@ export default function LessonsCatalog({ countsByObjective, lessonExerciseIds }:
           onClick={() => handleSelectDomain('all')}
           aria-pressed={selectedDomain === 'all'}
           aria-label={`Hiển thị tất cả ${BLUEPRINT_OBJECTIVES.length} bài học`}
-          className={`inline-flex h-9 items-center gap-1.5 rounded-[10px] border px-3.5 text-xs font-medium transition-colors cursor-pointer ${
-            selectedDomain === 'all'
-              ? 'border-transparent bg-[var(--fg)] text-[var(--bg)]'
-              : 'border-[var(--hairline)] bg-[var(--control-soft)] text-ink hover:bg-[var(--control-hover)]'
+          className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] px-3 text-xs font-medium transition-colors cursor-pointer ${
+            selectedDomain === 'all' ? 'bg-[var(--bg)] text-ink shadow-sm ring-1 ring-[var(--hairline)]' : 'text-muted hover:text-ink'
           }`}
         >
-          Tất cả ({BLUEPRINT_OBJECTIVES.length})
+          Tất cả
+          <span className="font-mono text-[10px] text-muted tabular-nums">{BLUEPRINT_OBJECTIVES.length}</span>
         </button>
 
         {DOMAINS.map((domain) => {
@@ -160,23 +160,13 @@ export default function LessonsCatalog({ countsByObjective, lessonExerciseIds }:
               onClick={() => handleSelectDomain(domain.id)}
               aria-pressed={active}
               aria-label={`Lọc ${domain.code} ${domain.titleVi} (${doneCount}/${items.length} đã học)`}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-[10px] border px-3 text-xs font-medium transition-colors cursor-pointer ${
-                active
-                  ? 'border-transparent bg-[var(--fg)] text-[var(--bg)]'
-                  : 'border-[var(--hairline)] bg-[var(--control-soft)] text-ink hover:bg-[var(--control-hover)]'
+              title={domain.titleVi}
+              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] px-3 text-xs font-medium transition-colors cursor-pointer ${
+                active ? 'bg-[var(--bg)] text-ink shadow-sm ring-1 ring-[var(--hairline)]' : 'text-muted hover:text-ink'
               }`}
             >
-              <span className="font-mono">{domain.code}</span>
-              <span className="hidden sm:inline">
-                · {domain.titleVi.replace('Giai đoạn 0 – ', '')}
-              </span>
-              <span
-                className={`rounded px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
-                  active
-                    ? 'bg-[var(--bg)]/20 text-[var(--bg)]'
-                    : 'bg-[var(--bg)] text-muted border border-[var(--hairline)]'
-                }`}
-              >
+              {domain.id === 'stage-0' ? 'GĐ 0' : `Domain ${domain.code.split('.')[0]}`}
+              <span className="font-mono text-[10px] text-muted tabular-nums">
                 {doneCount}/{items.length}
               </span>
             </button>

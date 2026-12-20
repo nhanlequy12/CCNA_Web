@@ -13,10 +13,16 @@ interface Props {
 export default function LabsHub({ scenarioCount = 18, practicalLabCount = 15 }: Props) {
   const [mode, setMode] = useState<'simulator' | 'projects'>('simulator');
 
+  // Also on hashchange: the header's "/labs#simulator" link only changes the hash when already on /labs
   useEffect(() => {
-    const hash = window.location.hash.toLowerCase();
-    if (hash === '#projects') setMode('projects');
-    else if (hash === '#simulator') setMode('simulator');
+    const syncFromHash = () => {
+      const hash = window.location.hash.toLowerCase();
+      if (hash === '#projects') setMode('projects');
+      else if (hash === '#simulator') setMode('simulator');
+    };
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
 
   return (

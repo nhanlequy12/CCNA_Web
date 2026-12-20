@@ -440,103 +440,79 @@ export default function LessonModeBar({
 
   return (
     <>
-      <div className="sticky top-[105px] z-30 -mx-6 sm:-mx-10 lg:-mx-12 border-b border-[var(--hairline)] bg-[var(--bg)]/95 px-6 sm:px-10 lg:px-12 py-3 backdrop-blur-md">
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-expanded={drawerOpen}
-              aria-label="Mở mục lục 35 bài học CCNA"
-              className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[var(--hairline)] bg-[var(--shell-bg)] px-2.5 text-xs font-medium text-ink transition-colors hover:border-[var(--hairline-strong)] hover:bg-[var(--control-hover)] cursor-pointer"
-            >
-              <ListTree className="h-3.5 w-3.5 text-[var(--accent-blue)] shrink-0" />
-              <span>Mục lục 35 bài</span>
-            </button>
+      {/* One row: contents button, segmented tabs (scroll if narrow), compact status + actions */}
+      <div className="sticky top-[105px] z-30 -mx-6 sm:-mx-10 lg:-mx-12 border-b border-[var(--hairline)] bg-[var(--bg)]/95 px-6 sm:px-10 lg:px-12 py-2.5 backdrop-blur-md">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-expanded={drawerOpen}
+            aria-label="Mở mục lục 35 bài học CCNA"
+            title="Mục lục 35 bài"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--hairline)] bg-[var(--shell-bg)] text-ink transition-colors hover:border-[var(--hairline-strong)] hover:bg-[var(--control-hover)] cursor-pointer"
+          >
+            <ListTree className="h-4 w-4 text-[var(--accent-blue)]" />
+          </button>
 
-            <div
-              role="tablist"
-              aria-label="Chế độ học bài"
-              className="flex flex-wrap items-center gap-1.5"
-            >
-              {tabs.map((t) => {
-                const Icon = t.icon;
-                const active = activeTab === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => switchLessonTab(t.id, true)}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-[10px] border px-3 text-xs sm:text-[13px] font-medium transition-colors cursor-pointer ${
-                      active
-                        ? 'border-transparent bg-[var(--fg)] text-[var(--bg)]'
-                        : 'border-[var(--hairline)] bg-[var(--control-soft)] text-ink hover:bg-[var(--control-hover)]'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5 shrink-0" />
-                    <span>{t.label}</span>
-                    {t.badge !== undefined && (
-                      <span
-                        className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] tabular-nums ${
-                          active
-                            ? 'bg-[var(--bg)]/20 text-[var(--bg)]'
-                            : 'bg-[var(--bg)] text-muted border border-[var(--hairline)]'
-                        }`}
-                      >
-                        {t.badge}
-                      </span>
-                    )}
-                    {t.dot && !active && (
-                      <span
-                        className="h-1.5 w-1.5 rounded-full bg-[var(--accent-blue)]"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+          <div
+            role="tablist"
+            aria-label="Chế độ học bài"
+            className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto rounded-[11px] border border-[var(--hairline)] bg-[var(--control-soft)] p-0.5 [scrollbar-width:none]"
+          >
+            {tabs.map((t) => {
+              const Icon = t.icon;
+              const active = activeTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => switchLessonTab(t.id, true)}
+                  aria-label={t.label}
+                  title={t.label}
+                  className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] px-2.5 text-xs sm:text-[13px] font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[var(--bg)] text-ink shadow-sm ring-1 ring-[var(--hairline)]'
+                      : 'text-muted hover:text-ink'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  {/* Narrow screens: inactive tabs collapse to icons so all five stay visible */}
+                  <span className={active ? 'hidden sm:inline' : 'hidden xl:inline'}>{t.label}</span>
+                  {t.badge !== undefined && (
+                    <span className={`font-mono text-[10px] text-muted tabular-nums ${active ? 'hidden sm:inline' : 'hidden xl:inline'}`}>
+                      {t.badge}
+                    </span>
+                  )}
+                  {t.dot && !active && (
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-[var(--accent-blue)]"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* 3-Part Mastery Pill (Lý thuyết · Lab · Bài tập) */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {/* 3-part mastery as dots; full wording in the tooltip and for screen readers */}
             <div
               title={`Trạng thái bài ${resolvedCode}: Lý thuyết (${mastery.theory ? 'Xong' : 'Chưa'}) · Lab (${mastery.lab ? 'Xong' : 'Chưa'}) · Bài tập (${mastery.practice})`}
-              className="inline-flex h-9 items-center gap-2 rounded-[10px] border border-[var(--hairline)] bg-[var(--shell-bg)] px-2.5 text-[11px] font-medium text-muted"
+              role="img"
+              aria-label={`Lý thuyết ${mastery.theory ? 'xong' : 'chưa'}, Lab ${mastery.lab ? 'xong' : 'chưa'}, Bài tập ${mastery.practice}`}
+              className="hidden h-9 items-center gap-1 rounded-[10px] border border-[var(--hairline)] bg-[var(--shell-bg)] px-2.5 md:inline-flex"
             >
-              <span className="inline-flex items-center gap-1">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    mastery.theory ? 'bg-[var(--status-ok)]' : 'bg-[var(--fg-subtle)]/40'
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className={mastery.theory ? 'text-ink' : ''}>Lý thuyết</span>
-              </span>
-              <span className="text-[var(--hairline-strong)]" aria-hidden="true">
-                ·
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    mastery.lab ? 'bg-[var(--status-ok)]' : 'bg-[var(--fg-subtle)]/40'
-                  }`}
-                  aria-hidden="true"
-                />
-                <span className={mastery.lab ? 'text-ink' : ''}>Lab</span>
-              </span>
-              <span className="text-[var(--hairline-strong)]" aria-hidden="true">
-                ·
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className={`h-2 w-2 rounded-full ${practiceDotClass}`} aria-hidden="true" />
-                <span className={mastery.practice !== 'none' ? 'text-ink' : ''}>Bài tập</span>
-              </span>
+              <span
+                className={`h-2 w-2 rounded-full ${mastery.theory ? 'bg-[var(--status-ok)]' : 'bg-[var(--fg-subtle)]/40'}`}
+              />
+              <span
+                className={`h-2 w-2 rounded-full ${mastery.lab ? 'bg-[var(--status-ok)]' : 'bg-[var(--fg-subtle)]/40'}`}
+              />
+              <span className={`h-2 w-2 rounded-full ${practiceDotClass}`} />
             </div>
 
-            {/* Soft Ôn lại Flag Button */}
             <button
               type="button"
               onClick={onToggleReview}
@@ -546,21 +522,22 @@ export default function LessonModeBar({
                   ? 'Bỏ gắn cờ cần ôn lại cho bài học này'
                   : 'Gắn cờ cần ôn lại cho bài học này'
               }
-              className={`inline-flex h-9 items-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-medium transition-colors cursor-pointer ${
+              title={isFlaggedReview ? 'Cần ôn lại' : 'Gắn cờ ôn lại'}
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-[10px] border transition-colors cursor-pointer ${
                 isFlaggedReview
                   ? 'border-amber-500/40 bg-[var(--status-warn-soft)] text-[var(--status-warn)]'
                   : 'border-[var(--hairline)] bg-[var(--shell-bg)] text-muted hover:text-ink hover:border-[var(--hairline-strong)]'
               }`}
             >
               <Flag className="h-3.5 w-3.5" />
-              <span>{isFlaggedReview ? 'Cần ôn lại' : 'Ôn lại'}</span>
             </button>
 
             <button
               type="button"
               onClick={onToggleDone}
               aria-pressed={lessonDone}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-[10px] border px-3 text-xs font-medium transition-colors cursor-pointer ${
+              aria-label={lessonDone ? 'Đã xong bài' : 'Đánh dấu xong bài'}
+              className={`inline-flex h-9 items-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-medium transition-colors cursor-pointer ${
                 lessonDone
                   ? 'border-emerald-500/40 bg-[var(--status-ok-soft)] text-[var(--status-ok)]'
                   : 'border-[var(--hairline)] bg-[var(--shell-bg)] text-muted hover:text-ink hover:border-[var(--hairline-strong)]'
@@ -571,7 +548,7 @@ export default function LessonModeBar({
               ) : (
                 <Circle className="h-3.5 w-3.5" />
               )}
-              <span>{lessonDone ? 'Đã xong bài' : 'Đánh dấu xong'}</span>
+              <span className="hidden sm:inline">{lessonDone ? 'Đã xong' : 'Xong bài'}</span>
             </button>
           </div>
         </div>

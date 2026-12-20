@@ -11,9 +11,10 @@ import {
   Terminal,
   Wrench,
 } from 'lucide-react';
-import { DOMAINS, type DomainId } from '@/data/blueprint';
+import { DOMAINS } from '@/data/blueprint';
 import { PRACTICAL_LABS, type PracticalLabProject } from '@/data/practicalLabs';
 import CiscoCliBlock from './CiscoCliBlock';
+import ItemPicker, { type PickerGroup } from './ItemPicker';
 import {
   loadProgress,
   togglePracticalLabStep,
@@ -604,7 +605,10 @@ function renderInlineCode(text: string): React.ReactNode {
 }
 
 export default function PracticalLabsView() {
-  const [domainFilter, setDomainFilter] = useState<DomainId | 'all'>('all');
+  // Start at the first project in study order (Stage 0 before Domain 1)
+  const [labId, setLabId] = useState(
+    () => PRACTICAL_LABS.find((l) => l.domainId === DOMAINS[0].id)?.id ?? PRACTICAL_LABS[0].id
+  );
   const [expandedCode, setExpandedCode] = useState<Record<string, boolean>>({});
   const [progress, setProgress] = useState<StudyProgressState | null>(null);
 
@@ -615,18 +619,28 @@ export default function PracticalLabsView() {
     return () => window.removeEventListener('ccna-progress-updated', handler);
   }, []);
 
-  const filteredLabs = useMemo(() => {
-    if (domainFilter === 'all') return PRACTICAL_LABS;
-    return PRACTICAL_LABS.filter((l) => l.domainId === domainFilter);
-  }, [domainFilter]);
+  const currentLab = PRACTICAL_LABS.find((l) => l.id === labId) ?? PRACTICAL_LABS[0];
 
-  const completedLabsCount = useMemo(() => {
-    if (!progress) return 0;
-    return PRACTICAL_LABS.filter((lab) => {
-      const done = progress.practicalLabSteps?.[lab.id] ?? [];
+  // One project at a time; the picker lists all 15 grouped by Domain
+  const pickerGroups: PickerGroup[] = useMemo(() => {
+    const isDone = (lab: PracticalLabProject) => {
+      const done = progress?.practicalLabSteps?.[lab.id] ?? [];
       return lab.steps.every((s) => done.includes(s.id));
-    }).length;
+    };
+    return DOMAINS.map((d) => ({
+      id: d.id,
+      code: d.code,
+      label: d.titleVi.replace('Giai đoạn 0 – ', ''),
+      items: PRACTICAL_LABS.filter((l) => l.domainId === d.id).map((lab) => ({
+        id: lab.id,
+        badge: lab.code,
+        title: lab.title.replace(/`/g, ''),
+        done: progress ? isDone(lab) : false,
+      })),
+    })).filter((g) => g.items.length > 0);
   }, [progress]);
+
+  const completedLabsCount = pickerGroups.flatMap((g) => g.items).filter((it) => it.done).length;
 
   const handleToggleStep = (labId: string, stepId: string) => {
     const next = togglePracticalLabStep(labId, stepId);
@@ -637,54 +651,33 @@ export default function PracticalLabsView() {
     <div className="space-y-8">
       {/* Optional callout & filter strip */}
       <div className="rbp-shell">
-        <div className="rbp-inner p-5 sm:p-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="rbp-inner p-5 sm:p-6 space-y-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-[7px] border border-blue-500/35 bg-[var(--accent-blue-soft)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--accent-blue)]">
                 <Sparkles className="h-3 w-3" /> OPTIONAL · KHÔNG BẮT BUỘC
-              </span>
-              <span className="font-mono text-xs text-muted tabular-nums">
-                Đã hoàn thành trọn vẹn: <strong className="text-ink">{completedLabsCount}/{PRACTICAL_LABS.length}</strong> dự án
               </span>
             </div>
             <p className="text-sm text-muted max-w-2xl">
               Các bài lab tổng hợp này mô phỏng công việc thực tế ngoài doanh nghiệp (ghép nhiều mục tiêu cùng lúc). Bạn có thể bỏ qua nếu đang ôn gấp, hoặc làm thêm sau mỗi Domain để tay nghề cấu hình &amp; troubleshoot vững chắc như kỹ sư thật.
             </p>
           </div>
-
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-[12px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => setDomainFilter('all')}
-              className={`rounded-[8px] px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
-                domainFilter === 'all'
-                  ? 'bg-[var(--fg)] text-[var(--bg)]'
-                  : 'text-muted hover:text-ink'
-              }`}
-            >
-              Tất cả ({PRACTICAL_LABS.length})
-            </button>
-            {DOMAINS.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                onClick={() => setDomainFilter(d.id)}
-                className={`rounded-[8px] px-2.5 py-1.5 font-mono text-xs font-medium cursor-pointer transition-colors ${
-                  domainFilter === d.id
-                    ? 'bg-[var(--fg)] text-[var(--bg)]'
-                    : 'text-muted hover:text-ink'
-                }`}
-              >
-                {d.id === 'stage-0' ? 'GĐ 0' : `D${d.code.split('.')[0]}`}
-              </button>
-            ))}
-          </div>
+          <ItemPicker
+            groups={pickerGroups}
+            currentId={currentLab.id}
+            onSelect={setLabId}
+            title="Chọn dự án thực chiến"
+            changeLabel="Đổi dự án"
+            progressText={`${completedLabsCount}/${PRACTICAL_LABS.length} hoàn thành`}
+            prevLabel="Dự án trước"
+            nextLabel="Dự án tiếp theo"
+          />
         </div>
       </div>
 
-      {/* Lab Cards */}
+      {/* Current project card */}
       <div className="space-y-6">
-        {filteredLabs.map((lab) => {
+        {[currentLab].map((lab) => {
           const doneSteps = progress?.practicalLabSteps?.[lab.id] ?? [];
           const doneCount = lab.steps.filter((s) => doneSteps.includes(s.id)).length;
           const allDone = doneCount === lab.steps.length;

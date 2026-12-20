@@ -72,7 +72,7 @@ export default function BlueprintMapView({ countsByObjective, lessonExerciseIds 
     if (status === 'done') {
       return (
         <div className="flex flex-col gap-1">
-          <span className="inline-flex w-fit items-center gap-1 rounded-[7px] border border-emerald-500/25 bg-[var(--status-ok-soft)] px-2 py-0.5 text-xs font-medium text-[var(--status-ok)]">
+          <span className="inline-flex w-fit items-center gap-1 whitespace-nowrap rounded-[7px] border border-emerald-500/25 bg-[var(--status-ok-soft)] px-2 py-0.5 text-xs font-medium text-[var(--status-ok)]">
             <CheckCircle2 className="h-3.5 w-3.5" /> Đã biên soạn
           </span>
           {masteryLabel && (
@@ -281,11 +281,12 @@ export default function BlueprintMapView({ countsByObjective, lessonExerciseIds 
 
                     <td className="px-4 py-4 align-top font-mono text-xs tabular-nums">
                       {obj.status === 'done' ? (
-                        <div className="space-y-1 text-ink">
-                          <div>{counts.quizzes} Trắc nghiệm</div>
-                          <div>{counts.troubleshoot} Troubleshoot</div>
-                          <div>{counts.cliDrills} Điền CLI</div>
-                          <div className="text-muted">{counts.flashcards} Flashcard</div>
+                        // Compact 2x2 grid of counts; the full words are in each cell's tooltip
+                        <div className="grid w-max grid-cols-2 gap-x-3 gap-y-0.5 text-ink">
+                          <span title="Câu trắc nghiệm">{counts.quizzes} <span className="text-muted">TN</span></span>
+                          <span title="Tình huống troubleshoot">{counts.troubleshoot} <span className="text-muted">TS</span></span>
+                          <span title="Bài điền lệnh CLI">{counts.cliDrills} <span className="text-muted">CLI</span></span>
+                          <span title="Flashcard">{counts.flashcards} <span className="text-muted">Thẻ</span></span>
                         </div>
                       ) : (
                         <span className="text-muted">Chưa tạo (Bước 3)</span>

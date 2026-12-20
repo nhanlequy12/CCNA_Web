@@ -258,51 +258,28 @@ export default function CheatSheetView() {
             </div>
           </div>
 
-          {/* Row 2: Category Filter Chips for 12 CLI Categories */}
+          {/* Row 2: category picker (a select instead of 13 wrapping chips) + live count */}
           {showCliSection && (
-            <div className="space-y-2 border-t border-[var(--hairline)] pt-3.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
-                <span>Lọc nhanh theo 12 danh mục CLI:</span>
-                <span className="font-mono tabular-nums text-ink">
-                  Đang hiển thị {visibleCliCount}/{totalCliCount} lệnh ·{' '}
-                  {showNumbersSection ? `${filteredTables.length}/${MASTER_NUMBER_TABLES.length} bảng số liệu` : 'Đang ẩn bảng số liệu'}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  aria-pressed={selectedCategoryId === 'all'}
-                  onClick={() => setSelectedCategoryId('all')}
-                  className={`rounded-[9px] border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                    selectedCategoryId === 'all'
-                      ? 'border-blue-500/40 bg-[var(--accent-blue-soft)] text-[var(--accent-blue)]'
-                      : 'border-[var(--hairline)] bg-[var(--bg)] text-muted hover:border-[var(--hairline-strong)] hover:text-ink'
-                  }`}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-3.5 text-xs text-muted">
+              <label className="inline-flex items-center gap-2">
+                <span>Nhóm lệnh</span>
+                <select
+                  value={selectedCategoryId}
+                  onChange={(e) => setSelectedCategoryId(e.target.value)}
+                  className="h-9 rounded-[9px] border border-[var(--hairline)] bg-[var(--bg)] px-2.5 text-xs font-medium text-ink transition-colors hover:border-[var(--hairline-strong)] focus:border-[var(--accent-blue)] cursor-pointer"
                 >
-                  Tất cả 12 danh mục
-                </button>
-                {CLI_CHEAT_CATEGORIES.map((cat) => {
-                  const active = selectedCategoryId === cat.id;
-                  const shortLabel = CATEGORY_SHORT_LABELS[cat.id] ?? cat.title;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() =>
-                        setSelectedCategoryId((prev) => (prev === cat.id ? 'all' : cat.id))
-                      }
-                      className={`rounded-[9px] border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                        active
-                          ? 'border-blue-500/40 bg-[var(--accent-blue-soft)] text-[var(--accent-blue)]'
-                          : 'border-[var(--hairline)] bg-[var(--bg)] text-muted hover:border-[var(--hairline-strong)] hover:text-ink'
-                      }`}
-                    >
-                      {shortLabel}
-                    </button>
-                  );
-                })}
-              </div>
+                  <option value="all">Tất cả 12 danh mục</option>
+                  {CLI_CHEAT_CATEGORIES.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {CATEGORY_SHORT_LABELS[cat.id] ?? cat.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <span className="font-mono tabular-nums text-ink">
+                Đang hiển thị {visibleCliCount}/{totalCliCount} lệnh ·{' '}
+                {showNumbersSection ? `${filteredTables.length}/${MASTER_NUMBER_TABLES.length} bảng số liệu` : 'Đang ẩn bảng số liệu'}
+              </span>
             </div>
           )}
 
