@@ -1,4 +1,4 @@
-import { isValidIpv4, maskToPrefix, sameSubnet } from './ipv4.ts';
+import { ipToInt, isValidIpv4, maskToPrefix, sameSubnet } from './ipv4.ts';
 
 export { isValidIpv4, maskToPrefix, sameSubnet };
 
@@ -267,19 +267,38 @@ export function getHostPrimaryPort(dev: SimDevice): SimPort | undefined {
   );
 }
 
-interface L2Path {
+/** HSRP election order shared by the ping engine and `show standby`: highest priority, tie → highest interface IP. */
+export function compareHsrpRank(a: SimPort, b: SimPort): number {
+  return (
+    (b.hsrpPriority ?? 100) - (a.hsrpPriority ?? 100) ||
+    (isValidIpv4(b.ip) ? ipToInt(b.ip!) : 0) - (isValidIpv4(a.ip) ? ipToInt(a.ip!) : 0)
+  );
+}
+
+function isPortUp(dev: SimDevice, port: SimPort, devices: SimDevice[], links: SimLink[], autoMdix: boolean): boolean {
+  const lnk = links.find(
+    (l) =>
+      (l.fromDeviceId === dev.id && l.fromPortId === port.id) ||
+      (l.toDeviceId === dev.id && l.toPortId === port.id)
+  );
+  return port.adminUp && Boolean(lnk) && isLinkPassable(evaluateLink(lnk!, devices, autoMdix));
+}
+
+export interface L2Path {
   deviceIds: string[];
   linkIds: string[];
   vlanUsed: number | null;
   entryPortOnTarget: string;
 }
 
-function findL2Paths(
+export function findL2Paths(
   startDeviceId: string,
   startPortId: string,
   devices: SimDevice[],
   links: SimLink[],
-  autoMdix: boolean
+  autoMdix: boolean,
+  /** VLAN to walk when the first hop is a switch trunk (e.g. `show mac address-table` per VLAN). Default: native VLAN 1. */
+  startVlan?: number
 ): {
   reached: Map<string, L2Path>;
   dropReason?: string;
@@ -330,7 +349,7 @@ function findL2Paths(
   let initialVlan: number | null = null;
   if (firstPeer.kind === 'switch') {
     const p = firstPeer.ports.find((x) => x.id === firstPeerPortId);
-    initialVlan = p?.mode === 'trunk' ? 1 : (p?.vlan ?? 1);
+    initialVlan = p?.mode === 'trunk' ? (startVlan ?? 1) : (p?.vlan ?? 1);
   }
 
   queue.push({
@@ -410,6 +429,11 @@ function findL2Paths(
               continue;
             }
           }
+          // shortcut: the model has no router subinterfaces (encapsulation dot1Q), so a non-switch end of a trunk only accepts untagged native VLAN 1
+          if (nextDev.kind !== 'switch' && nextDev.kind !== 'ap' && frameVlan !== 1) {
+            dropReason = `${dev.name} (${outPort.name}) là Trunk 802.1Q gắn tag VLAN ${frameVlan}, nhưng ${nextDev.name} không có subinterface (encapsulation dot1Q) → chỉ nhận VLAN native 1, khung bị loại bỏ!`;
+            continue;
+          }
           nextVlan = frameVlan;
         }
       }
@@ -488,6 +512,24 @@ function routeAcrossRouters(
       };
     }
 
+    const ownPort = router.ports.find(
+      (p) =>
+        (p.ip?.trim() === targetIp.trim() || p.hsrpVip?.trim() === targetIp.trim()) &&
+        isPortUp(router, p, devices, links, autoMdix)
+    );
+    if (ownPort) {
+      return {
+        ok: true,
+        hopDevs: cur.pathDevs,
+        hopLinks: cur.pathLinks,
+        egressRouter: router,
+        egressPort: ownPort,
+        dstDev: router,
+        dstPort: ownPort,
+        natTranslated: cur.natIp,
+      };
+    }
+
     for (const p of router.ports) {
       if (p.id === cur.inPortId || !isValidIpv4(p.ip) || !isValidIpv4(p.mask)) continue;
       if (sameSubnet(p.ip!, p.mask!, targetIp)) {
@@ -500,7 +542,7 @@ function routeAcrossRouters(
           const [dId, pId] = key.split(':');
           const d = devices.find((x) => x.id === dId);
           const dp = d?.ports.find((x) => x.id === pId);
-          if (d && dp && dp.ip?.trim() === targetIp.trim()) {
+          if (d && dp && (dp.ip?.trim() === targetIp.trim() || dp.hsrpVip?.trim() === targetIp.trim())) {
             const natIp = p.natRole === 'outside' ? p.ip : cur.natIp;
             return {
               ok: true,
@@ -590,6 +632,131 @@ export function simulatePing(
     };
   }
 
+  // Routed leg shared by host pings (entering at the default gateway) and router-originated pings.
+  const routeFrom = (
+    entry: { dev: SimDevice; portId: string; path: { deviceIds: string[]; linkIds: string[] } },
+    srcIp: string
+  ): PingResult => {
+    const routed = routeAcrossRouters(entry.dev.id, entry.portId, srcIp, targetIp, devices, links, autoMdix);
+    const hops = [...entry.path.deviceIds, ...routed.hopDevs.slice(1)];
+    const linkIds = [...entry.path.linkIds, ...routed.hopLinks];
+
+    if (!routed.ok || !routed.dstDev || !routed.dstPort || !routed.egressPort || !routed.egressRouter) {
+      trace.push({
+        step: 3,
+        device: entry.dev.name,
+        message: routed.failReason ?? `Destination Host Unreachable tới ${targetIp}.`,
+        status: 'err',
+      });
+      return {
+        ok: false,
+        hops,
+        linkIds,
+        trace,
+        summary: routed.failReason ?? `Không định tuyến được tới ${targetIp}.`,
+      };
+    }
+
+    if (routed.natTranslated) {
+      trace.push({
+        step: 3,
+        device: routed.egressRouter.name,
+        message: `PAT Overload dịch địa chỉ nguồn Private ${srcIp} → Public WAN ${routed.natTranslated} qua cổng ${routed.egressPort.name} → gửi tới ${routed.dstDev.name} (${targetIp}).`,
+        status: 'ok',
+      });
+    } else {
+      trace.push({
+        step: 3,
+        device: routed.egressRouter.name,
+        message: `Định tuyến thành công qua ${routed.egressRouter.name} (${routed.egressPort.name}: ${routed.egressPort.ip}) → chuyển tới ${routed.dstDev.name} (${targetIp}).`,
+        status: 'ok',
+      });
+    }
+
+    if (routed.dstDev.kind !== 'router') {
+      const returnGw = routed.dstDev.gateway?.trim();
+      // A router pinging its directly connected subnet is on-link for the host: no gateway needed for the reply.
+      const onLinkReply =
+        srcDev.kind === 'router' &&
+        isValidIpv4(routed.dstPort.mask) &&
+        sameSubnet(routed.dstPort.ip!, routed.dstPort.mask!, srcIp);
+      const validReturn =
+        onLinkReply ||
+        returnGw === routed.egressPort.ip?.trim() ||
+        (routed.egressPort.hsrpVip && returnGw === routed.egressPort.hsrpVip.trim());
+      if (!validReturn) {
+        trace.push({
+          step: 4,
+          device: routed.dstDev.name,
+          message: `${routed.dstDev.name} nhận được Request nhưng không trả lời được vì Default Gateway đang là "${
+            returnGw || 'trống'
+          }" (cần là ${routed.egressPort.hsrpVip || routed.egressPort.ip})!`,
+          status: 'err',
+        });
+        return {
+          ok: false,
+          hops,
+          linkIds,
+          trace,
+          summary: `Request timed out — ${routed.dstDev.name} thiếu/sai Default Gateway chiều về.`,
+        };
+      }
+    }
+
+    const hopCount = Math.max(
+      1,
+      routed.hopDevs.filter((id) => devices.find((d) => d.id === id)?.kind === 'router').length
+    );
+    trace.push({
+      step: 4,
+      device: routed.dstDev.name,
+      message: `${routed.dstDev.name} gửi ICMP Echo Reply ngược về ${srcDev.name} — Thông mạng 2 chiều (qua ${hopCount} Router)!`,
+      status: 'ok',
+    });
+
+    return {
+      ok: true,
+      hops,
+      linkIds,
+      trace,
+      summary: `Reply from ${targetIp}: bytes=32 time=${hopCount * 2}ms TTL=${128 - hopCount} (4/4 thành công)`,
+    };
+  };
+
+  // Router-originated ping (IOS): no default gateway; source = egress interface, then the routing table.
+  if (srcDev.kind === 'router') {
+    const upPorts = srcDev.ports.filter(
+      (p) => isValidIpv4(p.ip) && isValidIpv4(p.mask) && isPortUp(srcDev, p, devices, links, autoMdix)
+    );
+    const ownPort = upPorts.find((p) => p.ip!.trim() === targetIp.trim() || p.hsrpVip?.trim() === targetIp.trim());
+    if (ownPort) {
+      trace.push({
+        step: 1,
+        device: srcDev.name,
+        message: `${targetIp} là địa chỉ của chính cổng ${ownPort.name} (up/up) → tự trả ICMP Echo Reply.`,
+        status: 'ok',
+      });
+      return { ok: true, hops: [srcDev.id], linkIds: [], trace, summary: `Reply from ${targetIp} (cổng ${ownPort.name} của chính ${srcDev.name}).` };
+    }
+    const egress = upPorts.find((p) => sameSubnet(p.ip!, p.mask!, targetIp)) ?? upPorts[0];
+    if (!egress) {
+      trace.push({
+        step: 1,
+        device: srcDev.name,
+        message: `${srcDev.name} chưa có cổng nào up/up mang IPv4 hợp lệ (kiểm tra "ip address", "no shutdown" và dây nối).`,
+        status: 'err',
+      });
+      return { ok: false, hops: [srcDev.id], linkIds: [], trace, summary: `${srcDev.name} chưa có cổng up/up có IPv4.` };
+    }
+    trace.push({
+      step: 1,
+      device: srcDev.name,
+      message: `${srcDev.name} tra bảng định tuyến tới ${targetIp} (nguồn ${egress.name}: ${egress.ip}).`,
+      status: 'ok',
+    });
+    return routeFrom({ dev: srcDev, portId: '', path: { deviceIds: [srcDev.id], linkIds: [] } }, egress.ip!);
+  }
+
   const srcPort = getHostPrimaryPort(srcDev);
   if (!srcPort || !isValidIpv4(srcPort.ip) || !isValidIpv4(srcPort.mask)) {
     return {
@@ -637,6 +804,10 @@ export function simulatePing(
   const srcIp = srcPort.ip!;
   const srcMask = srcPort.mask!;
   const prefix = maskToPrefix(srcMask);
+  if (targetIp.trim() === srcIp.trim()) {
+    trace.push({ step: 1, device: srcDev.name, message: `${targetIp} là IP của chính ${srcDev.name} → trả lời cục bộ.`, status: 'ok' });
+    return { ok: true, hops: [srcDev.id], linkIds: [], trace, summary: `Reply from ${targetIp}: bytes=32 time<1ms TTL=128 (4/4 thành công)` };
+  }
   const isLocal = sameSubnet(srcIp, srcMask, targetIp);
   const l2FromSrc = findL2Paths(srcDev.id, srcPort.id, devices, links, autoMdix);
 
@@ -653,7 +824,7 @@ export function simulatePing(
         candidates.push({ dev, port, path, priority: port.hsrpPriority ?? 100 });
       }
     }
-    candidates.sort((a, b) => b.priority - a.priority);
+    candidates.sort((a, b) => b.priority - a.priority || compareHsrpRank(a.port, b.port));
     return candidates[0] ?? null;
   };
 
@@ -681,6 +852,28 @@ export function simulatePing(
         linkIds: [srcLink.id],
         trace,
         summary: l2FromSrc.dropReason ?? `Request timed out tới ${targetIp}.`,
+      };
+    }
+
+    const replyGw = hit.dev.gateway;
+    if (
+      isValidIpv4(hit.port.ip) &&
+      isValidIpv4(hit.port.mask) &&
+      !sameSubnet(hit.port.ip!, hit.port.mask!, srcIp) &&
+      !(isValidIpv4(replyGw) && sameSubnet(hit.port.ip!, hit.port.mask!, replyGw!))
+    ) {
+      trace.push({
+        step: 2,
+        device: hit.dev.name,
+        message: `${hit.dev.name} nhận Echo Request nhưng thấy ${srcIp} KHÁC subnet ${hit.port.ip}/${maskToPrefix(hit.port.mask)} và không có Default Gateway hợp lệ → không gửi được Echo Reply (lệch Subnet Mask)!`,
+        status: 'err',
+      });
+      return {
+        ok: false,
+        hops: hit.path.deviceIds,
+        linkIds: hit.path.linkIds,
+        trace,
+        summary: `Request timed out — ${hit.dev.name} lệch Subnet Mask, không có đường trả lời về ${srcIp}.`,
       };
     }
 
@@ -750,88 +943,5 @@ export function simulatePing(
     status: 'ok',
   });
 
-  const routed = routeAcrossRouters(
-    gwHit.dev.id,
-    gwHit.port.id,
-    srcIp,
-    targetIp,
-    devices,
-    links,
-    autoMdix
-  );
-
-  if (!routed.ok || !routed.dstDev || !routed.egressPort || !routed.egressRouter) {
-    trace.push({
-      step: 3,
-      device: gwHit.dev.name,
-      message: routed.failReason ?? `Destination Host Unreachable tới ${targetIp}.`,
-      status: 'err',
-    });
-    return {
-      ok: false,
-      hops: [...gwHit.path.deviceIds, ...routed.hopDevs.slice(1)],
-      linkIds: [...gwHit.path.linkIds, ...routed.hopLinks],
-      trace,
-      summary: routed.failReason ?? `Không định tuyến được tới ${targetIp}.`,
-    };
-  }
-
-  if (routed.natTranslated) {
-    trace.push({
-      step: 3,
-      device: routed.egressRouter.name,
-      message: `PAT Overload dịch địa chỉ nguồn Private ${srcIp} → Public WAN ${routed.natTranslated} qua cổng ${routed.egressPort.name} → gửi tới ${routed.dstDev.name} (${targetIp}).`,
-      status: 'ok',
-    });
-  } else {
-    trace.push({
-      step: 3,
-      device: routed.egressRouter.name,
-      message: `Định tuyến thành công qua ${routed.egressRouter.name} (${routed.egressPort.name}: ${routed.egressPort.ip}) → chuyển tới ${routed.dstDev.name} (${targetIp}).`,
-      status: 'ok',
-    });
-  }
-
-  if (routed.dstDev.kind !== 'router') {
-    const returnGw = routed.dstDev.gateway?.trim();
-    const validReturn =
-      returnGw === routed.egressPort.ip?.trim() ||
-      (routed.egressPort.hsrpVip && returnGw === routed.egressPort.hsrpVip.trim());
-    if (!validReturn) {
-      trace.push({
-        step: 4,
-        device: routed.dstDev.name,
-        message: `${routed.dstDev.name} nhận được Request nhưng không trả lời được vì Default Gateway đang là "${
-          returnGw || 'trống'
-        }" (cần là ${routed.egressPort.hsrpVip || routed.egressPort.ip})!`,
-        status: 'err',
-      });
-      return {
-        ok: false,
-        hops: [...gwHit.path.deviceIds, ...routed.hopDevs.slice(1)],
-        linkIds: [...gwHit.path.linkIds, ...routed.hopLinks],
-        trace,
-        summary: `Request timed out — ${routed.dstDev.name} thiếu/sai Default Gateway chiều về.`,
-      };
-    }
-  }
-
-  const hopCount = Math.max(
-    1,
-    routed.hopDevs.filter((id) => devices.find((d) => d.id === id)?.kind === 'router').length
-  );
-  trace.push({
-    step: 4,
-    device: routed.dstDev.name,
-    message: `${routed.dstDev.name} gửi ICMP Echo Reply ngược về ${srcDev.name} — Thông mạng 2 chiều (qua ${hopCount} Router)!`,
-    status: 'ok',
-  });
-
-  return {
-    ok: true,
-    hops: [...gwHit.path.deviceIds, ...routed.hopDevs.slice(1)],
-    linkIds: [...gwHit.path.linkIds, ...routed.hopLinks],
-    trace,
-    summary: `Reply from ${targetIp}: bytes=32 time=${hopCount * 2}ms TTL=${128 - hopCount} (4/4 thành công)`,
-  };
+  return routeFrom({ dev: gwHit.dev, portId: gwHit.port.id, path: gwHit.path }, srcIp);
 }

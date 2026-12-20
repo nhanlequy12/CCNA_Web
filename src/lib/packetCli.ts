@@ -1,6 +1,8 @@
-import { intToIp, ipToInt, maskToPrefix, sameSubnet } from './ipv4.ts';
+import { intToIp, ipToInt, isContiguousMask, maskToPrefix, sameSubnet } from './ipv4.ts';
 import {
+  compareHsrpRank,
   evaluateLink,
+  findL2Paths,
   getHostPrimaryPort,
   isLinkPassable,
   isValidIpv4,
@@ -103,128 +105,26 @@ interface DiscoveredPeer {
   vlan: number;
 }
 
-/**
- * Traverses passable Layer-2 links outward from a specific device port to find
- * reachable endpoint/router peers (crossing intermediate switches/APs cleanly).
- */
+/** Endpoints/routers reachable at Layer 2 from a port — same walk (VLAN/trunk rules) as the ping engine. */
 function discoverPeersOnPort(
   startDeviceId: string,
   startPortId: string,
   devices: SimDevice[],
   links: SimLink[],
-  autoMdix: boolean
+  autoMdix: boolean,
+  startVlan?: number
 ): DiscoveredPeer[] {
-  const firstLink = findPortLink(startDeviceId, startPortId, links);
-  if (!firstLink) return [];
-  const firstEval = evaluateLink(firstLink, devices, autoMdix);
-  if (!isLinkPassable(firstEval)) return [];
-
-  const startDev = devices.find((d) => d.id === startDeviceId);
-  const startPort = startDev?.ports.find((p) => p.id === startPortId);
-  const initialVlan =
-    startDev?.kind === 'switch'
-      ? startPort?.mode === 'trunk'
-        ? 0
-        : (startPort?.vlan ?? 1)
-      : 0;
-
-  const peerDevId =
-    firstLink.fromDeviceId === startDeviceId ? firstLink.toDeviceId : firstLink.fromDeviceId;
-  const peerPortId =
-    firstLink.fromDeviceId === startDeviceId ? firstLink.toPortId : firstLink.fromPortId;
-
-  interface Node {
-    devId: string;
-    inPortId: string;
-    vlan: number;
-    usedLinks: Set<string>;
+  const peers: DiscoveredPeer[] = [];
+  const { reached } = findL2Paths(startDeviceId, startPortId, devices, links, autoMdix, startVlan);
+  for (const [key, path] of reached) {
+    // Skip loops back through the starting device (STP would block them).
+    if (path.deviceIds.slice(1).includes(startDeviceId)) continue;
+    const [dId, pId] = key.split(':');
+    const device = devices.find((d) => d.id === dId);
+    const port = device?.ports.find((p) => p.id === pId);
+    if (device && port) peers.push({ device, port, vlan: path.vlanUsed ?? 1 });
   }
-
-  const results: DiscoveredPeer[] = [];
-  const seenPeers = new Set<string>();
-  const visitedSwitch = new Set<string>();
-  const queue: Node[] = [
-    {
-      devId: peerDevId,
-      inPortId: peerPortId,
-      vlan: initialVlan,
-      usedLinks: new Set([firstLink.id]),
-    },
-  ];
-
-  while (queue.length > 0) {
-    const cur = queue.shift()!;
-    const dev = devices.find((d) => d.id === cur.devId);
-    const inPort = dev?.ports.find((p) => p.id === cur.inPortId);
-    if (!dev || !inPort) continue;
-
-    if (dev.kind !== 'switch' && dev.kind !== 'ap') {
-      const key = `${dev.id}:${inPort.id}`;
-      if (!seenPeers.has(key)) {
-        seenPeers.add(key);
-        results.push({ device: dev, port: inPort, vlan: cur.vlan || 1 });
-      }
-      continue;
-    }
-
-    const effectiveVlan =
-      dev.kind === 'switch'
-        ? inPort.mode === 'trunk'
-          ? cur.vlan
-          : (inPort.vlan ?? 1)
-        : cur.vlan;
-
-    const visitKey = `${dev.id}:${effectiveVlan}`;
-    if (visitedSwitch.has(visitKey)) continue;
-    visitedSwitch.add(visitKey);
-
-    const attached = links.filter(
-      (l) => l.fromDeviceId === dev.id || l.toDeviceId === dev.id
-    );
-    for (const lnk of attached) {
-      if (cur.usedLinks.has(lnk.id)) continue;
-      const ev = evaluateLink(lnk, devices, autoMdix);
-      if (!isLinkPassable(ev)) continue;
-
-      const outPortId = lnk.fromDeviceId === dev.id ? lnk.fromPortId : lnk.toPortId;
-      const nextDevId = lnk.fromDeviceId === dev.id ? lnk.toDeviceId : lnk.fromDeviceId;
-      const nextInPortId = lnk.fromDeviceId === dev.id ? lnk.toPortId : lnk.fromPortId;
-      if (nextDevId === startDeviceId) continue;
-
-      const outPort = dev.ports.find((p) => p.id === outPortId);
-      const nextDev = devices.find((d) => d.id === nextDevId);
-      if (!outPort || !nextDev) continue;
-
-      let nextVlan = effectiveVlan;
-      if (dev.kind === 'switch') {
-        if (outPort.mode === 'access') {
-          const outVlan = outPort.vlan ?? 1;
-          if (effectiveVlan !== 0 && outVlan !== effectiveVlan) continue;
-          if (nextDev.kind === 'switch') {
-            const np = nextDev.ports.find((x) => x.id === nextInPortId);
-            if (np?.mode === 'trunk') continue;
-          }
-          nextVlan = outVlan;
-        } else if (outPort.mode === 'trunk') {
-          if (nextDev.kind === 'switch') {
-            const np = nextDev.ports.find((x) => x.id === nextInPortId);
-            if (np?.mode !== 'trunk') continue;
-          }
-        }
-      }
-
-      const nextUsed = new Set(cur.usedLinks);
-      nextUsed.add(lnk.id);
-      queue.push({
-        devId: nextDevId,
-        inPortId: nextInPortId,
-        vlan: nextVlan,
-        usedLinks: nextUsed,
-      });
-    }
-  }
-
-  return results;
+  return peers;
 }
 
 export function formatIosPrompt(device: SimDevice, session?: CliSessionState): string {
@@ -334,7 +234,10 @@ function getModeCommandCatalog(
     { command: 'no shutdown', description: 'Bật cổng vật lý (administratively up)' },
     { command: 'shutdown', description: 'Tắt cổng hành chính (administratively down)' },
     ...(isRouter
-      ? [{ command: 'ip address ', description: 'Gán IPv4 & Subnet Mask (vd: ip address 192.168.10.1 255.255.255.0)' }]
+      ? [
+          { command: 'ip address ', description: 'Gán IPv4 & Subnet Mask (vd: ip address 192.168.10.1 255.255.255.0)' },
+          { command: 'no ip address', description: 'Gỡ địa chỉ IPv4 khỏi cổng' },
+        ]
       : []),
     ...(isSwitch
       ? [
@@ -367,6 +270,47 @@ function expandAbbreviatedInput(raw: string): string {
   if (s.startsWith('sw ')) return `switchport ${s.slice(3)}`;
   if (s.startsWith('do sh ')) return `do show ${s.slice(6)}`;
   return s;
+}
+
+const IOS_MODES: CliMode[] = ['user', 'priv', 'config', 'config-if'];
+
+/** IOS-style keyword completion: each token expands to the single catalog keyword it prefixes; extra tokens stay as arguments. */
+function expandIosKeywords(
+  tokens: string[],
+  catalog: CliCompletionItem[]
+): { words: string[]; complete: boolean } {
+  let cands = catalog.map((c) => ({
+    words: c.command.trim().toLowerCase().split(' '),
+    takesArgs: c.command.endsWith(' '),
+  }));
+  const words: string[] = [];
+  for (const [i, tok] of tokens.entries()) {
+    const lowerTok = tok.toLowerCase();
+    const live = cands.filter((c) => c.words.length > i);
+    const exact = live.filter((c) => c.words[i] === lowerTok);
+    const hits = exact.length ? exact : live.filter((c) => c.words[i].startsWith(lowerTok));
+    const distinct = new Set(hits.map((c) => c.words[i]));
+    if (distinct.size !== 1) {
+      return {
+        words: [...words, ...tokens.slice(i)],
+        complete: i > 0 && cands.some((c) => c.takesArgs && c.words.length === i),
+      };
+    }
+    words.push(hits[0].words[i]);
+    cands = hits;
+  }
+  return { words, complete: true };
+}
+
+function expandIosCommand(cmd: string, device: SimDevice, mode: CliMode): string {
+  const tokens = cmd.split(' ');
+  if (tokens[0].toLowerCase() === 'do' && tokens.length > 1) {
+    return `do ${expandIosCommand(tokens.slice(1).join(' '), device, 'priv')}`;
+  }
+  const inMode = expandIosKeywords(tokens, getModeCommandCatalog(device, mode));
+  if (inMode.complete) return inMode.words.join(' ');
+  // Not a command of this mode: expand against every mode so the handlers can print the right "wrong mode" hint.
+  return expandIosKeywords(tokens, IOS_MODES.flatMap((m) => getModeCommandCatalog(device, m))).words.join(' ');
 }
 
 function longestCommonPrefix(strings: string[]): string {
@@ -661,7 +605,12 @@ function buildShowMacAddressTable(
     if (!ev || !isLinkPassable(ev)) continue;
 
     const shortPort = toShortCiscoIfName(p.name);
-    const peers = discoverPeersOnPort(device.id, p.id, devices, links, autoMdix);
+    // A trunk learns MACs of every VLAN it carries (VTP keeps the VLAN list in sync across switches).
+    const topologyVlans = new Set([1, ...devices.flatMap((d) => (d.kind === 'switch' ? d.ports.map((x) => x.vlan ?? 1) : []))]);
+    const peers =
+      p.mode === 'trunk'
+        ? [...topologyVlans].flatMap((v) => discoverPeersOnPort(device.id, p.id, devices, links, autoMdix, v))
+        : discoverPeersOnPort(device.id, p.id, devices, links, autoMdix);
     for (const peer of peers) {
       const vlan = p.mode === 'access' ? (p.vlan ?? 1) : (peer.vlan || 1);
       const mac = deriveMacAddress(peer.device.id, peer.port.id);
@@ -793,8 +742,25 @@ function executeIosShowOrExec(
         'Interface   Grp  Pri P State   Active          Standby         Virtual IP',
         ...hsrpPorts.map((p) => {
           const pri = p.hsrpPriority ?? 100;
-          const isAct = pri >= 105;
-          return `${p.name.padEnd(12)}10   ${String(pri).padEnd(4)}P ${(isAct ? 'Active' : 'Standby').padEnd(8)}${(isAct ? 'local' : '192.168.10.2').padEnd(16)}${(isAct ? '192.168.10.3' : 'local').padEnd(16)}${p.hsrpVip}`;
+          const lnk = findPortLink(device.id, p.id, links);
+          const isUp = p.adminUp && Boolean(lnk) && isLinkPassable(evaluateLink(lnk!, devices, autoMdix));
+          let state = 'Init';
+          let active = 'unknown';
+          let standby = 'unknown';
+          if (isUp) {
+            // Same election as the ping engine: peers on this segment sharing the VIP, highest priority (tie → highest IP).
+            const group = [
+              p,
+              ...discoverPeersOnPort(device.id, p.id, devices, links, autoMdix)
+                .filter((peer) => peer.device.kind === 'router' && peer.port.hsrpVip === p.hsrpVip)
+                .map((peer) => peer.port),
+            ].sort(compareHsrpRank);
+            const rank = group.indexOf(p);
+            state = rank === 0 ? 'Active' : rank === 1 ? 'Standby' : 'Listen';
+            active = rank === 0 ? 'local' : (group[0].ip ?? 'unknown');
+            standby = rank === 1 ? 'local' : (group[1]?.ip ?? 'unknown');
+          }
+          return `${toShortCiscoIfName(p.name).padEnd(12)}10   ${String(pri).padEnd(4)}P ${state.padEnd(8)}${active.padEnd(16)}${standby.padEnd(16)}${p.hsrpVip}`;
         }),
       ],
     };
@@ -883,8 +849,8 @@ export function executeDeviceCli(
   selectedPortId: string | null,
   session?: CliSessionState
 ): CliExecResult {
-  const cmd = rawCmd.trim();
-  const lower = cmd.toLowerCase();
+  let cmd = rawCmd.trim().replace(/\s+/g, ' ');
+  let lower = cmd.toLowerCase();
   if (!cmd) return { output: [] };
 
   /* =====================================================================
@@ -1039,6 +1005,12 @@ export function executeDeviceCli(
   const activePortId: string | null = hasExplicitSession
     ? (session.activePortId ?? selectedPortId ?? null)
     : selectedPortId;
+
+  // 'en' is ambiguous in config modes (enable/end) on real IOS; the handler below keeps it as 'enable'.
+  if (lower !== 'en') {
+    cmd = expandIosCommand(cmd, device, activeMode);
+    lower = cmd.toLowerCase();
+  }
 
   // Context-sensitive help (?) or help
   if (lower === 'help' || lower === '?') {
@@ -1236,12 +1208,15 @@ export function executeDeviceCli(
         ],
       };
     }
-    const query = intMatch[1]
-      .replace(/\s+/g, '')
-      .replace('gigabitethernet', 'gi')
-      .replace('fastethernet', 'fa')
-      .replace(/^g(\d)/, 'gi$1')
-      .replace(/^f(\d)/, 'fa$1');
+    const rawIf = intMatch[1].replace(/\s+/g, '');
+    const ifParts = rawIf.match(/^([a-z]+)(\d.*)$/);
+    const query = !ifParts
+      ? rawIf
+      : 'gigabitethernet'.startsWith(ifParts[1])
+        ? `gi${ifParts[2]}`
+        : 'fastethernet'.startsWith(ifParts[1])
+          ? `fa${ifParts[2]}`
+          : rawIf;
     const found = device.ports.find(
       (p) =>
         p.id.toLowerCase() === query ||
@@ -1329,12 +1304,32 @@ export function executeDeviceCli(
   }
 
   const ipMatch = lower.match(/^ip\s+add(?:ress)?\s+(\S+)\s+(\S+)$/);
-  if (ipMatch) {
+  if (ipMatch || lower === 'no ip address') {
+    if (device.kind !== 'router') {
+      return {
+        output: [
+          "% Invalid input detected at '^' marker.",
+          "! Cổng Switch Layer 2 không có lệnh 'ip address' — chỉ cổng Router (Layer 3) mới gán được IP.",
+        ],
+      };
+    }
     const guard = requireInterfaceMode();
     if (guard) return guard;
+    if (!ipMatch) {
+      return { output: [], nextDevices: mapPort(devices, device.id, activePortId!, { ip: '' }) };
+    }
     const [, ip, mask] = ipMatch;
     if (!isValidIpv4(ip) || !isValidIpv4(mask)) {
       return { output: [`% Bad IP address or subnet mask: ${ip} ${mask}`] };
+    }
+    const maskInt = ipToInt(mask);
+    if (maskInt === 0 || !isContiguousMask(mask)) {
+      return { output: [`% Bad mask 0x${maskInt.toString(16).toUpperCase()} for address ${ip}`] };
+    }
+    const prefix = maskToPrefix(mask);
+    const hostBits = (ipToInt(ip) & ~maskInt) >>> 0;
+    if (prefix < 31 && (hostBits === 0 || hostBits === (~maskInt >>> 0))) {
+      return { output: [`% Bad mask /${prefix} for address ${ip}`] };
     }
     return {
       output: [],
@@ -1365,9 +1360,12 @@ export function executeDeviceCli(
     const guard = requireInterfaceMode();
     if (guard) return guard;
     const vlan = Number(vlanMatch[1]);
+    if (vlan < 1 || vlan > 4094) {
+      return { output: ["% Invalid input detected at '^' marker.", '! VLAN ID hợp lệ: 1–4094.'] };
+    }
     return {
       output: vlan !== 1 ? [`% Access VLAN does not exist. Creating vlan ${vlan}`] : [],
-      nextDevices: mapPort(devices, device.id, activePortId!, { mode: 'access', vlan }),
+      nextDevices: mapPort(devices, device.id, activePortId!, { vlan }),
     };
   }
 

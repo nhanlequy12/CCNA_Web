@@ -122,6 +122,8 @@ export interface Ipv4CidrAnalysis {
 
 export function classifyIpv4Address(ip: string): string {
   const [a, b] = ip.split('.').map(Number);
+  if (a === 0) return 'This network (RFC 1122 – 0.0.0.0/8)';
+  if (ip.trim() === '255.255.255.255') return 'Limited Broadcast (RFC 919 – 255.255.255.255/32)';
   if (a === 10) return 'Private (RFC 1918 – 10.0.0.0/8)';
   if (a === 172 && b >= 16 && b <= 31) return 'Private (RFC 1918 – 172.16.0.0/12)';
   if (a === 192 && b === 168) return 'Private (RFC 1918 – 192.168.0.0/16)';
@@ -173,8 +175,9 @@ export function analyzeIpv4Cidr(rawInput: string): Ipv4CidrAnalysis {
   let cidr = -1;
 
   if (trimmed.includes('/')) {
-    const [ipPart, prefixPart] = trimmed.split('/').map((s) => s.trim());
-    if (!isValidIpv4(ipPart) || !/^\d+$/.test(prefixPart ?? '')) {
+    const parts = trimmed.split('/').map((s) => s.trim());
+    const [ipPart, prefixPart] = parts;
+    if (parts.length !== 2 || !isValidIpv4(ipPart) || !/^\d+$/.test(prefixPart ?? '')) {
       return { ...empty, error: 'Định dạng IPv4 hoặc prefix /0–/32 không hợp lệ.' };
     }
     const p = Number(prefixPart);
