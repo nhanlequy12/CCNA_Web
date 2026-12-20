@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 318" width="1200" height="318" role="img" aria-label="Animated Cisco IOS XE terminal replay showing show ip interface brief and show ip route">
+  <defs>
+    <style>
+      .mono { font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, ui-monospace, monospace; }
+      @keyframes cursorBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+      @keyframes lineIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+      .cur { animation: cursorBlink 1s steps(1) infinite; }
+      .l1 { opacity: 0; animation: lineIn 0.35s ease-out 0.2s forwards; }
+      .l2 { opacity: 0; animation: lineIn 0.35s ease-out 0.7s forwards; }
+      .l3 { opacity: 0; animation: lineIn 0.35s ease-out 1.0s forwards; }
+      .l4 { opacity: 0; animation: lineIn 0.35s ease-out 1.3s forwards; }
+      .l5 { opacity: 0; animation: lineIn 0.35s ease-out 1.6s forwards; }
+      .l6 { opacity: 0; animation: lineIn 0.35s ease-out 2.1s forwards; }
+      .l7 { opacity: 0; animation: lineIn 0.35s ease-out 2.5s forwards; }
+      .l8 { opacity: 0; animation: lineIn 0.35s ease-out 2.8s forwards; }
+      .l9 { opacity: 0; animation: lineIn 0.35s ease-out 3.2s forwards; }
+      .l10 { opacity: 0; animation: lineIn 0.35s ease-out 3.6s forwards; }
+    </style>
+  </defs>
+
+  <!-- Terminal Shell -->
+  <rect width="1200" height="318" rx="18" fill="#090c12" stroke="#334155" stroke-width="1.2"/>
+
+  <!-- Top Window Bar -->
+  <path d="M 18 0 H 1182 A 18 18 0 0 1 1200 18 V 42 H 0 V 18 A 18 18 0 0 1 18 0 Z" fill="#111827"/>
+  <line x1="0" y1="42" x2="1200" y2="42" stroke="#1e293b" stroke-width="1"/>
+
+  <circle cx="26" cy="21" r="6" fill="#ff5f56"/>
+  <circle cx="46" cy="21" r="6" fill="#ffbd2e"/>
+  <circle cx="66" cy="21" r="6" fill="#27c93f"/>
+  <text x="600" y="25.5" text-anchor="middle" class="mono" font-size="12" fill="#94a3b8">Console — R1 (Cisco IOS XE 17.x Simulator · 80-col authentic output)</text>
+
+  <!-- Terminal Output Rows -->
+  <g transform="translate(32, 74)" class="mono" font-size="13.5">
+    <g class="l1">
+      <text x="0" y="0"><tspan fill="#34d399" font-weight="700">R1#</tspan> <tspan fill="#f8fafc">show ip interface brief</tspan></text>
+    </g>
+
+    <g class="l2">
+      <text x="0" y="26" fill="#64748b">Interface              IP-Address      OK? Method Status                Protocol</text>
+    </g>
+
+    <g class="l3">
+      <text x="0" y="50"><tspan fill="#e2e8f0">GigabitEthernet0/0     192.168.10.1    YES manual </tspan><tspan fill="#34d399" font-weight="600">up                    up</tspan></text>
+    </g>
+
+    <g class="l4">
+      <text x="0" y="74"><tspan fill="#e2e8f0">GigabitEthernet0/1     203.0.113.2     YES manual </tspan><tspan fill="#34d399" font-weight="600">up                    up</tspan></text>
+    </g>
+
+    <g class="l5">
+      <text x="0" y="98"><tspan fill="#e2e8f0">GigabitEthernet0/2     unassigned      YES unset  </tspan><tspan fill="#f87171">administratively down down</tspan></text>
+    </g>
+
+    <g class="l6">
+      <text x="0" y="132"><tspan fill="#34d399" font-weight="700">R1#</tspan> <tspan fill="#f8fafc">show ip route | begin Gateway</tspan></text>
+    </g>
+
+    <g class="l7">
+      <text x="0" y="158"><tspan fill="#7dd3fc" font-weight="700">C</tspan><tspan fill="#e2e8f0">        192.168.10.0/24 is directly connected, GigabitEthernet0/0</tspan></text>
+    </g>
+
+    <g class="l8">
+      <text x="0" y="182"><tspan fill="#c4b5fd" font-weight="700">O</tspan><tspan fill="#e2e8f0">        10.20.0.0/16 [110/2] via 203.0.113.1, 00:14:09, GigabitEthernet0/1</tspan></text>
+    </g>
+
+    <g class="l9">
+      <text x="0" y="206"><tspan fill="#34d399" font-weight="700">R1#</tspan> <tspan fill="#94a3b8">ping 203.0.113.50  </tspan><tspan fill="#34d399">!!!!! Success rate is 100 percent (5/5)</tspan></text>
+    </g>
+
+    <g class="l10">
+      <text x="0" y="232"><tspan fill="#34d399" font-weight="700">R1#</tspan></text>
+      <rect x="36" y="219" width="9" height="16" rx="1.5" fill="#22d3ee" class="cur"/>
+    </g>
+  </g>
+</svg>
