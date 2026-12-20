@@ -30,14 +30,21 @@ import {
   WEEKLY_ROADMAP,
   type DomainId,
 } from '@/data/blueprint';
-import type { QuizOptionId, QuizQuestion } from '@/data/exercises';
+import {
+  getExpectedQuizIds,
+  isMultiSelectQuiz,
+  isQuizAnswerCorrect,
+  type LessonExerciseIds,
+  type QuizOptionId,
+  type QuizQuestion,
+} from '@/data/exerciseTypes';
 import {
   createEmptyProgress,
-  exportProgressJson,
+  downloadProgressBackup,
   getDomainAccuracy,
   getLessonMastery,
   getPendingWrongQuestionIds,
-  importProgressJson,
+  importProgressFile,
   loadProgress,
   recordQuizResult,
   resetProgress,
@@ -86,34 +93,18 @@ const DOMAIN_MINI_PREVIEW: Record<
   },
 };
 
-function isMultiQuiz(q: QuizQuestion): boolean {
-  return Array.isArray(q.correctIds) && q.correctIds.length >= 2;
-}
-
-function getExpectedIds(q: QuizQuestion): QuizOptionId[] {
-  return isMultiQuiz(q) ? [...q.correctIds!].sort() : [q.correctId];
-}
-
-function isSelectionCorrect(q: QuizQuestion, selected: QuizOptionId[]): boolean {
-  if (selected.length === 0) return false;
-  if (isMultiQuiz(q)) {
-    const uniq = [...new Set(selected)].sort();
-    const expected = getExpectedIds(q);
-    return uniq.length === expected.length && uniq.every((v, i) => v === expected[i]);
-  }
-  return selected[0] === q.correctId;
-}
-
 interface DashboardProps {
   quizCount: number;
   troubleshootCount: number;
   flashcardIds: string[];
+  lessonExerciseIds: Record<string, LessonExerciseIds>;
 }
 
 export default function DashboardView({
   quizCount,
   troubleshootCount,
   flashcardIds,
+  lessonExerciseIds,
 }: DashboardProps) {
   const [progress, setProgress] = useState<StudyProgressState | null>(null);
   const [quizCatalog, setQuizCatalog] = useState<QuizQuestion[] | null>(null);
@@ -224,9 +215,14 @@ export default function DashboardView({
     const nextLesson = BLUEPRINT_OBJECTIVES.find(
       (o) => o.lessonSlug && !p.completedLessons.includes(o.lessonSlug)
     );
-    const reviewLesson = BLUEPRINT_OBJECTIVES.find(
-      (o) => o.lessonSlug && getLessonMastery(p, o.lessonSlug, o.code).status === 'review'
-    );
+    const reviewLesson = BLUEPRINT_OBJECTIVES.find((o) => {
+      if (!o.lessonSlug) return false;
+      const ids = lessonExerciseIds[o.lessonSlug];
+      return (
+        getLessonMastery(p, o.lessonSlug, o.code, ids?.quizIds, ids?.tsIds, ids?.cliIds)
+          .status === 'review'
+      );
+    });
     const subnetAcc =
       p.subnetStats.totalAnswered > 0
         ? Math.round((p.subnetStats.totalCorrect / p.subnetStats.totalAnswered) * 100)
@@ -245,7 +241,7 @@ export default function DashboardView({
       reviewLesson,
       subnetAcc,
     };
-  }, [progress, flashcardIds, quizCatalog]);
+  }, [progress, flashcardIds, quizCatalog, lessonExerciseIds]);
 
   // Smart "Hôm nay học gì" Spotlight priority
   const spotlight = useMemo(() => {
@@ -327,7 +323,7 @@ export default function DashboardView({
 
   const handleRetryOption = (q: QuizQuestion, optId: QuizOptionId) => {
     if (retrySubmitted) return;
-    if (isMultiQuiz(q)) {
+    if (isMultiSelectQuiz(q)) {
       setRetryPicked((prev) =>
         prev.includes(optId) ? prev.filter((id) => id !== optId) : [...prev, optId]
       );
@@ -336,14 +332,14 @@ export default function DashboardView({
     const nextPicked: QuizOptionId[] = [optId];
     setRetryPicked(nextPicked);
     setRetrySubmitted(true);
-    const ok = isSelectionCorrect(q, nextPicked);
+    const ok = isQuizAnswerCorrect(q, nextPicked);
     setProgress(recordQuizResult(q.id, q.objectiveCode, ok));
   };
 
   const handleRetryMultiSubmit = (q: QuizQuestion) => {
     if (retrySubmitted || retryPicked.length === 0) return;
     setRetrySubmitted(true);
-    const ok = isSelectionCorrect(q, retryPicked);
+    const ok = isQuizAnswerCorrect(q, retryPicked);
     setProgress(recordQuizResult(q.id, q.objectiveCode, ok));
   };
 
@@ -360,32 +356,22 @@ export default function DashboardView({
   };
 
   const handleExport = () => {
-    const json = exportProgressJson();
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ccna-v2-backup-${todayIso()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadProgressBackup();
     setStatusMsg({ type: 'ok', text: 'Đã xuất file backup tiến độ (.json).' });
   };
 
-  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const res = importProgressJson(String(reader.result || ''));
-      if (res.ok) {
-        setProgress(loadProgress());
-        setStatusMsg({ type: 'ok', text: 'Đã khôi phục tiến độ thành công từ file JSON.' });
-      } else {
-        setStatusMsg({ type: 'err', text: res.error || 'Khôi phục thất bại.' });
-      }
-    };
-    reader.readAsText(file);
     e.target.value = '';
+    if (!file) return;
+    const res = await importProgressFile(file);
+    if (!res) return;
+    if (res.ok) {
+      setProgress(loadProgress());
+      setStatusMsg({ type: 'ok', text: 'Đã khôi phục tiến độ thành công từ file JSON.' });
+    } else {
+      setStatusMsg({ type: 'err', text: res.error || 'Khôi phục thất bại.' });
+    }
   };
 
   const handleReset = () => {
@@ -844,10 +830,10 @@ export default function DashboardView({
                   /* Inline Interactive Wrong-Answer Retry Stepper */
                   (() => {
                     const q = activeRetryQuestion;
-                    const multi = isMultiQuiz(q);
-                    const expectedIds = getExpectedIds(q);
+                    const multi = isMultiSelectQuiz(q);
+                    const expectedIds = getExpectedQuizIds(q);
                     const expectedSet = new Set<QuizOptionId>(expectedIds);
-                    const answeredOk = retrySubmitted && isSelectionCorrect(q, retryPicked);
+                    const answeredOk = retrySubmitted && isQuizAnswerCorrect(q, retryPicked);
 
                     return (
                       <div className="rounded-[14px] border border-[var(--hairline-strong)] bg-[var(--shell-bg)] p-3.5 space-y-3">

@@ -19,6 +19,7 @@ import ScrollTelemetryBar from '@/components/rbp/ScrollTelemetryBar';
 import TacticalHudOverlay from '@/components/rbp/TacticalHudOverlay';
 import ThemeSwitcher from '@/components/rbp/ThemeSwitcher';
 import { withBase } from '@/lib/url';
+import { SAVE_FAILED_EVENT, SAVE_FAILED_MESSAGE } from '@/lib/storage';
 
 interface Props {
   title: string;
@@ -155,6 +156,13 @@ const lessonOrder: [string, string][] = BLUEPRINT_OBJECTIVES.filter((o) => o.les
         </div>
       </div>
     </footer>
+
+    <script is:inline define:vars={{ SAVE_FAILED_EVENT, SAVE_FAILED_MESSAGE }}>
+      // Every page writes progress, so the save-failure warning lives here rather than in one island.
+      window.addEventListener(SAVE_FAILED_EVENT, function () {
+        window.alert(SAVE_FAILED_MESSAGE);
+      });
+    </script>
 
     {!import.meta.env.DEV ? (
       <script is:inline define:vars={{ swUrl }}>

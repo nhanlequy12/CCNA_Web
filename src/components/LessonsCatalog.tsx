@@ -6,7 +6,7 @@ import {
   isNewV2Objective,
   type DomainId,
 } from '@/data/blueprint';
-import type { ExerciseCounts } from '@/data/exerciseTypes';
+import type { ExerciseCounts, LessonExerciseIds } from '@/data/exerciseTypes';
 import {
   createEmptyProgress,
   getLessonMastery,
@@ -72,11 +72,12 @@ function readDomainFromUrl(): DomainFilter | null {
 
 interface Props {
   countsByObjective: Record<string, ExerciseCounts>;
+  lessonExerciseIds: Record<string, LessonExerciseIds>;
 }
 
 const ZERO_COUNTS: ExerciseCounts = { quizzes: 0, troubleshoot: 0, cliDrills: 0, flashcards: 0 };
 
-export default function LessonsCatalog({ countsByObjective }: Props) {
+export default function LessonsCatalog({ countsByObjective, lessonExerciseIds }: Props) {
   const [selectedDomain, setSelectedDomain] = useState<DomainFilter>('stage-0');
   const [progress, setProgress] = useState<StudyProgressState>(() =>
     createEmptyProgress()
@@ -223,8 +224,16 @@ export default function LessonsCatalog({ countsByObjective }: Props) {
                 <div className="divide-y divide-[var(--hairline)]">
                   {items.map((obj) => {
                     const counts = countsByObjective[obj.code] ?? ZERO_COUNTS;
+                    const ids = obj.lessonSlug ? lessonExerciseIds[obj.lessonSlug] : undefined;
                     const mastery = obj.lessonSlug
-                      ? getLessonMastery(progress, obj.lessonSlug, obj.code)
+                      ? getLessonMastery(
+                          progress,
+                          obj.lessonSlug,
+                          obj.code,
+                          ids?.quizIds,
+                          ids?.tsIds,
+                          ids?.cliIds
+                        )
                       : null;
                     const status: LessonStatus = mastery?.status ?? 'unstarted';
                     const meta = STATUS_META[status];

@@ -7,7 +7,7 @@ import PacketFlowPlayer from '@/components/PacketFlowPlayer';
 import SubnetVisualizer from '@/components/SubnetVisualizer';
 import Domain5MicroLab from '@/components/Domain5MicroLabs';
 import { BLUEPRINT_OBJECTIVES, getDomainById, isNewV2Objective } from '@/data/blueprint';
-import { getPracticeForLesson } from '@/data/exercises';
+import { getExerciseIdsByLessonSlug, getPracticeForLesson } from '@/data/exercises';
 import { getPacketFlowByLessonSlug } from '@/data/packetFlows';
 import { GLOSSARY } from '@/data/glossary';
 import { withBase } from '@/lib/url';
@@ -27,6 +27,7 @@ const { entry, slug } = Astro.props;
 const { Content, headings } = await render(entry);
 const domain = getDomainById(entry.data.domainId);
 const practice = getPracticeForLesson(slug);
+const lessonExerciseIds = getExerciseIdsByLessonSlug();
 const isNewV2 = isNewV2Objective(entry.data.objectiveCode);
 
 const authoredObjectives = BLUEPRINT_OBJECTIVES.filter((o) => o.lessonSlug !== null);
@@ -193,6 +194,7 @@ const labDeepLink = relatedScenarioId
             objectiveCode={entry.data.objectiveCode}
             practiceCount={totalPracticeCount}
             flashcardCount={practice.flashcards.length}
+            lessonExerciseIds={lessonExerciseIds}
           />
 
           <!-- Mobile / Tablet Collapsible TOC (M05, < lg only) -->

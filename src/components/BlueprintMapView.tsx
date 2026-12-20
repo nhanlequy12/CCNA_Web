@@ -14,7 +14,7 @@ import {
   type CoverageStatus,
   type DomainId,
 } from '@/data/blueprint';
-import type { ExerciseCounts } from '@/data/exerciseTypes';
+import type { ExerciseCounts, LessonExerciseIds } from '@/data/exerciseTypes';
 import { PACKET_SCENARIOS } from '@/data/packetScenarios';
 import { PRACTICAL_LABS } from '@/data/practicalLabs';
 import { getLessonMastery, loadProgress, type StudyProgressState } from '@/lib/storage';
@@ -22,11 +22,12 @@ import { withBase } from '@/lib/url';
 
 interface Props {
   countsByObjective: Record<string, ExerciseCounts>;
+  lessonExerciseIds: Record<string, LessonExerciseIds>;
 }
 
 const ZERO_COUNTS: ExerciseCounts = { quizzes: 0, troubleshoot: 0, cliDrills: 0, flashcards: 0 };
 
-export default function BlueprintMapView({ countsByObjective }: Props) {
+export default function BlueprintMapView({ countsByObjective, lessonExerciseIds }: Props) {
   const [domainFilter, setDomainFilter] = useState<DomainId | 'all'>('all');
   const [statusFilter, setStatusFilter] = useState<CoverageStatus | 'all'>('all');
   const [progress, setProgress] = useState<StudyProgressState | null>(null);
@@ -55,8 +56,11 @@ export default function BlueprintMapView({ countsByObjective }: Props) {
   }, []);
 
   const renderStatus = (status: CoverageStatus, lessonSlug: string | null, objectiveCode: string) => {
+    const ids = lessonSlug ? lessonExerciseIds[lessonSlug] : undefined;
     const mastery =
-      lessonSlug && progress ? getLessonMastery(progress, lessonSlug, objectiveCode) : null;
+      lessonSlug && progress
+        ? getLessonMastery(progress, lessonSlug, objectiveCode, ids?.quizIds, ids?.tsIds, ids?.cliIds)
+        : null;
     const masteryLabel =
       mastery?.status === 'done'
         ? { text: 'Bạn đã học xong', cls: 'text-[var(--status-ok)]' }

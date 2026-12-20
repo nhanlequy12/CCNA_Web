@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -39,6 +39,7 @@ import {
   markCliDrillDone,
   markTheoryRead,
   markTroubleshootDone,
+  nextSm2Schedule,
   recordQuizResult,
   reviewFlashcard,
   saveLessonNote,
@@ -72,19 +73,7 @@ function previewNextIntervalLabel(
   quality: 1 | 3 | 4 | 5
 ): string {
   if (quality === 1) return 'Hôm nay';
-  const repetitions = prev?.repetitions ?? 0;
-  const intervalDays = prev?.intervalDays ?? 0;
-  const easeFactor = prev?.easeFactor ?? 2.5;
-  let nextDays: number;
-  if (repetitions === 0) {
-    nextDays = quality === 5 ? 4 : 1;
-  } else if (repetitions === 1) {
-    nextDays = quality === 3 ? 3 : quality === 5 ? 8 : 6;
-  } else {
-    const mult = quality === 3 ? 1.2 : quality === 5 ? easeFactor * 1.3 : easeFactor;
-    nextDays = Math.max(1, Math.round(intervalDays * mult));
-  }
-  return `${nextDays} ngày`;
+  return `${nextSm2Schedule(prev, quality).intervalDays} ngày`;
 }
 
 export default function LessonPracticePanel({
@@ -102,6 +91,7 @@ export default function LessonPracticePanel({
   const [needsReview, setNeedsReview] = useState(false);
   const [labDone, setLabDone] = useState(false);
   const [note, setNote] = useState('');
+  const savedNoteRef = useRef('');
   const [noteSaved, setNoteSaved] = useState(false);
 
   const [selectedOpts, setSelectedOpts] = useState<Record<string, QuizOptionId[]>>({});
@@ -127,9 +117,15 @@ export default function LessonPracticePanel({
       setTheoryRead(p.theoryReadLessons.includes(lessonSlug));
       setNeedsReview(p.needsReviewLessons.includes(lessonSlug));
       setLabDone(p.completedLabs.includes(lessonSlug));
-      setNote(p.notes[lessonSlug] ?? '');
+      // Refresh the note only while it has no unsaved edits, so a draft survives other progress writes.
+      const saved = p.notes[lessonSlug] ?? '';
+      const prevSaved = savedNoteRef.current; // read now: the updater below runs later, after the ref moves on
+      setNote((cur) => (cur === prevSaved ? saved : cur));
+      savedNoteRef.current = saved;
       setFcMap(p.flashcards);
     };
+    savedNoteRef.current = '';
+    setNote('');
     syncProgress();
     window.addEventListener('ccna-progress-updated', syncProgress);
 

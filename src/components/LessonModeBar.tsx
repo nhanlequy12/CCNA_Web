@@ -23,16 +23,16 @@ import {
 } from '@/data/blueprint';
 import {
   createEmptyProgress,
-  exportProgressJson,
+  downloadProgressBackup,
   getLessonMastery,
-  importProgressJson,
+  importProgressFile,
   loadProgress,
-  todayIso,
   toggleLessonComplete,
   toggleNeedsReview,
   type LessonStatus,
   type StudyProgressState,
 } from '@/lib/storage';
+import type { LessonExerciseIds } from '@/data/exerciseTypes';
 import { withBase } from '@/lib/url';
 
 export type LessonTab = 'theory' | 'lab' | 'practice' | 'flashcards' | 'notes';
@@ -59,6 +59,8 @@ interface Props {
   objectiveCode?: string;
   practiceCount: number;
   flashcardCount: number;
+  /** All lessons, not just this one: the drawer shows every lesson's status. */
+  lessonExerciseIds: Record<string, LessonExerciseIds>;
 }
 
 const STATUS_DOT: Record<LessonStatus, { dot: string; label: string }> = {
@@ -73,6 +75,7 @@ export default function LessonModeBar({
   objectiveCode,
   practiceCount,
   flashcardCount,
+  lessonExerciseIds,
 }: Props) {
   const [activeTab, setActiveTab] = useState<LessonTab>('theory');
   const [progress, setProgress] = useState<StudyProgressState>(() => createEmptyProgress());
@@ -154,9 +157,13 @@ export default function LessonModeBar({
   const lessonDone = progress.completedLessons.includes(lessonSlug);
   const isFlaggedReview = progress.needsReviewLessons.includes(lessonSlug);
   const hasNote = Boolean((progress.notes[lessonSlug] ?? '').trim());
+  const masteryOf = (slug: string, code: string) => {
+    const ids = lessonExerciseIds[slug];
+    return getLessonMastery(progress, slug, code, ids?.quizIds, ids?.tsIds, ids?.cliIds);
+  };
   const mastery = useMemo(
-    () => getLessonMastery(progress, lessonSlug, resolvedCode),
-    [progress, lessonSlug, resolvedCode]
+    () => masteryOf(lessonSlug, resolvedCode),
+    [progress, lessonSlug, resolvedCode, lessonExerciseIds]
   );
 
   const totalAuthored = useMemo(
@@ -176,32 +183,22 @@ export default function LessonModeBar({
   };
 
   const handleExport = () => {
-    const json = exportProgressJson();
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `ccna-v2-backup-${todayIso()}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadProgressBackup();
     setBackupMsg({ type: 'ok', text: 'Đã tải file backup (.json).' });
   };
 
-  const handleImportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const res = importProgressJson(String(reader.result || ''));
-      if (res.ok) {
-        setProgress(loadProgress());
-        setBackupMsg({ type: 'ok', text: 'Đã khôi phục tiến độ thành công.' });
-      } else {
-        setBackupMsg({ type: 'err', text: res.error || 'Import thất bại.' });
-      }
-    };
-    reader.readAsText(file);
     e.target.value = '';
+    if (!file) return;
+    const res = await importProgressFile(file);
+    if (!res) return;
+    if (res.ok) {
+      setProgress(loadProgress());
+      setBackupMsg({ type: 'ok', text: 'Đã khôi phục tiến độ thành công.' });
+    } else {
+      setBackupMsg({ type: 'err', text: res.error || 'Import thất bại.' });
+    }
   };
 
   const practiceDotClass =
@@ -344,7 +341,7 @@ export default function LessonModeBar({
                           {objs.map((obj) => {
                             const slug = obj.lessonSlug!;
                             const isCurrent = slug === lessonSlug;
-                            const st = getLessonMastery(progress, slug, obj.code).status;
+                            const st = masteryOf(slug, obj.code).status;
                             const stMeta = STATUS_DOT[st];
                             const isNewV2 = isNewV2Objective(obj.code);
                             return (

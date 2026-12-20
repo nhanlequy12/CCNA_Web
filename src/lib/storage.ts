@@ -282,6 +282,11 @@ export function loadProgress(): StudyProgressState {
   }
 }
 
+export const SAVE_FAILED_EVENT = 'ccna-progress-save-failed';
+export const SAVE_FAILED_MESSAGE =
+  'Không lưu được tiến độ: trình duyệt đang chặn hoặc hết dung lượng bộ nhớ (localStorage). Tiến độ mới sẽ mất khi tải lại trang — hãy xuất backup hoặc tắt chế độ duyệt riêng tư.';
+let saveFailureReported = false;
+
 export function saveProgress(state: StudyProgressState): void {
   if (typeof window === 'undefined') return;
   const next: StudyProgressState = {
@@ -291,7 +296,12 @@ export function saveProgress(state: StudyProgressState): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
-    // Ignore QuotaExceededError / SecurityError in strict private browsing
+    // QuotaExceededError / SecurityError (strict private browsing): never throw, but don't claim it was saved
+    if (!saveFailureReported) {
+      saveFailureReported = true;
+      window.dispatchEvent(new CustomEvent(SAVE_FAILED_EVENT));
+    }
+    return;
   }
   window.dispatchEvent(new CustomEvent('ccna-progress-updated', { detail: next }));
 }
@@ -536,6 +546,37 @@ export function recordSubnetAnswer(isCorrect: boolean): StudyProgressState {
   return next;
 }
 
+/** Pure SM-2 step shared by reviewFlashcard and the rating-button previews. */
+export function nextSm2Schedule(
+  prev: Pick<FlashcardProgress, 'repetitions' | 'intervalDays' | 'easeFactor'> | undefined,
+  quality: 1 | 3 | 4 | 5
+): { repetitions: number; intervalDays: number; easeFactor: number } {
+  let repetitions = prev?.repetitions ?? 0;
+  let intervalDays = prev?.intervalDays ?? 0;
+  const prevEase = prev?.easeFactor ?? 2.5;
+
+  if (quality < 3) {
+    repetitions = 0;
+    intervalDays = 1;
+  } else {
+    if (repetitions === 0) {
+      intervalDays = quality === 5 ? 4 : 1;
+    } else if (repetitions === 1) {
+      intervalDays = quality === 3 ? 3 : quality === 5 ? 8 : 6;
+    } else {
+      const multiplier = quality === 3 ? 1.2 : quality === 5 ? prevEase * 1.3 : prevEase;
+      intervalDays = Math.max(1, Math.round(intervalDays * multiplier));
+    }
+    repetitions += 1;
+  }
+
+  const easeFactor = Math.max(
+    1.3,
+    Number((prevEase + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))).toFixed(2))
+  );
+  return { repetitions, intervalDays, easeFactor };
+}
+
 /**
  * SM-2 Spaced Repetition rating:
  * quality: 1 (Again), 3 (Hard), 4 (Good), 5 (Easy)
@@ -550,29 +591,7 @@ export function reviewFlashcard(cardId: string, quality: 1 | 3 | 4 | 5): StudyPr
     dueDate: todayIso(),
   };
 
-  let repetitions = prev.repetitions;
-  let intervalDays = prev.intervalDays;
-  let easeFactor = prev.easeFactor;
-
-  if (quality < 3) {
-    repetitions = 0;
-    intervalDays = 1;
-  } else {
-    if (repetitions === 0) {
-      intervalDays = quality === 5 ? 4 : 1;
-    } else if (repetitions === 1) {
-      intervalDays = quality === 3 ? 3 : quality === 5 ? 8 : 6;
-    } else {
-      const multiplier = quality === 3 ? 1.2 : quality === 5 ? easeFactor * 1.3 : easeFactor;
-      intervalDays = Math.max(1, Math.round(intervalDays * multiplier));
-    }
-    repetitions += 1;
-  }
-
-  easeFactor = Math.max(
-    1.3,
-    Number((easeFactor + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))).toFixed(2))
-  );
+  const { repetitions, intervalDays, easeFactor } = nextSm2Schedule(prev, quality);
 
   const updated: FlashcardProgress = {
     cardId,
@@ -634,6 +653,32 @@ export function importProgressJson(jsonText: string): { ok: boolean; error?: str
     return { ok: true };
   } catch {
     return { ok: false, error: 'Không thể phân tích cú pháp JSON. Hãy kiểm tra lại file backup.' };
+  }
+}
+
+export function downloadProgressBackup(): void {
+  const blob = new Blob([exportProgressJson()], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `ccna-v2-backup-${todayIso()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/** Asks for confirmation, then imports the backup file. Resolves null if the user cancels. */
+export async function importProgressFile(file: File): Promise<{ ok: boolean; error?: string } | null> {
+  if (
+    !window.confirm(
+      'Khôi phục từ file backup sẽ thay thế toàn bộ tiến độ hiện có trên trình duyệt này. Hãy xuất backup trước nếu cần. Tiếp tục?'
+    )
+  ) {
+    return null;
+  }
+  try {
+    return importProgressJson(await file.text());
+  } catch {
+    return { ok: false, error: 'Không đọc được file backup.' };
   }
 }
 
