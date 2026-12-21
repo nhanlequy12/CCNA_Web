@@ -14,7 +14,7 @@
 [![Tests](https://img.shields.io/badge/Unit_Tests-31%2F31_PASS-16a34a?style=for-the-badge&logo=node.js&logoColor=white)](#kiem-thu-va-xay-dung)
 
 <h3>
-  <a href="https://nhanlequy12.github.io/CCNA_Web/">🚀 Mở web học ngay</a>
+  <a href="https://nhanlequy12.github.io/CCNA_Web/">Mở web học ngay</a>
 </h3>
 
 <a href="https://nhanlequy12.github.io/CCNA_Web/roadmap/">Lộ trình</a>
@@ -35,7 +35,7 @@
 
 <img src="./assets/readme/divider-pulse.svg" alt="" width="100%" />
 
-## 💡 Vì sao có web này
+## Vì sao có web này
 
 Mình tự học CCNA 200-301 v2.0 từ con số 0 và chán cảnh nhảy qua lại giữa năm tab PDF, ba trang tra lệnh và một file Excel theo dõi tiến độ. CCNA Bits gom giáo trình, lab, thi thử và sổ tay CLI vào một trang web tĩnh chạy thẳng trên trình duyệt.
 
@@ -44,7 +44,7 @@ Mình tự học CCNA 200-301 v2.0 từ con số 0 và chán cảnh nhảy qua l
 
 <img src="./assets/readme/topology-flow.svg" alt="Gói tin chạy qua PC, Switch 802.1Q, Router NAT/OSPF, ISP và Server" width="100%" />
 
-## 🗺️ Lộ trình học
+## Lộ trình học
 
 Đi đúng đề cương Cisco áp dụng từ **03/02/2027**, thêm **Giai đoạn 0** (6 bài) cho người chưa từng học mạng. Cả 35 bài dẫn nguồn từ Cisco IOS XE Config Guide, Command Reference và IETF RFC, bỏ hẳn nội dung v1.1 đã lỗi thời.
 
@@ -53,7 +53,7 @@ Mình tự học CCNA 200-301 v2.0 từ con số 0 và chán cảnh nhảy qua l
 <img src="./assets/readme/domain-weights.svg" alt="Tỉ trọng 5 Domain của đề CCNA 200-301 v2.0" width="100%" />
 
 <details>
-<summary><b>📋 Xem nội dung từng Domain</b></summary>
+<summary><b>Xem nội dung từng Domain</b></summary>
 <br />
 
 | Khu vực | Tỉ trọng | Nội dung trọng tâm |
@@ -69,12 +69,12 @@ Mình tự học CCNA 200-301 v2.0 từ con số 0 và chán cảnh nhảy qua l
 
 <img src="./assets/readme/divider-pulse.svg" alt="" width="100%" />
 
-## ✨ Bên trong có gì
+## Bên trong có gì
 
 <img src="./assets/readme/feature-grid.svg" alt="Sáu tính năng chính: lab đấu dây 2D và CLI IOS, packet flow từng hop, hub tìm lỗi 6 tầng, thi thử 120 phút, lab AI và Ansible, tra cứu Ctrl+K offline" width="100%" />
 
 <details>
-<summary><b>🔍 Xem chi tiết từng tính năng</b></summary>
+<summary><b>Xem chi tiết từng tính năng</b></summary>
 <br />
 
 - **Mô phỏng đấu dây 2D và CLI Cisco IOS.** 18 kịch bản (17 bài tự chấm + 1 sandbox có 6 preset) kiểm tra cáp Straight/Crossover, Auto-MDIX, Duplex Mismatch, SFP quang, Console, EtherChannel, STP, OSPF, HSRP, PAT, ACL và Port Security. CLI có mode thật (`>`, `#`, `(config)#`, `(config-if)#`), lịch sử `↑/↓`, `Tab`, `?`, gõ tắt kiểu IOS, cùng `show ip route`, `show arp`, `show mac address-table` đọc thẳng từ sơ đồ bạn đang cắm.
@@ -89,7 +89,7 @@ Mình tự học CCNA 200-301 v2.0 từ con số 0 và chán cảnh nhảy qua l
 
 <img src="./assets/readme/terminal-demo.svg" alt="Terminal Cisco IOS XE chạy show ip interface brief và show ip route" width="100%" />
 
-## ⚙️ Kiến trúc và hiệu năng
+## Kiến trúc và hiệu năng
 
 **Astro 5** build dạng MPA tĩnh (48 trang HTML), **React 19 islands** cho phần tương tác, **Tailwind CSS v4** cho giao diện sáng/tối.
 
@@ -97,12 +97,12 @@ Mình tự học CCNA 200-301 v2.0 từ con số 0 và chán cảnh nhảy qua l
 
 | | |
 | --- | --- |
-| ⚡ **Trang nhẹ** | `src/data/exerciseTypes.ts` chỉ `0.37 kB`, nên **38/48 trang** (35 bài học, `/lessons`, `/blueprint`, `/roadmap`) không phải tải ngân hàng câu hỏi. |
-| 📦 **Chia chunk** | `manualChunks` trong `astro.config.mjs`: `extra-practice` (`129 kB`), `quiz-bank-d1-d2` (`153 kB`), `quiz-bank-d3-d5` (`157 kB`), `core-practice` (`189 kB`). Không chunk nào vượt 500 kB. |
-| 📴 **Offline** | Service Worker (`public/sw.js`, cache `ccna-v2-hub-v21`) lưu sẵn các route chính, font `Be Vietnam Pro` / `JetBrains Mono` đã subset và `search-index.json`. |
+| **Trang nhẹ** | `src/data/exerciseTypes.ts` chỉ `0.37 kB`, nên **38/48 trang** (35 bài học, `/lessons`, `/blueprint`, `/roadmap`) không phải tải ngân hàng câu hỏi. |
+| **Chia chunk** | `manualChunks` trong `astro.config.mjs`: `extra-practice` (`129 kB`), `quiz-bank-d1-d2` (`153 kB`), `quiz-bank-d3-d5` (`157 kB`), `core-practice` (`189 kB`). Không chunk nào vượt 500 kB. |
+| **Offline** | Service Worker (`public/sw.js`, cache `ccna-v2-hub-v21`) lưu sẵn các route chính, font `Be Vietnam Pro` / `JetBrains Mono` đã subset và `search-index.json`. |
 
 <details>
-<summary><b>🧭 Xem bản đồ 13 trang chính</b></summary>
+<summary><b>Xem bản đồ 13 trang chính</b></summary>
 <br />
 
 | Đường dẫn | Chức năng |
@@ -125,7 +125,7 @@ Mình tự học CCNA 200-301 v2.0 từ con số 0 và chán cảnh nhảy qua l
 
 <img src="./assets/readme/divider-pulse.svg" alt="" width="100%" />
 
-## 🛠️ Chạy ở máy cá nhân
+## Chạy ở máy cá nhân
 
 Cần Node.js 20+ (CI chạy Node 22).
 
@@ -138,7 +138,7 @@ npm run dev     # mở http://localhost:4321/
 
 <a id="kiem-thu-va-xay-dung"></a>
 
-## ✅ Kiểm thử và xây dựng
+## Kiểm thử và xây dựng
 
 ```bash
 npm run check   # astro sync + tsc --noEmit
@@ -150,7 +150,7 @@ npm run preview # xem thử bản build
 Mỗi lần push lên `main`, GitHub Actions chạy check + test, build rồi deploy lên GitHub Pages.
 
 <details>
-<summary><b>📁 Xem cấu trúc thư mục</b></summary>
+<summary><b>Xem cấu trúc thư mục</b></summary>
 <br />
 
 ```text
@@ -172,7 +172,7 @@ CCNA/
 
 </details>
 
-## 📚 Tác giả và nguồn tham khảo
+## Tác giả và nguồn tham khảo
 
 Phát triển và biên soạn bởi **Nhân Lê** (`nhan.lequy12@gmail.com`). Nội dung đối chiếu từ [Cisco CCNA 200-301 v2.0 Exam Topics](https://learningnetwork.cisco.com/s/ccna-exam-topics), tài liệu cấu hình Cisco IOS XE 17, IETF RFC và chuẩn IEEE 802. Không chứa đề thi dump.
 
@@ -181,5 +181,5 @@ Phát triển và biên soạn bởi **Nhân Lê** (`nhan.lequy12@gmail.com`). N
   <br />
   <sub>CCNA Bits v2.0 · Astro 5, React 19 &amp; Tailwind CSS v4 · Offline-first · Made by Nhân Lê</sub>
   <br />
-  <sub>Nếu web giúp được bạn, cho repo một ⭐ nhé.</sub>
+  <sub>Nếu web giúp được bạn, cho repo một star nhé.</sub>
 </div>
