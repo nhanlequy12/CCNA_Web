@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="Sáu tính năng chính: Lab đấu dây 2D và CLI IOS; Packet Flow từng hop; Hub tìm lỗi 6 tầng; Thi thử 120 phút; AI và Ansible (Domain 5); Tra cứu Ctrl+K offline">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="55%" stop-color="#0d1323"/>
+      <stop offset="100%" stop-color="#091525"/>
+    </linearGradient>
+    <linearGradient id="ulg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="35%" stop-color="#38bdf8"/>
+      <stop offset="70%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#94a3b8" stroke-opacity="0.08"/>
+    </pattern>
+    <clipPath id="outer"><rect width="1200" height="540" rx="20"/></clipPath>
+    <filter id="glow" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="pg" x="-150%" y="-150%" width="400%" height="400%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <path id="cable" d="M90 40 C 130 40 130 66 156 66 S 182 40 222 40"/>
+    <clipPath id="typeClip">
+      <rect x="58" y="14" height="26" width="70">
+        <animate attributeName="width" values="0;0;70;70;0" keyTimes="0;0.05;0.3;0.95;1" dur="6s" repeatCount="indefinite"/>
+      </rect>
+    </clipPath>
+    <style>
+      .sans { font-family: 'Be Vietnam Pro','Segoe UI',system-ui,-apple-system,sans-serif; }
+      .mono { font-family: 'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace; }
+      @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+      .in { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+      @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      .ul { transform-box: fill-box; transform-origin: left center; animation: grow 1.2s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+      /* one card lit at a time: 6 cards x 2s = 12s cycle */
+      @keyframes lit { 0% { opacity: 0; } 3% { opacity: 1; } 15% { opacity: 1; } 19% { opacity: 0; } 100% { opacity: 0; } }
+      .lit { opacity: 0; animation: lit 12s ease-in-out infinite both; }
+      @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+      .led { animation: blink 1.4s ease-in-out infinite; }
+      .caret { animation: blink 1s steps(1) infinite; }
+      @keyframes countdown { 0% { stroke-dashoffset: 0; } 80%, 100% { stroke-dashoffset: 188.5; } }
+      .ring { animation: countdown 6s linear infinite; }
+      @keyframes pop { 0%, 78% { opacity: 0; transform: scale(0.4); } 86% { opacity: 1; transform: scale(1.18); } 92%, 100% { opacity: 1; transform: scale(1); } }
+      .chk { transform-box: fill-box; transform-origin: center; animation: pop 6s ease-out infinite; }
+      @keyframes ping { 0% { opacity: 0.7; transform: scale(1); } 100% { opacity: 0; transform: scale(2.4); } }
+      .ping { transform-box: fill-box; transform-origin: center; animation: ping 2s ease-out infinite; }
+      @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+    </style>
+  </defs>
+
+  <rect width="1200" height="540" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="540" fill="url(#grid)" clip-path="url(#outer)"/>
+  <rect x="0.6" y="0.6" width="1198.8" height="538.8" rx="20" fill="none" stroke="#334155" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="36" y="46" class="mono" font-size="12" font-weight="600" letter-spacing="3" fill="#64748b">TÍNH NĂNG CHÍNH</text>
+  <rect class="ul" x="36" y="56" width="150" height="2" rx="1" fill="url(#ulg)"/>
+  <g>
+    <circle cx="1064" cy="42" r="4" fill="#34d399" fill-opacity="0.25"/>
+    <circle cx="1084" cy="42" r="4" fill="#38bdf8" fill-opacity="0.25"/>
+    <circle cx="1104" cy="42" r="4" fill="#fbbf24" fill-opacity="0.25"/>
+    <circle cx="1124" cy="42" r="4" fill="#818cf8" fill-opacity="0.25"/>
+    <circle cx="1144" cy="42" r="4" fill="#a78bfa" fill-opacity="0.25"/>
+    <circle cx="1164" cy="42" r="4" fill="#f472b6" fill-opacity="0.25"/>
+    <g filter="url(#pg)">
+      <circle class="lit" style="animation-delay:1.4s" cx="1064" cy="42" r="4" fill="#34d399"/>
+      <circle class="lit" style="animation-delay:3.4s" cx="1084" cy="42" r="4" fill="#38bdf8"/>
+      <circle class="lit" style="animation-delay:5.4s" cx="1104" cy="42" r="4" fill="#fbbf24"/>
+      <circle class="lit" style="animation-delay:7.4s" cx="1124" cy="42" r="4" fill="#818cf8"/>
+      <circle class="lit" style="animation-delay:9.4s" cx="1144" cy="42" r="4" fill="#a78bfa"/>
+      <circle class="lit" style="animation-delay:11.4s" cx="1164" cy="42" r="4" fill="#f472b6"/>
+    </g>
+  </g>
+
+  <!-- 1. Lab -->
+  <g transform="translate(36 74)">
+    <g class="in" style="animation-delay:0.15s">
+      <rect width="360" height="210" rx="16" fill="#0f172a" fill-opacity="0.75" stroke="#1e293b"/>
+      <rect class="lit" style="animation-delay:1.4s" x="0.8" y="0.8" width="358.4" height="208.4" rx="16" fill="#34d399" fill-opacity="0.04" stroke="#34d399" stroke-width="1.6" filter="url(#glow)"/>
+      <rect x="16" y="16" width="328" height="92" rx="12" fill="#020617" fill-opacity="0.55" stroke="#1e293b"/>
+      <g transform="translate(24 22)">
+        <rect x="14" y="18" width="78" height="44" rx="8" fill="#0f172a" stroke="#334155"/>
+        <rect x="84" y="34" width="6" height="12" rx="1.5" fill="#334155"/>
+        <text x="28" y="45" class="mono" font-size="11" font-weight="600" fill="#cbd5e1">SW1</text>
+        <circle class="led" cx="80" cy="27" r="3" fill="#34d399"/>
+        <rect x="220" y="18" width="78" height="44" rx="8" fill="#0f172a" stroke="#334155"/>
+        <rect x="222" y="34" width="6" height="12" rx="1.5" fill="#334155"/>
+        <text x="240" y="45" class="mono" font-size="11" font-weight="600" fill="#cbd5e1">R1</text>
+        <circle class="led" style="animation-delay:0.7s" cx="288" cy="27" r="3" fill="#34d399"/>
+        <use href="#cable" fill="none" stroke="#34d399" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+        <circle r="4" fill="#34d399" filter="url(#pg)">
+          <animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#cable"/></animateMotion>
+        </circle>
+        <text x="156" y="84" class="mono" font-size="9.5" fill="#64748b" text-anchor="middle">Gi0/1 ↔ Gi0/0 · up/up</text>
+      </g>
+      <text x="24" y="140" class="sans" font-size="17" font-weight="700" fill="#e2e8f0">Lab đấu dây 2D + CLI IOS</text>
+      <text x="24" y="166" class="sans" font-size="13" fill="#94a3b8"><tspan x="24">18 kịch bản, cáp thẳng/chéo/quang/</tspan><tspan x="24" dy="19">console, CLI có mode thật.</tspan></text>
+    </g>
+  </g>
+
+  <!-- 2. Packet Flow -->
+  <g transform="translate(420 74)">
+    <g class="in" style="animation-delay:0.3s">
+      <rect width="360" height="210" rx="16" fill="#0f172a" fill-opacity="0.75" stroke="#1e293b"/>
+      <rect class="lit" style="animation-delay:3.4s" x="0.8" y="0.8" width="358.4" height="208.4" rx="16" fill="#38bdf8" fill-opacity="0.04" stroke="#38bdf8" stroke-width="1.6" filter="url(#glow)"/>
+      <rect x="16" y="16" width="328" height="92" rx="12" fill="#020617" fill-opacity="0.55" stroke="#1e293b"/>
+      <g transform="translate(24 22)">
+        <line x1="30" y1="22" x2="270" y2="22" stroke="#334155" stroke-width="2"/>
+        <g fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="1.5">
+          <circle cx="30" cy="22" r="10"/><circle cx="110" cy="22" r="10"/>
+          <circle cx="190" cy="22" r="10"/><circle cx="270" cy="22" r="10"/>
+        </g>
+        <g class="mono" font-size="9" fill="#64748b" text-anchor="middle">
+          <text x="30" y="46">PC</text><text x="110" y="46">R1</text>
+          <text x="190" y="46">R2</text><text x="270" y="46">SRV</text>
+        </g>
+        <rect x="-6" y="-6" width="12" height="12" rx="2" fill="#38bdf8" filter="url(#pg)">
+          <animateTransform attributeName="transform" type="translate" values="30 22;30 22;110 22;110 22;190 22;190 22;270 22;270 22" keyTimes="0;0.15;0.3;0.45;0.6;0.75;0.9;1" dur="4.5s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;1;1;1;1;1;1;0" keyTimes="0;0.15;0.3;0.45;0.6;0.75;0.9;1" dur="4.5s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="36" y="56" width="240" height="22" rx="6" fill="#0b1220" stroke="#1e293b"/>
+        <rect x="40" y="60" width="114" height="14" rx="3" fill="#38bdf8" fill-opacity="0.25">
+          <animate attributeName="fill-opacity" values="0.2;0.2;0.85;0.2;0.2;0.85;0.2;0.2;0.85;0.2" keyTimes="0;0.28;0.31;0.4;0.58;0.61;0.7;0.88;0.91;1" dur="4.5s" repeatCount="indefinite"/>
+        </rect>
+        <rect x="158" y="60" width="114" height="14" rx="3" fill="#1e293b"/>
+        <text x="97" y="70.5" class="mono" font-size="9.5" fill="#e2e8f0" text-anchor="middle">MAC ↻ mỗi hop</text>
+        <text x="215" y="70.5" class="mono" font-size="9.5" fill="#94a3b8" text-anchor="middle">IP giữ nguyên</text>
+      </g>
+      <text x="24" y="140" class="sans" font-size="17" font-weight="700" fill="#e2e8f0">Packet Flow từng hop</text>
+      <text x="24" y="166" class="sans" font-size="13" fill="#94a3b8"><tspan x="24">Xem header đổi MAC, giữ IP qua từng</tspan><tspan x="24" dy="19">router, tốc độ 0.5x–2x.</tspan></text>
+    </g>
+  </g>
+
+  <!-- 3. Troubleshooting hub -->
+  <g transform="translate(804 74)">
+    <g class="in" style="animation-delay:0.45s">
+      <rect width="360" height="210" rx="16" fill="#0f172a" fill-opacity="0.75" stroke="#1e293b"/>
+      <rect class="lit" style="animation-delay:5.4s" x="0.8" y="0.8" width="358.4" height="208.4" rx="16" fill="#fbbf24" fill-opacity="0.04" stroke="#fbbf24" stroke-width="1.6" filter="url(#glow)"/>
+      <rect x="16" y="16" width="328" height="92" rx="12" fill="#020617" fill-opacity="0.55" stroke="#1e293b"/>
+      <g transform="translate(24 22)">
+        <g fill="#1e293b">
+          <rect x="44" y="66" width="230" height="9" rx="3"/><rect x="44" y="54" width="230" height="9" rx="3"/>
+          <rect x="44" y="42" width="230" height="9" rx="3"/><rect x="44" y="30" width="230" height="9" rx="3"/>
+          <rect x="44" y="18" width="230" height="9" rx="3"/><rect x="44" y="6" width="230" height="9" rx="3"/>
+        </g>
+        <rect x="44" y="42" width="230" height="9" rx="3" fill="#fbbf24" fill-opacity="0.55" opacity="0">
+          <animate attributeName="fill" values="#fbbf24;#fbbf24;#fbbf24;#fbbf24;#34d399;#34d399;#34d399" keyTimes="0;0.17;0.2;0.66;0.7;0.95;1" dur="6s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0;0;1;1;1;1;0" keyTimes="0;0.17;0.2;0.66;0.7;0.95;1" dur="6s" repeatCount="indefinite"/>
+        </rect>
+        <g class="mono" font-size="8.5" fill="#64748b">
+          <text x="18" y="74">L1</text><text x="18" y="62">L2</text><text x="18" y="50">L3</text>
+          <text x="18" y="38">L4</text><text x="18" y="26">L5</text><text x="18" y="14">L6</text>
+        </g>
+        <g class="mono" font-size="8" fill="#cbd5e1">
+          <text x="52" y="73.5">cáp / port</text><text x="52" y="61.5">VLAN / STP</text><text x="52" y="49.5">IP / ARP / route</text>
+          <text x="52" y="37.5">ACL / NAT</text><text x="52" y="25.5">dịch vụ</text><text x="52" y="13.5">NetOps</text>
+        </g>
+        <line x1="36" y1="0" x2="282" y2="0" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-opacity="0.85" filter="url(#pg)">
+          <animateTransform attributeName="transform" type="translate" values="0 79;0 1" dur="3s" repeatCount="indefinite"/>
+        </line>
+      </g>
+      <text x="24" y="140" class="sans" font-size="17" font-weight="700" fill="#e2e8f0">Hub tìm lỗi 6 tầng</text>
+      <text x="24" y="166" class="sans" font-size="13" fill="#94a3b8"><tspan x="24">42 tình huống đọc output show,</tspan><tspan x="24" dy="19">từ cáp lên NetOps.</tspan></text>
+    </g>
+  </g>
+
+  <!-- 4. Exam -->
+  <g transform="translate(36 304)">
+    <g class="in" style="animation-delay:0.6s">
+      <rect width="360" height="210" rx="16" fill="#0f172a" fill-opacity="0.75" stroke="#1e293b"/>
+      <rect class="lit" style="animation-delay:7.4s" x="0.8" y="0.8" width="358.4" height="208.4" rx="16" fill="#818cf8" fill-opacity="0.04" stroke="#818cf8" stroke-width="1.6" filter="url(#glow)"/>
+      <rect x="16" y="16" width="328" height="92" rx="12" fill="#020617" fill-opacity="0.55" stroke="#1e293b"/>
+      <g transform="translate(24 22)">
+        <circle cx="156" cy="40" r="30" fill="none" stroke="#1e293b" stroke-width="6"/>
+        <circle class="ring" cx="156" cy="40" r="30" fill="none" stroke="#818cf8" stroke-width="6" stroke-linecap="round" stroke-dasharray="188.5" transform="rotate(-90 156 40)"/>
+        <path class="chk" d="M143 40 l9 9 l17 -18" fill="none" stroke="#34d399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="108" y="44" class="mono" font-size="12" font-weight="600" fill="#c7d2fe" text-anchor="end">120:00</text>
+        <text x="204" y="44" class="mono" font-size="11" fill="#64748b">100 câu</text>
+      </g>
+      <text x="24" y="140" class="sans" font-size="17" font-weight="700" fill="#e2e8f0">Thi thử 120 phút</text>
+      <text x="24" y="166" class="sans" font-size="13" fill="#94a3b8"><tspan x="24">100/60/30/20 câu, Multi-Select,</tspan><tspan x="24" dy="19">ôn lại câu sai.</tspan></text>
+    </g>
+  </g>
+
+  <!-- 5. AI & Ansible -->
+  <g transform="translate(420 304)">
+    <g class="in" style="animation-delay:0.75s">
+      <rect width="360" height="210" rx="16" fill="#0f172a" fill-opacity="0.75" stroke="#1e293b"/>
+      <rect class="lit" style="animation-delay:9.4s" x="0.8" y="0.8" width="358.4" height="208.4" rx="16" fill="#a78bfa" fill-opacity="0.04" stroke="#a78bfa" stroke-width="1.6" filter="url(#glow)"/>
+      <rect x="16" y="16" width="328" height="92" rx="12" fill="#020617" fill-opacity="0.55" stroke="#1e293b"/>
+      <g transform="translate(24 22)">
+        <circle cx="156" cy="40" r="28" fill="none" stroke="#334155" stroke-width="1.5" stroke-dasharray="3 4"/>
+        <g fill="#0f172a" stroke="#a78bfa" stroke-width="1.5">
+          <circle cx="156" cy="12" r="5"/><circle cx="184" cy="40" r="5"/>
+          <circle cx="156" cy="68" r="5"/><circle cx="128" cy="40" r="5"/>
+        </g>
+        <circle cx="156" cy="12" r="5" fill="#a78bfa" filter="url(#pg)">
+          <animateTransform attributeName="transform" type="rotate" from="0 156 40" to="360 156 40" dur="4s" repeatCount="indefinite"/>
+        </circle>
+        <text x="156" y="45" class="mono" font-size="14" font-weight="700" fill="#c4b5fd" text-anchor="middle">AI</text>
+        <rect x="28" y="30" width="72" height="20" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-opacity="0.5"/>
+        <text x="64" y="43.5" class="mono" font-size="10" fill="#c4b5fd" text-anchor="middle">HITL ✓</text>
+        <rect x="212" y="30" width="80" height="20" rx="10" fill="#052e2b" stroke="#34d399" stroke-opacity="0.7"/>
+        <text class="mono led" x="252" y="43.5" font-size="10" fill="#34d399" text-anchor="middle">changed=0</text>
+      </g>
+      <text x="24" y="140" class="sans" font-size="17" font-weight="700" fill="#e2e8f0">AI &amp; Ansible (Domain 5)</text>
+      <text x="24" y="166" class="sans" font-size="13" fill="#94a3b8"><tspan x="24">Vòng lặp Agentic AI có duyệt HITL,</tspan><tspan x="24" dy="19">playbook changed=0.</tspan></text>
+    </g>
+  </g>
+
+  <!-- 6. Search -->
+  <g transform="translate(804 304)">
+    <g class="in" style="animation-delay:0.9s">
+      <rect width="360" height="210" rx="16" fill="#0f172a" fill-opacity="0.75" stroke="#1e293b"/>
+      <rect class="lit" style="animation-delay:11.4s" x="0.8" y="0.8" width="358.4" height="208.4" rx="16" fill="#f472b6" fill-opacity="0.04" stroke="#f472b6" stroke-width="1.6" filter="url(#glow)"/>
+      <rect x="16" y="16" width="328" height="92" rx="12" fill="#020617" fill-opacity="0.55" stroke="#1e293b"/>
+      <g transform="translate(24 22)">
+        <rect x="20" y="10" width="272" height="34" rx="10" fill="#0b1220" stroke="#334155"/>
+        <circle class="ping" cx="40" cy="27" r="6" fill="none" stroke="#f472b6" stroke-opacity="0.35" stroke-width="1.5"/>
+        <circle cx="40" cy="27" r="6" fill="none" stroke="#f472b6" stroke-width="2"/>
+        <line x1="44.5" y1="31.5" x2="49" y2="36" stroke="#f472b6" stroke-width="2" stroke-linecap="round"/>
+        <text x="60" y="32" class="mono" font-size="13" fill="#cbd5e1" clip-path="url(#typeClip)">bitwwise</text>
+        <line x1="58" y1="27.5" x2="124" y2="27.5" stroke="#f87171" stroke-width="1.6" stroke-dasharray="66" stroke-dashoffset="0">
+          <animate attributeName="stroke-dashoffset" values="66;66;0;0;66" keyTimes="0;0.36;0.44;0.95;1" dur="6s" repeatCount="indefinite"/>
+        </line>
+        <text x="132" y="32" class="mono" font-size="13" font-weight="600" fill="#f472b6">→ bitwise<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.48;0.56;0.95;1" dur="6s" repeatCount="indefinite"/></text>
+        <rect class="caret" x="210" y="19" width="1.5" height="16" fill="#f472b6"/>
+        <rect x="64" y="56" width="36" height="20" rx="4" fill="#1e293b" stroke="#475569"/>
+        <rect x="104" y="56" width="20" height="20" rx="4" fill="#1e293b" stroke="#475569"/>
+        <g class="mono" font-size="10" fill="#e2e8f0" text-anchor="middle">
+          <text x="82" y="69.5">Ctrl</text><text x="114" y="69.5">K</text>
+        </g>
+        <text x="136" y="69.5" class="mono" font-size="10" fill="#64748b">569 mục · offline</text>
+      </g>
+      <text x="24" y="140" class="sans" font-size="17" font-weight="700" fill="#e2e8f0">Tra cứu Ctrl+K offline</text>
+      <text x="24" y="166" class="sans" font-size="13" fill="#94a3b8"><tspan x="24">Tìm không dấu, tự sửa lỗi gõ</tspan><tspan x="24" dy="19">trên 569 mục.</tspan></text>
+    </g>
+  </g>
+</svg>

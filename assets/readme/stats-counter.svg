@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 210" width="1200" height="210" role="img" aria-label="CCNA Bits v2.0: 35 bài học, 241 câu thi thử, 18 lab đấu dây 2D, 42 case tìm lỗi, 127 flashcard SM-2, 168 thuật ngữ">
+<defs>
+<linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#07090f"/><stop offset="55%" stop-color="#0d1323"/><stop offset="100%" stop-color="#091525"/></linearGradient>
+<linearGradient id="sw" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="50%" stop-color="#fff" stop-opacity=".07"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#94a3b8" stroke-width=".6" opacity=".08"/></pattern>
+<clipPath id="card"><rect width="1200" height="210" rx="18"/></clipPath>
+<clipPath id="w0"><rect x="27" y="76" width="176" height="52"/></clipPath><clipPath id="w1"><rect x="221" y="76" width="176" height="52"/></clipPath><clipPath id="w2"><rect x="415" y="76" width="176" height="52"/></clipPath><clipPath id="w3"><rect x="609" y="76" width="176" height="52"/></clipPath><clipPath id="w4"><rect x="803" y="76" width="176" height="52"/></clipPath><clipPath id="w5"><rect x="997" y="76" width="176" height="52"/></clipPath>
+<style>
+.sans { font-family: 'Be Vietnam Pro','Segoe UI',system-ui,-apple-system,sans-serif; }
+.mono { font-family: 'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace; }
+.num { font-size: 52px; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.lab { font-size: 14px; fill: #cbd5e1; text-anchor: middle; }
+.tile { animation: tile 9s ease-out infinite both; }
+.bar { transform-box: fill-box; transform-origin: left center; animation: bar 9s linear infinite both; }
+.sweep { animation: sweep 9s ease-in-out infinite both; }
+@keyframes tile { 0% { opacity: 0; transform: translateY(14px); } 7%,90% { opacity: 1; transform: translateY(0); } 96%,100% { opacity: 0; transform: translateY(0); } }
+@keyframes bar { 0%,6% { transform: scaleX(0); animation-timing-function: cubic-bezier(.16,1,.3,1); } 28%,100% { transform: scaleX(1); } }
+@keyframes sweep { 0%,28% { transform: translateX(0); } 50%,100% { transform: translateX(1700px); } }
+@keyframes r1{0%,4%{transform:translateY(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}26%,96%{transform:translateY(-60px)}97%,100%{transform:translateY(0)}}
+@keyframes r2{0%,4%{transform:translateY(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}26%,96%{transform:translateY(-120px)}97%,100%{transform:translateY(0)}}
+@keyframes r3{0%,4%{transform:translateY(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}26%,96%{transform:translateY(-180px)}97%,100%{transform:translateY(0)}}
+@keyframes r4{0%,4%{transform:translateY(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}26%,96%{transform:translateY(-240px)}97%,100%{transform:translateY(0)}}
+@keyframes r6{0%,4%{transform:translateY(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}26%,96%{transform:translateY(-360px)}97%,100%{transform:translateY(0)}}
+@keyframes r11{0%,4%{transform:translateY(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}26%,96%{transform:translateY(-660px)}97%,100%{transform:translateY(0)}}
+@keyframes r12{0%,4%{transform:translateY(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}26%,96%{transform:translateY(-720px)}97%,100%{transform:translateY(0)}}
+@keyframes r15{0%,4%{transform:translateY(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}26%,96%{transform:translateY(-900px)}97%,100%{transform:translateY(0)}}
+@keyframes r17{0%,4%{transform:translateY(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}26%,96%{transform:translateY(-1020px)}97%,100%{transform:translateY(0)}}
+@keyframes r18{0%,4%{transform:translateY(0);animation-timing-function:cubic-bezier(.16,1,.3,1)}26%,96%{transform:translateY(-1080px)}97%,100%{transform:translateY(0)}}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</defs>
+<rect width="1200" height="210" rx="18" fill="url(#bg)"/>
+<rect width="1200" height="210" fill="url(#grid)" clip-path="url(#card)"/>
+<text x="27" y="30" class="mono" font-size="12" fill="#94a3b8">CCNA Bits v2.0 · số liệu thật trong repo</text>
+<g class="tile" style="animation-delay:0.00s">
+<rect x="27" y="46" width="176" height="142" rx="14" fill="#0f172a" fill-opacity=".7" stroke="#1e293b"/>
+<rect x="45" y="46" width="140" height="2" rx="1" fill="#60a5fa" opacity=".55"/>
+<g clip-path="url(#w0)" class="mono num" fill="#60a5fa">
+<g transform="translate(0 -180)" style="animation:r3 9s linear 0.08s infinite both"><text x="99" y="120">0</text><text x="99" y="180">1</text><text x="99" y="240">2</text><text x="99" y="300">3</text></g>
+<g transform="translate(0 -900)" style="animation:r15 9s linear 0.00s infinite both"><text x="131" y="120">0</text><text x="131" y="180">1</text><text x="131" y="240">2</text><text x="131" y="300">3</text><text x="131" y="360">4</text><text x="131" y="420">5</text><text x="131" y="480">6</text><text x="131" y="540">7</text><text x="131" y="600">8</text><text x="131" y="660">9</text><text x="131" y="720">0</text><text x="131" y="780">1</text><text x="131" y="840">2</text><text x="131" y="900">3</text><text x="131" y="960">4</text><text x="131" y="1020">5</text></g>
+</g>
+<text x="115" y="154" class="sans lab">bài học</text>
+<rect x="45" y="168" width="140" height="4" rx="2" fill="#1e293b"/>
+<rect x="45" y="168" width="140" height="4" rx="2" fill="#60a5fa" class="bar" style="animation-delay:0.10s"/>
+</g>
+<g class="tile" style="animation-delay:0.15s">
+<rect x="221" y="46" width="176" height="142" rx="14" fill="#0f172a" fill-opacity=".7" stroke="#1e293b"/>
+<rect x="239" y="46" width="140" height="2" rx="1" fill="#818cf8" opacity=".55"/>
+<g clip-path="url(#w1)" class="mono num" fill="#818cf8">
+<g transform="translate(0 -120)" style="animation:r2 9s linear 0.31s infinite both"><text x="277" y="120">0</text><text x="277" y="180">1</text><text x="277" y="240">2</text></g>
+<g transform="translate(0 -240)" style="animation:r4 9s linear 0.23s infinite both"><text x="309" y="120">0</text><text x="309" y="180">1</text><text x="309" y="240">2</text><text x="309" y="300">3</text><text x="309" y="360">4</text></g>
+<g transform="translate(0 -660)" style="animation:r11 9s linear 0.15s infinite both"><text x="341" y="120">0</text><text x="341" y="180">1</text><text x="341" y="240">2</text><text x="341" y="300">3</text><text x="341" y="360">4</text><text x="341" y="420">5</text><text x="341" y="480">6</text><text x="341" y="540">7</text><text x="341" y="600">8</text><text x="341" y="660">9</text><text x="341" y="720">0</text><text x="341" y="780">1</text></g>
+</g>
+<text x="309" y="154" class="sans lab">câu thi thử</text>
+<rect x="239" y="168" width="140" height="4" rx="2" fill="#1e293b"/>
+<rect x="239" y="168" width="140" height="4" rx="2" fill="#818cf8" class="bar" style="animation-delay:0.25s"/>
+</g>
+<g class="tile" style="animation-delay:0.30s">
+<rect x="415" y="46" width="176" height="142" rx="14" fill="#0f172a" fill-opacity=".7" stroke="#1e293b"/>
+<rect x="433" y="46" width="140" height="2" rx="1" fill="#34d399" opacity=".55"/>
+<g clip-path="url(#w2)" class="mono num" fill="#34d399">
+<g transform="translate(0 -60)" style="animation:r1 9s linear 0.38s infinite both"><text x="487" y="120">0</text><text x="487" y="180">1</text></g>
+<g transform="translate(0 -1080)" style="animation:r18 9s linear 0.30s infinite both"><text x="519" y="120">0</text><text x="519" y="180">1</text><text x="519" y="240">2</text><text x="519" y="300">3</text><text x="519" y="360">4</text><text x="519" y="420">5</text><text x="519" y="480">6</text><text x="519" y="540">7</text><text x="519" y="600">8</text><text x="519" y="660">9</text><text x="519" y="720">0</text><text x="519" y="780">1</text><text x="519" y="840">2</text><text x="519" y="900">3</text><text x="519" y="960">4</text><text x="519" y="1020">5</text><text x="519" y="1080">6</text><text x="519" y="1140">7</text><text x="519" y="1200">8</text></g>
+</g>
+<text x="503" y="154" class="sans lab">lab đấu dây 2D</text>
+<rect x="433" y="168" width="140" height="4" rx="2" fill="#1e293b"/>
+<rect x="433" y="168" width="140" height="4" rx="2" fill="#34d399" class="bar" style="animation-delay:0.40s"/>
+</g>
+<g class="tile" style="animation-delay:0.45s">
+<rect x="609" y="46" width="176" height="142" rx="14" fill="#0f172a" fill-opacity=".7" stroke="#1e293b"/>
+<rect x="627" y="46" width="140" height="2" rx="1" fill="#fbbf24" opacity=".55"/>
+<g clip-path="url(#w3)" class="mono num" fill="#fbbf24">
+<g transform="translate(0 -240)" style="animation:r4 9s linear 0.53s infinite both"><text x="681" y="120">0</text><text x="681" y="180">1</text><text x="681" y="240">2</text><text x="681" y="300">3</text><text x="681" y="360">4</text></g>
+<g transform="translate(0 -720)" style="animation:r12 9s linear 0.45s infinite both"><text x="713" y="120">0</text><text x="713" y="180">1</text><text x="713" y="240">2</text><text x="713" y="300">3</text><text x="713" y="360">4</text><text x="713" y="420">5</text><text x="713" y="480">6</text><text x="713" y="540">7</text><text x="713" y="600">8</text><text x="713" y="660">9</text><text x="713" y="720">0</text><text x="713" y="780">1</text><text x="713" y="840">2</text></g>
+</g>
+<text x="697" y="154" class="sans lab">case tìm lỗi</text>
+<rect x="627" y="168" width="140" height="4" rx="2" fill="#1e293b"/>
+<rect x="627" y="168" width="140" height="4" rx="2" fill="#fbbf24" class="bar" style="animation-delay:0.55s"/>
+</g>
+<g class="tile" style="animation-delay:0.60s">
+<rect x="803" y="46" width="176" height="142" rx="14" fill="#0f172a" fill-opacity=".7" stroke="#1e293b"/>
+<rect x="821" y="46" width="140" height="2" rx="1" fill="#22d3ee" opacity=".55"/>
+<g clip-path="url(#w4)" class="mono num" fill="#22d3ee">
+<g transform="translate(0 -60)" style="animation:r1 9s linear 0.76s infinite both"><text x="859" y="120">0</text><text x="859" y="180">1</text></g>
+<g transform="translate(0 -120)" style="animation:r2 9s linear 0.68s infinite both"><text x="891" y="120">0</text><text x="891" y="180">1</text><text x="891" y="240">2</text></g>
+<g transform="translate(0 -1020)" style="animation:r17 9s linear 0.60s infinite both"><text x="923" y="120">0</text><text x="923" y="180">1</text><text x="923" y="240">2</text><text x="923" y="300">3</text><text x="923" y="360">4</text><text x="923" y="420">5</text><text x="923" y="480">6</text><text x="923" y="540">7</text><text x="923" y="600">8</text><text x="923" y="660">9</text><text x="923" y="720">0</text><text x="923" y="780">1</text><text x="923" y="840">2</text><text x="923" y="900">3</text><text x="923" y="960">4</text><text x="923" y="1020">5</text><text x="923" y="1080">6</text><text x="923" y="1140">7</text></g>
+</g>
+<text x="891" y="154" class="sans lab">flashcard SM-2</text>
+<rect x="821" y="168" width="140" height="4" rx="2" fill="#1e293b"/>
+<rect x="821" y="168" width="140" height="4" rx="2" fill="#22d3ee" class="bar" style="animation-delay:0.70s"/>
+</g>
+<g class="tile" style="animation-delay:0.75s">
+<rect x="997" y="46" width="176" height="142" rx="14" fill="#0f172a" fill-opacity=".7" stroke="#1e293b"/>
+<rect x="1015" y="46" width="140" height="2" rx="1" fill="#f472b6" opacity=".55"/>
+<g clip-path="url(#w5)" class="mono num" fill="#f472b6">
+<g transform="translate(0 -60)" style="animation:r1 9s linear 0.91s infinite both"><text x="1053" y="120">0</text><text x="1053" y="180">1</text></g>
+<g transform="translate(0 -360)" style="animation:r6 9s linear 0.83s infinite both"><text x="1085" y="120">0</text><text x="1085" y="180">1</text><text x="1085" y="240">2</text><text x="1085" y="300">3</text><text x="1085" y="360">4</text><text x="1085" y="420">5</text><text x="1085" y="480">6</text></g>
+<g transform="translate(0 -1080)" style="animation:r18 9s linear 0.75s infinite both"><text x="1117" y="120">0</text><text x="1117" y="180">1</text><text x="1117" y="240">2</text><text x="1117" y="300">3</text><text x="1117" y="360">4</text><text x="1117" y="420">5</text><text x="1117" y="480">6</text><text x="1117" y="540">7</text><text x="1117" y="600">8</text><text x="1117" y="660">9</text><text x="1117" y="720">0</text><text x="1117" y="780">1</text><text x="1117" y="840">2</text><text x="1117" y="900">3</text><text x="1117" y="960">4</text><text x="1117" y="1020">5</text><text x="1117" y="1080">6</text><text x="1117" y="1140">7</text><text x="1117" y="1200">8</text></g>
+</g>
+<text x="1085" y="154" class="sans lab">thuật ngữ</text>
+<rect x="1015" y="168" width="140" height="4" rx="2" fill="#1e293b"/>
+<rect x="1015" y="168" width="140" height="4" rx="2" fill="#f472b6" class="bar" style="animation-delay:0.85s"/>
+</g>
+<g clip-path="url(#card)"><g transform="skewX(-20)"><rect class="sweep" x="-420" y="-60" width="260" height="330" fill="url(#sw)"/></g></g>
+<rect x=".6" y=".6" width="1198.8" height="208.8" rx="18" fill="none" stroke="#334155" stroke-width="1.2"/>
+</svg>

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="Lộ trình học CCNA 200-301 v2.0: một gói tin đi dọc đường cáp qua Giai đoạn 0 Nền tảng (6 bài), D1 Hạ tầng và Kết nối 25%, D2 Chuyển mạch 25%, D3 Định tuyến IP 20%, D4 Dịch vụ và Bảo mật 20%, D5 AI và Vận hành 10%, Thi thử 120 phút 100 câu, rồi tới PASS 200-301 v2.0">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07090f"/>
+      <stop offset="55%" stop-color="#0d1323"/>
+      <stop offset="100%" stop-color="#091525"/>
+    </linearGradient>
+    <linearGradient id="lit" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="1105" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#818cf8"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#94a3b8" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-10%" y="-60%" width="120%" height="220%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="6"/>
+    </filter>
+    <path id="cable" d="M 90 158 C 140 132 185 132 235 158 C 285 184 330 184 380 158 C 430 132 475 132 525 158 C 575 184 620 184 670 158 C 720 132 765 132 815 158 C 865 184 910 184 960 158 C 1010 132 1055 132 1105 158"/>
+    <style>
+      .sans { font-family: 'Be Vietnam Pro','Segoe UI',system-ui,-apple-system,sans-serif; }
+      .mono { font-family: 'JetBrains Mono','Cascadia Code',Consolas,ui-monospace,monospace; }
+      /* every timed piece shares the 10s cycle; node i lights at --d = 8.4s * i/7, when the packet arrives */
+      .trail { stroke-dasharray: 1 2; animation: trail 10s linear infinite; }
+      @keyframes trail { 0% { stroke-dashoffset: 1; opacity: 1; } 84% { stroke-dashoffset: 0; opacity: 1; } 90% { opacity: 1; } 98%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+      .h { opacity: 0.2; animation: lit 10s linear infinite; animation-delay: var(--d); }
+      @keyframes lit { 0% { opacity: 1; } 3% { opacity: 1; } 28% { opacity: 0.2; } 100% { opacity: 0.2; } }
+      .pulse, .burst { transform-box: fill-box; transform-origin: center; }
+      .pulse { stroke-opacity: 0.55; animation: pulse 2s ease-out infinite; }
+      @keyframes pulse { 0% { transform: scale(1); stroke-opacity: 0.7; } 100% { transform: scale(1.55); stroke-opacity: 0; } }
+      .burst { opacity: 0; animation: burst 10s ease-out infinite; animation-delay: var(--d); }
+      @keyframes burst { 0% { opacity: 0; transform: scale(0.6); } 2% { opacity: 1; } 12% { opacity: 0; transform: scale(1.35); } 100% { opacity: 0; transform: scale(1.35); } }
+      @media (prefers-reduced-motion: reduce) {
+        * { animation: none !important; }
+        .h { opacity: 0.55; }
+        .packet { display: none; }
+      }
+    </style>
+  </defs>
+
+  <rect width="1200" height="280" rx="20" fill="url(#bg)"/>
+  <rect width="1200" height="280" rx="20" fill="url(#grid)"/>
+  <rect x="0.6" y="0.6" width="1198.8" height="278.8" rx="20" fill="none" stroke="#334155" stroke-width="1.2"/>
+
+  <text x="36" y="42" class="sans" font-size="16" font-weight="600" fill="#e2e8f0">Lộ trình học · Giai đoạn 0 → Domain 5 → Thi thử</text>
+  <text x="1164" y="42" class="mono" font-size="12" fill="#7c8ba1" text-anchor="end">35 bài · tự chọn tốc độ</text>
+
+  <use href="#cable" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+  <path class="trail" d="M 90 158 C 140 132 185 132 235 158 C 285 184 330 184 380 158 C 430 132 475 132 525 158 C 575 184 620 184 670 158 C 720 132 765 132 815 158 C 865 184 910 184 960 158 C 1010 132 1055 132 1105 158" pathLength="1" fill="none" stroke="url(#lit)" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+
+  <g style="--d:0.0s">
+    <circle class="h" cx="90" cy="158" r="27" fill="#94a3b8" filter="url(#soft)"/>
+    <circle cx="90" cy="158" r="18" fill="#0f172a" stroke="#94a3b8" stroke-width="2.2"/>
+    <circle class="h" cx="90" cy="158" r="15" fill="#94a3b8" fill-opacity="0.28"/>
+    <text x="90" y="161.6" class="mono" font-size="10" font-weight="700" fill="#94a3b8" text-anchor="middle">GĐ 0</text>
+    <text x="90" y="102" class="sans" font-size="13.5" font-weight="600" fill="#e2e8f0" text-anchor="middle">Nền tảng</text>
+    <text x="90" y="118" class="mono" font-size="11" fill="#7c8ba1" text-anchor="middle">6 bài</text>
+  </g>
+  <g style="--d:1.2s">
+    <circle class="h" cx="235" cy="158" r="27" fill="#60a5fa" filter="url(#soft)"/>
+    <circle cx="235" cy="158" r="18" fill="#0f172a" stroke="#60a5fa" stroke-width="2.2"/>
+    <circle class="h" cx="235" cy="158" r="15" fill="#60a5fa" fill-opacity="0.28"/>
+    <text x="235" y="162.1" class="mono" font-size="11.5" font-weight="700" fill="#60a5fa" text-anchor="middle">D1</text>
+    <text x="235" y="208" class="sans" font-size="13.5" font-weight="600" fill="#e2e8f0" text-anchor="middle">Hạ tầng &amp; Kết nối</text>
+    <text x="235" y="224" class="mono" font-size="11" fill="#7c8ba1" text-anchor="middle">25%</text>
+  </g>
+  <g style="--d:2.4s">
+    <circle class="h" cx="380" cy="158" r="27" fill="#a78bfa" filter="url(#soft)"/>
+    <circle cx="380" cy="158" r="18" fill="#0f172a" stroke="#a78bfa" stroke-width="2.2"/>
+    <circle class="h" cx="380" cy="158" r="15" fill="#a78bfa" fill-opacity="0.28"/>
+    <text x="380" y="162.1" class="mono" font-size="11.5" font-weight="700" fill="#a78bfa" text-anchor="middle">D2</text>
+    <text x="380" y="102" class="sans" font-size="13.5" font-weight="600" fill="#e2e8f0" text-anchor="middle">Chuyển mạch</text>
+    <text x="380" y="118" class="mono" font-size="11" fill="#7c8ba1" text-anchor="middle">25%</text>
+  </g>
+  <g style="--d:3.6s">
+    <circle class="h" cx="525" cy="158" r="27" fill="#34d399" filter="url(#soft)"/>
+    <circle cx="525" cy="158" r="18" fill="#0f172a" stroke="#34d399" stroke-width="2.2"/>
+    <circle class="h" cx="525" cy="158" r="15" fill="#34d399" fill-opacity="0.28"/>
+    <text x="525" y="162.1" class="mono" font-size="11.5" font-weight="700" fill="#34d399" text-anchor="middle">D3</text>
+    <text x="525" y="208" class="sans" font-size="13.5" font-weight="600" fill="#e2e8f0" text-anchor="middle">Định tuyến IP</text>
+    <text x="525" y="224" class="mono" font-size="11" fill="#7c8ba1" text-anchor="middle">20%</text>
+  </g>
+  <g style="--d:4.8s">
+    <circle class="h" cx="670" cy="158" r="27" fill="#fbbf24" filter="url(#soft)"/>
+    <circle cx="670" cy="158" r="18" fill="#0f172a" stroke="#fbbf24" stroke-width="2.2"/>
+    <circle class="h" cx="670" cy="158" r="15" fill="#fbbf24" fill-opacity="0.28"/>
+    <text x="670" y="162.1" class="mono" font-size="11.5" font-weight="700" fill="#fbbf24" text-anchor="middle">D4</text>
+    <text x="670" y="102" class="sans" font-size="13.5" font-weight="600" fill="#e2e8f0" text-anchor="middle">Dịch vụ &amp; Bảo mật</text>
+    <text x="670" y="118" class="mono" font-size="11" fill="#7c8ba1" text-anchor="middle">20%</text>
+  </g>
+  <g style="--d:6.0s">
+    <circle class="h" cx="815" cy="158" r="27" fill="#22d3ee" filter="url(#soft)"/>
+    <circle cx="815" cy="158" r="18" fill="#0f172a" stroke="#22d3ee" stroke-width="2.2"/>
+    <circle class="h" cx="815" cy="158" r="15" fill="#22d3ee" fill-opacity="0.28"/>
+    <text x="815" y="162.1" class="mono" font-size="11.5" font-weight="700" fill="#22d3ee" text-anchor="middle">D5</text>
+    <text x="815" y="208" class="sans" font-size="13.5" font-weight="600" fill="#e2e8f0" text-anchor="middle">AI &amp; Vận hành</text>
+    <text x="815" y="224" class="mono" font-size="11" fill="#7c8ba1" text-anchor="middle">10%</text>
+  </g>
+  <g style="--d:7.2s">
+    <circle class="h" cx="960" cy="158" r="27" fill="#818cf8" filter="url(#soft)"/>
+    <circle cx="960" cy="158" r="18" fill="#0f172a" stroke="#818cf8" stroke-width="2.2"/>
+    <circle class="h" cx="960" cy="158" r="15" fill="#818cf8" fill-opacity="0.28"/>
+    <text x="960" y="160.9" class="mono" font-size="8" font-weight="700" fill="#818cf8" text-anchor="middle">Thi thử</text>
+    <text x="960" y="102" class="sans" font-size="13.5" font-weight="600" fill="#e2e8f0" text-anchor="middle">120 phút</text>
+    <text x="960" y="118" class="mono" font-size="11" fill="#7c8ba1" text-anchor="middle">100 câu</text>
+  </g>
+  <g style="--d:8.4s">
+    <circle class="h" cx="1105" cy="158" r="33" fill="#34d399" filter="url(#soft)"/>
+    <circle class="pulse" cx="1105" cy="158" r="24" fill="none" stroke="#34d399" stroke-width="2"/>
+    <g class="burst" transform="translate(1105 158)" stroke="#34d399" stroke-width="2.4" stroke-linecap="round"><line x1="0" y1="-32" x2="0" y2="-41" transform="rotate(0)"/><line x1="0" y1="-32" x2="0" y2="-41" transform="rotate(60)"/><line x1="0" y1="-32" x2="0" y2="-41" transform="rotate(120)"/><line x1="0" y1="-32" x2="0" y2="-41" transform="rotate(180)"/><line x1="0" y1="-32" x2="0" y2="-41" transform="rotate(240)"/><line x1="0" y1="-32" x2="0" y2="-41" transform="rotate(300)"/></g>
+    <circle cx="1105" cy="158" r="24" fill="#0f172a" stroke="#34d399" stroke-width="2.2"/>
+    <circle class="h" cx="1105" cy="158" r="21" fill="#34d399" fill-opacity="0.28"/>
+    <text x="1105" y="161.6" class="mono" font-size="10" font-weight="700" fill="#34d399" text-anchor="middle">PASS</text>
+    <text x="1105" y="208" class="sans" font-size="13.5" font-weight="600" fill="#e2e8f0" text-anchor="middle">200-301 v2.0</text>
+    <path d="M 1098 219 l 4.5 4.5 l 9 -10" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <g class="packet" filter="url(#glow)">
+    <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.02;0.9;0.97;1" dur="10s" repeatCount="indefinite"/>
+    <circle r="11" fill="none" stroke="#38bdf8" stroke-opacity="0.5" stroke-width="1.4">
+      <animate attributeName="r" values="7;13;7" dur="1.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle r="5.5" fill="#e0f2fe"/>
+    <animateMotion dur="10s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1" keyTimes="0;0.84;1">
+      <mpath href="#cable"/>
+    </animateMotion>
+  </g>
+</svg>
