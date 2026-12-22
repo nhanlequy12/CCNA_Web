@@ -221,7 +221,7 @@ export default function SetupBento() {
         <div className="rbp-inner-lg grid divide-y divide-[var(--hairline)] lg:grid-cols-12 lg:divide-x lg:divide-y-0 overflow-hidden">
           {/* Col 1: Stacked Command Copy Pill (3 cols) */}
           <div className="lg:col-span-3 p-5 sm:p-6 flex flex-col justify-center gap-3 min-h-[280px] min-w-0">
-            <div className="rounded-xl border border-[var(--hairline)] bg-[var(--control-soft)] px-4 py-2.5 font-mono text-[11.5px] text-muted/55 truncate select-none">
+            <div className="rounded-xl border border-[var(--hairline)] bg-[var(--control-soft)] px-4 py-2.5 font-mono text-[11.5px] text-muted truncate select-none">
               {current.prevPill}
             </div>
 
@@ -242,7 +242,7 @@ export default function SetupBento() {
               </button>
             </div>
 
-            <div className="rounded-xl border border-[var(--hairline)] bg-[var(--control-soft)] px-4 py-2.5 font-mono text-[11.5px] text-muted/55 truncate select-none">
+            <div className="rounded-xl border border-[var(--hairline)] bg-[var(--control-soft)] px-4 py-2.5 font-mono text-[11.5px] text-muted truncate select-none">
               {current.nextPill}
             </div>
           </div>
@@ -338,7 +338,7 @@ export default function SetupBento() {
                       {current.cmd}
                     </span>
                   </div>
-                  <div className="overflow-x-auto">
+                  <div tabIndex={0} className="overflow-x-auto">
                     <table className="w-full border-collapse text-left whitespace-pre">
                       <thead>
                         <tr className="border-b border-white/10 bg-white/[0.04] text-[9.5px] text-white/55">
@@ -372,7 +372,7 @@ export default function SetupBento() {
                 </div>
               ) : (
                 /* Authentic Monospace Non-Wrapping Terminal Output */
-                <div className="overflow-x-auto p-3.5 font-mono text-[10px] leading-[1.6] text-[#e6edf3]">
+                <div tabIndex={0} className="overflow-x-auto p-3.5 font-mono text-[10px] leading-[1.6] text-[#e6edf3]">
                   <pre className="m-0 whitespace-pre">
                     {(current.lines ?? []).map((line, i) => (
                       <div key={i} className={toneClass(line.tone)}>

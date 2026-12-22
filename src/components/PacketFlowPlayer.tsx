@@ -212,7 +212,7 @@ function DeviceStateTableCard({ table }: { table: StateTable }) {
           {table.emptyMessage ?? 'Chưa có dữ liệu.'}
         </div>
       ) : (
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-[11px]">
             <thead>
               <tr className="border-b border-[var(--hairline)] bg-[var(--bg)]/60">
@@ -253,12 +253,12 @@ function DeviceStateTableCard({ table }: { table: StateTable }) {
                         <span className="inline-flex items-center gap-1.5">
                           <span>{cell}</span>
                           {idx === row.cells.length - 1 && row.highlight === 'new' && (
-                            <span className="rounded bg-emerald-500/20 px-1 py-0.5 font-sans text-[9px] font-semibold text-[var(--status-ok)]">
+                            <span className="rounded bg-emerald-500/10 px-1 py-0.5 font-sans text-[9px] font-semibold text-[var(--status-ok)]">
                               Mới
                             </span>
                           )}
                           {idx === row.cells.length - 1 && row.highlight === 'matched' && (
-                            <span className="rounded bg-blue-500/20 px-1 py-0.5 font-sans text-[9px] font-semibold text-[var(--accent-blue)]">
+                            <span className="rounded bg-blue-500/10 px-1 py-0.5 font-sans text-[9px] font-semibold text-[var(--accent-blue)]">
                               Khớp
                             </span>
                           )}
@@ -905,7 +905,7 @@ function PacketFlowPlayerInner({ scenario }: { scenario: PacketFlowScenario }) {
                         : 'border-[var(--hairline)] bg-transparent text-muted hover:text-ink hover:bg-[var(--control-soft)]'
                   }`}
                 >
-                  <span className="font-mono text-[10px] tabular-nums opacity-75">
+                  <span className="font-mono text-[10px] tabular-nums">
                     {idx + 1}.
                   </span>
                   <span>{s.badge}</span>

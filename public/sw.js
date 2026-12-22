@@ -1,20 +1,6 @@
-const CACHE_NAME = 'ccna-v2-hub-v21';
-const ROUTE_PATHS = [
-  '/',
-  '/lessons/',
-  '/blueprint/',
-  '/labs/',
-  '/setup/',
-  '/subnetting/',
-  '/flashcards/',
-  '/exam/',
-  '/glossary/',
-  '/roadmap/',
-  '/placement/',
-  '/cheat-sheet/',
-  '/troubleshoot/',
-  '/search-index.json',
-];
+// Both placeholders are filled by the offlineAndSitemap integration in astro.config.mjs at build time.
+const CACHE_NAME = 'ccna-v2-hub-' + '__BUILD_ID__';
+const PRECACHE_URLS = [/* __PRECACHE__ */];
 
 function getScopeBase() {
   try {
@@ -48,13 +34,22 @@ async function matchWithSlashFallback(request) {
   );
 }
 
+// Hashed files under /_astro/ never change, so reuse them from the previous version's cache.
+async function precache(cache, url) {
+  const reused = url.includes('/_astro/') && (await caches.match(url));
+  const response = reused || (await fetch(url, { cache: 'no-cache' }));
+  if (!response.ok) throw new Error(`Precache ${url}: ${response.status}`);
+  await cache.put(url, response);
+}
+
+// If any file fails, the install fails and the previous version (with its full cache) stays in charge.
 self.addEventListener('install', (event) => {
-  const base = getScopeBase();
-  const coreUrls = ROUTE_PATHS.map((p) => (p === '/' ? `${base}/` : `${base}${p}`));
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(coreUrls)).catch(() => {})
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => Promise.all(PRECACHE_URLS.map((url) => precache(cache, url))))
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -91,8 +86,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Astro retries a failed module as `file.js?astro-retry=…`; the hashed name alone identifies the file.
+  const ignoreSearch = url.pathname.includes('/_astro/');
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.match(event.request, { ignoreSearch }).then((cached) => {
       if (cached) return cached;
       return fetch(event.request)
         .then((response) => {

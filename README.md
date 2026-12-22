@@ -8,7 +8,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-0284c7?style=for-the-badge&logo=githubpages&logoColor=white)](https://nhanlequy12.github.io/CCNA_Web/)
 [![CCNA Blueprint](https://img.shields.io/badge/Cisco_CCNA-200--301_v2.0-059669?style=for-the-badge&logo=cisco&logoColor=white)](https://learningnetwork.cisco.com/s/ccna-exam-topics)
-[![Astro 5](https://img.shields.io/badge/Astro-5.x-7c3aed?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build/)
+[![Astro 7](https://img.shields.io/badge/Astro-7.x-7c3aed?style=for-the-badge&logo=astro&logoColor=white)](https://astro.build/)
 [![React 19](https://img.shields.io/badge/React-19-0891b2?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-2563eb?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Tests](https://img.shields.io/badge/Unit_Tests-31%2F31_PASS-16a34a?style=for-the-badge&logo=node.js&logoColor=white)](#kiem-thu-va-xay-dung)
@@ -91,7 +91,7 @@ Mình tự học CCNA 200-301 v2.0 từ con số 0 và chán cảnh nhảy qua l
 
 ## Kiến trúc và hiệu năng
 
-**Astro 5** build dạng MPA tĩnh (48 trang HTML), **React 19 islands** cho phần tương tác, **Tailwind CSS v4** cho giao diện sáng/tối.
+**Astro 7** build dạng MPA tĩnh (48 trang HTML), **React 19 islands** cho phần tương tác, **Tailwind CSS v4** cho giao diện sáng/tối.
 
 <img src="./assets/readme/architecture-flow.svg" alt="Quy trình build tĩnh và chạy offline" width="100%" />
 
@@ -99,7 +99,7 @@ Mình tự học CCNA 200-301 v2.0 từ con số 0 và chán cảnh nhảy qua l
 | --- | --- |
 | **Trang nhẹ** | `src/data/exerciseTypes.ts` chỉ `0.37 kB`, nên **38/48 trang** (35 bài học, `/lessons`, `/blueprint`, `/roadmap`) không phải tải ngân hàng câu hỏi. |
 | **Chia chunk** | `manualChunks` trong `astro.config.mjs`: `extra-practice` (`129 kB`), `quiz-bank-d1-d2` (`153 kB`), `quiz-bank-d3-d5` (`157 kB`), `core-practice` (`189 kB`). Không chunk nào vượt 500 kB. |
-| **Offline** | Service Worker (`public/sw.js`, cache `ccna-v2-hub-v21`) lưu sẵn các route chính, font `Be Vietnam Pro` / `JetBrains Mono` đã subset và `search-index.json`. |
+| **Offline** | Mở web một lần là Service Worker (`public/sw.js`) lưu sẵn cả 48 trang, JS, CSS, font và `search-index.json`. Danh sách file và mã phiên bản cache được sinh tự động khi build. |
 
 <details>
 <summary><b>Xem bản đồ 13 trang chính</b></summary>
@@ -127,7 +127,7 @@ Mình tự học CCNA 200-301 v2.0 từ con số 0 và chán cảnh nhảy qua l
 
 ## Chạy ở máy cá nhân
 
-Cần Node.js 20+ (CI chạy Node 22).
+Cần Node.js 22.23.4 trở lên (CI chạy Node 22).
 
 ```bash
 git clone https://github.com/nhanlequy12/CCNA_Web.git
@@ -156,7 +156,7 @@ Mỗi lần push lên `main`, GitHub Actions chạy check + test, build rồi de
 ```text
 CCNA/
 ├── assets/readme/             # 10 SVG động tự host cho README (không gọi dịch vụ ngoài)
-├── public/sw.js               # Service Worker offline-first (ccna-v2-hub-v21)
+├── public/sw.js               # Service Worker, danh sách precache được điền khi build
 ├── src/
 │   ├── components/            # React 19 islands (PacketLab, PacketFlow, Subnet, Exam, Roadmap, ...)
 │   │   └── rbp/               # HeaderNav, TacticalHudOverlay, ThemeSwitcher, FX
@@ -164,10 +164,10 @@ CCNA/
 │   ├── data/                  # blueprint, glossary (168), cheatSheet, packetFlows, v2 banks
 │   ├── layouts/               # BaseLayout (light/dark anti-FOUC, header, footer)
 │   ├── lib/                   # ipv4, packetEngine, packetCli, storage, fuzzySearch
-│   ├── pages/                 # 14 template Astro -> 48 trang tĩnh + search-index.json
+│   ├── pages/                 # 15 template Astro -> 48 trang tĩnh + trang 404 + search-index.json
 │   └── styles/global.css      # Token Light/Dark, layout bài học, @media print
 ├── tests/                     # 31 unit test node:test (core, sim, flows, storage)
-└── astro.config.mjs           # rehypeWrapLessonSections, rehypeInlineGlossary, manualChunks
+└── astro.config.mjs           # plugin rehype cho bài học, precache offline, sitemap, manualChunks
 ```
 
 </details>
@@ -179,7 +179,7 @@ Phát triển và biên soạn bởi **Nhân Lê** (`nhan.lequy12@gmail.com`). N
 <div align="center">
   <img src="./assets/readme/divider-pulse.svg" alt="" width="100%" />
   <br />
-  <sub>CCNA Bits v2.0 · Astro 5, React 19 &amp; Tailwind CSS v4 · Offline-first · Made by Nhân Lê</sub>
+  <sub>CCNA Bits v2.0 · Astro 7, React 19 &amp; Tailwind CSS v4 · Offline-first · Made by Nhân Lê</sub>
   <br />
   <sub>Nếu web giúp được bạn, cho repo một star nhé.</sub>
 </div>

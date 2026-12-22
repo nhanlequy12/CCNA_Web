@@ -264,7 +264,6 @@ const labDeepLink = relatedScenarioId
                 </a>
                 <a
                   href={withBase('/cheat-sheet')}
-                  aria-label="Mở Cheat Sheet CLI bản in"
                   class="rounded-[8px] border border-[var(--hairline)] bg-[var(--bg)] px-2.5 py-1 text-xs font-medium text-ink hover:bg-[var(--control-bg)] transition-colors"
                 >
                   Cheat Sheet bản in
@@ -284,7 +283,7 @@ const labDeepLink = relatedScenarioId
                         type="button"
                         class="ccna-gloss-term rounded-[7px] border border-[var(--hairline)] bg-[var(--bg)] px-2 py-0.5 text-xs font-medium text-ink"
                         data-gloss-term={item.canonical}
-                        aria-label={`Xem định nghĩa ${item.canonical}`}
+                        aria-label={`${item.label}: xem định nghĩa ${item.canonical}`}
                       >
                         {item.label}
                       </button>

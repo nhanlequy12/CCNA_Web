@@ -50,7 +50,7 @@ export default function CiscoCliBlock({ code, label, isOutput = false }: Props) 
             {copied ? 'Đã copy' : 'Copy'}
           </button>
         </div>
-        <pre className="cisco-code-pre">
+        <pre tabIndex={0} className="cisco-code-pre">
           <code dangerouslySetInnerHTML={{ __html: html }} />
         </pre>
       </div>

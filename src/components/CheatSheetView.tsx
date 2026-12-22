@@ -370,7 +370,7 @@ export default function CheatSheetView() {
                     </span>
                   </div>
 
-                  <div className="overflow-x-auto">
+                  <div tabIndex={0} className="overflow-x-auto">
                     <table className="w-full border-collapse text-left text-xs sm:text-[13px]">
                       <thead>
                         <tr className="border-b border-[var(--hairline)] bg-[var(--control-soft)] text-[11px] font-semibold uppercase tracking-wider text-muted print:bg-slate-100">
@@ -495,7 +495,7 @@ export default function CheatSheetView() {
                     </span>
                   </div>
 
-                  <div className="overflow-x-auto">
+                  <div tabIndex={0} className="overflow-x-auto">
                     <table className="w-full border-collapse text-left text-xs sm:text-[13px]">
                       <thead>
                         <tr className="border-b border-[var(--hairline)] bg-[var(--control-soft)] text-[11px] font-semibold uppercase tracking-wider text-muted print:bg-slate-100">

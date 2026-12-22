@@ -227,12 +227,11 @@ export default function FlashcardDeck() {
                 type="button"
                 onClick={() => setFlipped((f) => !f)}
                 aria-pressed={flipped}
-                aria-label={flipped ? 'Mặt sau đáp án — nhấn để lật lại câu hỏi' : 'Mặt trước câu hỏi — nhấn để lật xem đáp án'}
                 className="ccna-fc-card text-left"
                 data-flipped={flipped ? 'true' : 'false'}
               >
                 {/* FRONT FACE */}
-                <div className="ccna-fc-face rbp-shell-lg">
+                <div aria-hidden={flipped} className="ccna-fc-face rbp-shell-lg">
                   <div className="rbp-inner-lg min-h-[260px] p-7 sm:p-9 flex flex-col justify-between gap-6">
                     <div className="flex items-center justify-between text-xs">
                       <span className="rounded-[7px] border border-blue-500/35 bg-[var(--accent-blue-soft)] px-2.5 py-0.5 font-mono font-medium text-[var(--accent-blue)]">
@@ -257,7 +256,7 @@ export default function FlashcardDeck() {
                 </div>
 
                 {/* BACK FACE (Rotated 180deg in 3D space) */}
-                <div className="ccna-fc-face ccna-fc-face--back rbp-shell-lg">
+                <div aria-hidden={!flipped} className="ccna-fc-face ccna-fc-face--back rbp-shell-lg">
                   <div className="rbp-inner-lg min-h-[260px] p-7 sm:p-9 flex flex-col justify-between gap-6 border-blue-500/30">
                     <div className="flex items-center justify-between text-xs">
                       <span className="rounded-[7px] border border-emerald-500/35 bg-[var(--status-ok-soft)] px-2.5 py-0.5 font-mono font-medium text-[var(--status-ok)]">

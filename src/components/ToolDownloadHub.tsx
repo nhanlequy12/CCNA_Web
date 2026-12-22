@@ -319,7 +319,7 @@ export default function ToolDownloadHub() {
 
                     {osInfo.cmd && (
                       <div className="flex items-center justify-between gap-2 rounded-[8px] border border-[var(--cli-border)] bg-[var(--cli-bg)] px-2.5 py-1.5">
-                        <code className="overflow-x-auto whitespace-pre font-mono text-[10.5px] text-[#6ee7b7]">
+                        <code tabIndex={0} className="overflow-x-auto whitespace-pre font-mono text-[10.5px] text-[#6ee7b7]">
                           {osInfo.cmd}
                         </code>
                         <button
@@ -344,7 +344,7 @@ export default function ToolDownloadHub() {
                     )}
 
                     <p className="text-[11.5px] leading-relaxed text-muted">{osInfo.note}</p>
-                    <div className="text-[10.5px] font-mono text-muted/80">{tool.specs}</div>
+                    <div className="text-[10.5px] font-mono text-muted">{tool.specs}</div>
                   </div>
                 </div>
 

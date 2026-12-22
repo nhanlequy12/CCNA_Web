@@ -447,7 +447,7 @@ function AgenticNetOpsLab() {
                       Agentic Telemetry
                     </span>
                   </div>
-                  <pre className="m-0 p-3.5 overflow-x-auto font-mono text-[11.5px] leading-relaxed text-[#e6edf3] whitespace-pre">
+                  <pre tabIndex={0} className="m-0 p-3.5 overflow-x-auto font-mono text-[11.5px] leading-relaxed text-[#e6edf3] whitespace-pre">
                     <code>{payload.body}</code>
                   </pre>
                 </div>
@@ -999,7 +999,7 @@ function GenAiPromptLab() {
                           <span
                             className={`rounded px-1.5 py-0.5 font-mono text-[9.5px] uppercase ${
                               leak.severity === 'critical'
-                                ? 'bg-rose-500/20 text-[var(--status-err)]'
+                                ? 'bg-rose-500/10 text-[var(--status-err)]'
                                 : 'bg-amber-500/20 text-[var(--status-warn)]'
                             }`}
                           >
@@ -1042,7 +1042,7 @@ function GenAiPromptLab() {
                       {check.blocked ? 'Khóa (còn rò rỉ)' : copied ? 'Đã copy' : 'Copy Prompt'}
                     </button>
                   </div>
-                  <pre className="m-0 p-3 max-h-[260px] overflow-auto font-mono text-[11px] leading-relaxed text-[#e6edf3] whitespace-pre-wrap break-words">
+                  <pre tabIndex={0} className="m-0 p-3 max-h-[260px] overflow-auto font-mono text-[11px] leading-relaxed text-[#e6edf3] whitespace-pre-wrap break-words">
                     <code>{assembledPrompt}</code>
                   </pre>
                 </div>
@@ -1583,7 +1583,7 @@ function AnsibleIdempotencyLab() {
                             : 'OK'}
                     </span>
                   </div>
-                  <pre className="m-0 p-3.5 overflow-x-auto font-mono text-[11.5px] leading-relaxed whitespace-pre">
+                  <pre tabIndex={0} className="m-0 p-3.5 overflow-x-auto font-mono text-[11.5px] leading-relaxed whitespace-pre">
                     {runOutput.lines.map((line, idx) => {
                       const cls =
                         line.startsWith('ERROR!') || line.trim().startsWith('[1]') || line.trim().startsWith('[2]') || line.trim().startsWith('[3]')

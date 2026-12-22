@@ -1,6 +1,9 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import { unified } from '@astrojs/markdown-remark';
 import tailwindcss from '@tailwindcss/vite';
 
 const isGitHubPages = process.env.GITHUB_ACTIONS === 'true' || Boolean(process.env.SITE_BASE);
@@ -352,7 +355,7 @@ function rehypeInlineGlossary() {
               type: 'button',
               className: ['ccna-gloss-term'],
               'data-gloss-term': entry.canonical,
-              ariaLabel: `Xem định nghĩa ${entry.canonical}`,
+              ariaLabel: `${matchedText}: xem định nghĩa ${entry.canonical}`,
             },
             children: [{ type: 'text', value: matchedText }],
           });
@@ -380,11 +383,77 @@ function rehypeInlineGlossary() {
   };
 }
 
+// Wide tables scroll inside their own box instead of stretching the page on phones.
+function rehypeScrollableTables() {
+  const wrap = (node) => {
+    if (!Array.isArray(node.children)) return;
+    node.children = node.children.map((child) => {
+      if (child.type !== 'element' || child.tagName !== 'table') {
+        wrap(child);
+        return child;
+      }
+      return {
+        type: 'element',
+        tagName: 'div',
+        properties: { className: ['table-scroll'], tabIndex: 0, role: 'group', ariaLabel: 'Bảng, cuộn ngang được' },
+        children: [child],
+      };
+    });
+  };
+  return wrap;
+}
+
+// After the build: fill the service worker's precache list from the real output, and write sitemap.xml.
+function offlineAndSitemap() {
+  let site = '';
+  return {
+    name: 'offline-and-sitemap',
+    hooks: {
+      'astro:config:done': ({ config }) => {
+        site = config.site;
+      },
+      'astro:build:done': ({ dir, pages }) => {
+        const root = fileURLToPath(dir);
+        const files = fs
+          .readdirSync(root, { recursive: true, withFileTypes: true })
+          .filter((e) => e.isFile())
+          .map((e) => `${e.parentPath}/${e.name}`.replace(/\\/g, '/').slice(root.length).replace(/^\/+/, ''))
+          .filter((f) => !['sw.js', '.nojekyll', '404.html', 'og-image.png', 'sitemap.xml'].includes(f))
+          .sort();
+
+        const hash = createHash('sha256');
+        for (const f of files) hash.update(f).update(fs.readFileSync(root + f));
+
+        const swPath = `${root}sw.js`;
+        const urls = files.map((f) => `${normalizedBase}/${f.replace(/(^|\/)index\.html$/, '$1')}`);
+        const sw = fs
+          .readFileSync(swPath, 'utf8')
+          .replace("'__BUILD_ID__'", () => JSON.stringify(hash.digest('hex').slice(0, 12)))
+          .replace('[/* __PRECACHE__ */]', () => JSON.stringify(urls));
+        if (sw.includes('__BUILD_ID__') || sw.includes('__PRECACHE__')) {
+          throw new Error('sw.js: precache placeholders were not filled');
+        }
+        fs.writeFileSync(swPath, sw);
+
+        const locs = pages
+          .filter((p) => !p.pathname.startsWith('404'))
+          .map((p) => `<url><loc>${new URL(`${normalizedBase}/${p.pathname}`, site).href}</loc></url>`);
+        fs.writeFileSync(
+          `${root}sitemap.xml`,
+          `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${locs.join('\n')}\n</urlset>\n`
+        );
+      },
+    },
+  };
+}
+
 export default defineConfig({
   site: isGitHubPages ? 'https://nhanlequy12.github.io' : 'http://localhost:4321',
   base: rawBase,
   output: 'static',
-  integrations: [react()],
+  // Astro 7's default ('jsx') drops the spaces between adjacent inline labels.
+  compressHTML: true,
+  integrations: [react(), offlineAndSitemap()],
   vite: {
     plugins: [tailwindcss()],
     build: {
@@ -407,8 +476,10 @@ export default defineConfig({
     },
   },
   markdown: {
-    remarkPlugins: [remarkPrefixBaseLinks],
-    rehypePlugins: [rehypeWrapLessonSections, rehypeInlineGlossary],
+    processor: unified({
+      remarkPlugins: [remarkPrefixBaseLinks],
+      rehypePlugins: [rehypeWrapLessonSections, rehypeInlineGlossary, rehypeScrollableTables],
+    }),
     shikiConfig: {
       theme: 'github-dark',
       langAlias: {

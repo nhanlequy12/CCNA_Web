@@ -469,7 +469,7 @@ export default function LessonModeBar({
                   role="tab"
                   aria-selected={active}
                   onClick={() => switchLessonTab(t.id, true)}
-                  aria-label={t.label}
+                  aria-label={t.badge === undefined ? t.label : `${t.label} ${t.badge}`}
                   title={t.label}
                   className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] px-2.5 text-xs sm:text-[13px] font-medium transition-colors cursor-pointer ${
                     active
@@ -479,7 +479,7 @@ export default function LessonModeBar({
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
                   {/* Narrow screens: inactive tabs collapse to icons so all five stay visible */}
-                  <span className={active ? 'hidden sm:inline' : 'hidden xl:inline'}>{t.label}</span>
+                  <span className={active ? 'hidden sm:inline' : 'hidden xl:inline'}>{t.label}</span>{' '}
                   {t.badge !== undefined && (
                     <span className={`font-mono text-[10px] text-muted tabular-nums ${active ? 'hidden sm:inline' : 'hidden xl:inline'}`}>
                       {t.badge}

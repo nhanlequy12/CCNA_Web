@@ -358,7 +358,6 @@ export default function TroubleshootingHub() {
                     key={td.tier}
                     type="button"
                     aria-pressed={active}
-                    aria-label={`Tầng ${td.tier}: ${td.shortTitle} (${doneInTier}/${cases.length})`}
                     title={`Tầng ${td.tier}: ${td.shortTitle}`}
                     onClick={() => setSelectedTier(td.tier)}
                     className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] px-3 text-xs font-medium transition-colors cursor-pointer ${
@@ -774,7 +773,6 @@ export default function TroubleshootingHub() {
                       <a
                         key={sc.id}
                         href={withBase(`/labs?scenario=${sc.id}#simulator`)}
-                        aria-label={`Mở kịch bản Lab ${sc.title}`}
                         className="group flex flex-col justify-between gap-2 rounded-[12px] border border-[var(--hairline)] bg-[var(--shell-bg)] p-3.5 transition-colors hover:border-[var(--accent-blue)]/50 hover:bg-[var(--bg)]"
                       >
                         <div className="space-y-1">

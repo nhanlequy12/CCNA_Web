@@ -1,9 +1,16 @@
 {
-  "name": "CCNA 200-301 v2.0 — Sổ Tay Tự Học Từ Con Số 0",
-  "short_name": "CCNA Bits v2.0",
+  "name": "CCNA Bits — Tự học CCNA 200-301 v2.0",
+  "short_name": "CCNA Bits",
+  "lang": "vi",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0a0a0a",
-  "theme_color": "#0a0a0a",
-  "description": "Website tự học Cisco CCNA 200-301 v2.0 (áp dụng từ 03/02/2027) chạy offline hoàn toàn."
+  "background_color": "#111318",
+  "theme_color": "#111318",
+  "description": "Tự học Cisco CCNA 200-301 v2.0 bằng tiếng Việt từ con số 0, chạy offline hoàn toàn.",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }

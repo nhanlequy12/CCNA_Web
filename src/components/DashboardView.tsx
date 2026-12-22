@@ -431,7 +431,7 @@ export default function DashboardView({
             <strong className="font-medium text-ink">{flashcardIds.length}</strong> flashcard SM-2
           </p>
 
-          <p className="hidden sm:block pt-1 font-mono text-[11px] text-muted/75">
+          <p className="hidden sm:block pt-1 font-mono text-[11px] text-muted">
             Mẹo: click hoặc giữ chuột để bắn mạch ASIC · chuột phải mở vòng lệnh · bôi đen chữ để giải mã CCNA
           </p>
         </div>
@@ -476,7 +476,6 @@ export default function DashboardView({
                     <a
                       key={domain.id}
                       href={targetHref}
-                      aria-label={`Mở danh sách bài học ${domain.code} ${domain.titleVi}`}
                       style={{ '--rack-i': rackIdx } as React.CSSProperties}
                       className="ccna-rack-card group flex flex-col justify-between gap-5"
                     >
@@ -809,7 +808,7 @@ export default function DashboardView({
                         </span>
                         <span className="w-6" />
                       </div>
-                      <pre className="m-0 overflow-x-auto whitespace-pre p-3.5 font-mono text-[10px] leading-[1.6] text-[#e6edf3]">
+                      <pre tabIndex={0} className="m-0 overflow-x-auto whitespace-pre p-3.5 font-mono text-[10px] leading-[1.6] text-[#e6edf3]">
                         <span className="text-[#93c5fd]">R1#</span>show ip dhcp binding{'\n'}
                         <span className="text-white/55">
                           IP address     Client-ID/         Lease expiration   Type

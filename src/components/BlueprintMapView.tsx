@@ -243,7 +243,7 @@ export default function BlueprintMapView({ countsByObjective, lessonExerciseIds 
                                 {sub.code}
                               </span>
                               <span>
-                                {sub.vi} <span className="opacity-70">({sub.en})</span>
+                                {sub.vi} <span>({sub.en})</span>
                               </span>
                             </li>
                           ))}

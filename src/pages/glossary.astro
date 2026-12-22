@@ -88,7 +88,6 @@ for (const [cat, count] of countMap.entries()) {
           type="button"
           data-cat={cat.name}
           aria-pressed="false"
-          aria-label={`Lọc nhóm ${cat.name} (${cat.count} thuật ngữ)`}
           class="glossary-cat-btn inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[var(--hairline)] bg-[var(--control-soft)] px-3 text-xs font-medium text-ink transition-colors hover:bg-[var(--control-hover)] cursor-pointer"
         >
           <span>{cat.name}</span>
@@ -125,7 +124,7 @@ for (const [cat, count] of countMap.entries()) {
                 <h2 class="font-mono text-sm font-semibold text-ink">{item.term}</h2>
                 <a
                   href={lessonHref}
-                  aria-label={`Mở bài học ${item.objectiveCode} liên quan đến thuật ngữ ${item.term}`}
+                  aria-label={`Bài ${item.objectiveCode} ↗ về thuật ngữ ${item.term}`}
                   class="shrink-0 inline-flex items-center gap-1 rounded-[6px] border border-blue-500/35 bg-[var(--accent-blue-soft)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--accent-blue)] transition-colors hover:border-blue-500/70"
                 >
                   Bài {item.objectiveCode} ↗

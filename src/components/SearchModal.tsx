@@ -294,7 +294,7 @@ export default function SearchModal() {
         type="button"
         onClick={() => setOpen(true)}
         className="inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg border border-[var(--hairline)] bg-[var(--control-bg)] px-2.5 text-xs text-muted transition-colors hover:bg-[var(--control-hover)] hover:text-ink cursor-pointer"
-        aria-label="Tìm kiếm toàn trang"
+        aria-label="Tìm kiếm toàn trang (Ctrl K)"
       >
         <Search className="h-3.5 w-3.5 shrink-0" />
         <kbd className="hidden rounded-[5px] border border-[var(--hairline)] bg-[var(--bg)] px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted sm:inline">

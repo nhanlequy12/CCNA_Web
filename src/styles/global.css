@@ -24,6 +24,42 @@
 }
 
 /* Light Mode — Default Crisp Airy Study Surface */
+/* A grid's implicit column grows to its widest content and pushes the page sideways on phones. */
+@layer base {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Long addresses, file names and commands break instead of widening the page. */
+  body {
+    overflow-wrap: break-word;
+  }
+}
+
+/* github-dark's comment grey is under 4.5:1 on our code background. */
+@media screen {
+  .astro-code span[style*='#6A737D'] {
+    color: #8b949e !important;
+  }
+}
+
+/* On phones, scroll a wide table rather than squeezing its columns into tall slivers. */
+@media screen and (max-width: 640px) {
+  .table-scroll :is(th, td) {
+    min-width: 7.5rem;
+  }
+
+  .table-scroll :is(th, td):last-child:nth-child(n + 4) {
+    min-width: 15rem;
+  }
+}
+
+@media print {
+  .lesson-prose .table-scroll {
+    overflow: visible !important;
+  }
+}
+
 :root {
   color-scheme: light;
   --nav-height: 105px;
@@ -32,7 +68,7 @@
   --bg: #ffffff;
   --fg: #0f172a;
   --fg-muted: #475569;
-  --fg-subtle: #64748b;
+  --fg-subtle: #566377;
   --shell-bg: #f4f6f9;
   --shell-hover: #eaeef4;
   --control-bg: rgba(15, 23, 42, 0.055);
@@ -40,13 +76,13 @@
   --control-soft: rgba(15, 23, 42, 0.038);
   --hairline: rgba(15, 23, 42, 0.1);
   --hairline-strong: rgba(15, 23, 42, 0.2);
-  --accent-blue: #2563eb;
+  --accent-blue: #1d4ed8;
   --accent-blue-soft: rgba(37, 99, 235, 0.1);
-  --status-ok: #059669;
+  --status-ok: #046c4e;
   --status-ok-soft: rgba(5, 150, 105, 0.11);
-  --status-warn: #d97706;
+  --status-warn: #a14408;
   --status-warn-soft: rgba(217, 119, 6, 0.12);
-  --status-err: #e11d48;
+  --status-err: #be123c;
   --status-err-soft: rgba(225, 29, 72, 0.1);
   --cli-bg: #0f172a;
   --cli-header: #1e293b;
@@ -60,7 +96,7 @@
   --bg: #111318;
   --fg: #f4f6fa;
   --fg-muted: rgba(244, 246, 250, 0.68);
-  --fg-subtle: rgba(244, 246, 250, 0.45);
+  --fg-subtle: rgba(244, 246, 250, 0.6);
   --shell-bg: #181b22;
   --shell-hover: #20242e;
   --control-bg: rgba(255, 255, 255, 0.075);
@@ -1043,11 +1079,15 @@
   margin-bottom: 0.4rem;
 }
 
+.lesson-prose .table-scroll {
+  overflow-x: auto;
+  margin: 1.35rem 0;
+}
+
 .lesson-prose table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.88rem;
-  margin: 1.35rem 0;
   border: 1px solid var(--hairline);
   border-radius: 14px;
   overflow: hidden;
@@ -1165,7 +1205,7 @@
 .ios-prompt { color: #93c5fd; font-weight: 600; }
 .ios-cmd { color: #c4b5fd; font-weight: 500; }
 .ios-ip { color: #6ee7b7; }
-.ios-comment { color: rgba(250, 250, 250, 0.42); font-style: italic; }
+.ios-comment { color: rgba(250, 250, 250, 0.6); font-style: italic; }
 .ios-err { color: #fb7185; font-weight: 600; }
 .ios-ok { color: #34d399; font-weight: 600; }
 .ios-warn { color: #fbbf24; font-weight: 600; }

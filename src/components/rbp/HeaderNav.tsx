@@ -43,7 +43,7 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
   const [nextHref, setNextHref] = useState(withBase('/lessons/0-1-he-nhi-phan-thap-luc-phan'));
   const [ctaLabel, setCtaLabel] = useState('Bắt đầu học');
   const [isDark, setIsDark] = useState(false);
-  const headerRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const syncTheme = () => setIsDark(resolveIsDark(getSavedTheme()));
@@ -190,12 +190,11 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
   ];
 
   return (
-    <div ref={headerRef} className="fixed inset-x-0 top-0 z-50">
+    <header ref={headerRef} className="fixed inset-x-0 top-0 z-50">
       {/* 1. Top Announcement Bar (exact 41px pro.reactbits.dev style) */}
       <div className="min-h-[41px] border-b border-[var(--hairline)] bg-[var(--bg)] px-4 py-2">
         <a
           href={withBase('/blueprint')}
-          aria-label="Xem Bản đồ Blueprint CCNA 200-301 v2.0 áp dụng từ 03/02/2027"
           className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-2 text-xs sm:text-[13px] tracking-tight text-muted transition-colors hover:text-ink"
         >
           <span className="rbp-sale-text font-semibold">CCNA v2.0 Blueprint</span>
@@ -204,18 +203,17 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
           <span className="inline-flex h-5 items-center rounded-[5px] border border-[var(--hairline)] bg-[var(--control-bg)] px-1.5 font-mono text-[11px] font-semibold text-ink">
             200-301
           </span>
-          <ArrowRight className="h-3.5 w-3.5 text-muted" />
+          <ArrowRight className="hidden h-3.5 w-3.5 text-muted sm:block" />
         </a>
       </div>
 
       {/* 2. Main 64px Navbar */}
-      <header className="h-16 border-b border-[var(--hairline)] bg-[var(--bg)]/85 backdrop-blur-md">
+      <div className="h-16 border-b border-[var(--hairline)] bg-[var(--bg)]/85 backdrop-blur-md">
         <div className="mx-auto flex h-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8">
           {/* Left: Brand + Pro-style pill + Compact Nav */}
           <div className="flex items-center gap-5">
             <a
               href={withBase('/')}
-              aria-label="Trang chủ CCNA Bits v2.0"
               className="flex items-center gap-2.5 whitespace-nowrap text-ink transition-opacity hover:opacity-85"
             >
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="shrink-0">
@@ -465,7 +463,7 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
             </button>
           </div>
         </div>
-      </header>
+      </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
@@ -485,6 +483,6 @@ export default function HeaderNav({ activeNav = 'home', lessonOrder = [] }: Prop
           </div>
         </div>
       )}
-    </div>
+    </header>
   );
 }

@@ -682,7 +682,7 @@ export default function SubnettingTrainer() {
           <h2 className="text-base font-semibold tracking-[-0.02em] text-ink">
             Bảng tra cứu nhanh Subnetting IPv4 (/24 – /30)
           </h2>
-          <div className="mt-4 overflow-x-auto rounded-[12px] border border-[var(--hairline)]">
+          <div tabIndex={0} className="mt-4 overflow-x-auto rounded-[12px] border border-[var(--hairline)]">
             <table className="w-full border-collapse text-left font-mono text-xs sm:text-sm tabular-nums">
               <thead>
                 <tr className="border-b border-[var(--hairline)] bg-[var(--shell-bg)] text-muted">

@@ -1033,7 +1033,7 @@ export default function RoadmapPlanner({ lessonExerciseIds }: RoadmapPlannerProp
                           </div>
                           <div className="flex items-center justify-between text-[11px] font-mono text-muted">
                             <span>~{item.estimatedHours}h · {obj.labTools[0] ?? 'Lý thuyết'}</span>
-                            <span className="text-[var(--accent-blue)] opacity-80 group-hover:opacity-100">
+                            <span className="text-[var(--accent-blue)]">
                               Mở bài →
                             </span>
                           </div>

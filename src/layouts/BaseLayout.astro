@@ -24,15 +24,20 @@ import { SAVE_FAILED_EVENT, SAVE_FAILED_MESSAGE } from '@/lib/storage';
 interface Props {
   title: string;
   description?: string;
-  activeNav?: 'home' | 'blueprint' | 'lessons' | 'labs' | 'setup' | 'subnetting' | 'flashcards' | 'exam' | 'glossary';
+  activeNav?: 'home' | 'blueprint' | 'lessons' | 'labs' | 'setup' | 'subnetting' | 'flashcards' | 'exam' | 'glossary' | 'roadmap' | 'placement' | 'cheat-sheet' | 'troubleshoot' | 'none';
+  noindex?: boolean;
 }
 
 const {
   title,
-  description = 'Website tự học CCNA 200-301 v2.0 từ con số 0 (áp dụng 03/02/2027), giao diện React Bits Pro, chạy offline hoàn toàn.',
+  description = 'Tự học CCNA 200-301 v2.0 bằng tiếng Việt từ con số 0: 35 bài học, lab đấu dây 2D, thi thử và flashcard. Miễn phí, không cần đăng nhập, chạy offline.',
   activeNav = 'home',
+  noindex = false,
 } = Astro.props;
 
+const fullTitle = `${title} | CCNA Bits v2.0`;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+const ogImageUrl = new URL(withBase('/og-image.png'), Astro.site).href;
 const swUrl = withBase('/sw.js');
 const lessonOrder: [string, string][] = BLUEPRINT_OBJECTIVES.filter((o) => o.lessonSlug).map((o) => [
   o.code,
@@ -45,13 +50,25 @@ const lessonOrder: [string, string][] = BLUEPRINT_OBJECTIVES.filter((o) => o.les
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{title} | CCNA Bits v2.0</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CCNA Bits" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="icon"
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563EB' stroke-width='1.8'%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.2'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.2' transform='rotate(60 12 12)'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.2' transform='rotate(120 12 12)'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%232563EB'/%3E%3C/svg%3E"
     />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <link rel="manifest" href={withBase('/manifest.webmanifest')} />
     <meta name="theme-color" content="#ffffff" />
     <script is:inline>
@@ -323,6 +340,7 @@ const lessonOrder: [string, string][] = BLUEPRINT_OBJECTIVES.filter((o) => o.les
           }
 
           pre.classList.add('cisco-code-pre');
+          pre.setAttribute('tabindex', '0');
           pre.parentNode?.insertBefore(wrap, pre);
           inner.appendChild(bar);
           inner.appendChild(pre);

@@ -159,7 +159,6 @@ export default function LessonsCatalog({ countsByObjective, lessonExerciseIds }:
               type="button"
               onClick={() => handleSelectDomain(domain.id)}
               aria-pressed={active}
-              aria-label={`Lọc ${domain.code} ${domain.titleVi} (${doneCount}/${items.length} đã học)`}
               title={domain.titleVi}
               className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[9px] px-3 text-xs font-medium transition-colors cursor-pointer ${
                 active ? 'bg-[var(--bg)] text-ink shadow-sm ring-1 ring-[var(--hairline)]' : 'text-muted hover:text-ink'
